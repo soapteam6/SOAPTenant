@@ -1,0 +1,325 @@
+{
+  "properties": {
+    "connectionReferences": {
+      "shared_commondataserviceforapps": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "new_sharedcommondataserviceforapps_24f42"
+        },
+        "api": {
+          "name": "shared_commondataserviceforapps"
+        }
+      }
+    },
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        },
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        }
+      },
+      "triggers": {
+        "When_a_row_is_added,_modified_or_deleted": {
+          "type": "OpenApiConnectionWebhook",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_commondataserviceforapps",
+              "operationId": "SubscribeWebhookTrigger",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+            },
+            "parameters": {
+              "subscriptionRequest/message": 3,
+              "subscriptionRequest/entityname": "soap_approval",
+              "subscriptionRequest/scope": 4,
+              "subscriptionRequest/filteringattributes": "soap_status",
+              "subscriptionRequest/filterexpression": "soap_status eq 2 and soap_typekey eq 'quote-lease-rate' and soap_appliedon eq null"
+            },
+            "authentication": "@parameters('$authentication')"
+          },
+          "runtimeConfiguration": {
+            "concurrency": {
+              "runs": 1
+            }
+          }
+        }
+      },
+      "actions": {
+        "Facts": {
+          "type": "Compose",
+          "inputs": "@json(triggerOutputs()?['body/soap_facts'])",
+          "runAfter": {}
+        },
+        "Initialize_RateId": {
+          "type": "InitializeVariable",
+          "inputs": {
+            "variables": [
+              {
+                "name": "RateId",
+                "type": "string",
+                "value": ""
+              }
+            ]
+          },
+          "runAfter": {
+            "Facts": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Try": {
+          "type": "Scope",
+          "actions": {
+            "Existing_rate": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_commondataserviceforapps",
+                  "operationId": "ListRecords",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                },
+                "parameters": {
+                  "entityName": "soap_leaserates",
+                  "$select": "soap_leaserateid",
+                  "$filter": "soap_approvalid eq '@{triggerOutputs()?['body/soap_approvalid']}'",
+                  "$top": 1
+                },
+                "authentication": "@parameters('$authentication')"
+              },
+              "runAfter": {}
+            },
+            "No_rate_yet": {
+              "type": "If",
+              "expression": {
+                "and": [
+                  {
+                    "equals": [
+                      "@length(outputs('Existing_rate')?['body/value'])",
+                      0
+                    ]
+                  }
+                ]
+              },
+              "actions": {
+                "Create_rate": {
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "host": {
+                      "connectionName": "shared_commondataserviceforapps",
+                      "operationId": "CreateRecord",
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                    },
+                    "parameters": {
+                      "entityName": "soap_leaserates",
+                      "item/soap_name": "@{outputs('Facts')?['values']?['termMonths']} Months (custom)",
+                      "item/soap_leaserate": "@outputs('Facts')?['values']?['requestedRate']",
+                      "item/soap_leaseterm": "@outputs('Facts')?['values']?['termMonths']",
+                      "item/soap_leasingcompanyid@odata.bind": "soap_leasingcompanies(@{outputs('Facts')?['values']?['companyId']})",
+                      "item/soap_leasetypeid@odata.bind": "soap_leasetypes(@{outputs('Facts')?['values']?['leaseTypeId']})",
+                      "item/soap_custom": true,
+                      "item/soap_opportunityid@odata.bind": "soap_opportunities(@{triggerOutputs()?['body/soap_opportunityid']})",
+                      "item/soap_approvalid": "@triggerOutputs()?['body/soap_approvalid']"
+                    },
+                    "authentication": "@parameters('$authentication')"
+                  },
+                  "runAfter": {}
+                },
+                "Set_rate_id": {
+                  "type": "SetVariable",
+                  "inputs": {
+                    "name": "RateId",
+                    "value": "@outputs('Create_rate')?['body/soap_leaserateid']"
+                  },
+                  "runAfter": {
+                    "Create_rate": [
+                      "Succeeded"
+                    ]
+                  }
+                }
+              },
+              "else": {
+                "actions": {
+                  "Keep_existing_rate_id": {
+                    "type": "SetVariable",
+                    "inputs": {
+                      "name": "RateId",
+                      "value": "@first(outputs('Existing_rate')?['body/value'])?['soap_leaserateid']"
+                    },
+                    "runAfter": {}
+                  }
+                }
+              },
+              "runAfter": {
+                "Existing_rate": [
+                  "Succeeded"
+                ]
+              }
+            },
+            "Active_quote": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_commondataserviceforapps",
+                  "operationId": "ListRecords",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                },
+                "parameters": {
+                  "entityName": "soap_quotes",
+                  "$select": "soap_quoteid",
+                  "$filter": "soap_quoteid eq @{coalesce(triggerOutputs()?['body/soap_quoteid'], '00000000-0000-0000-0000-000000000000')} and statecode eq 0",
+                  "$top": 1
+                },
+                "authentication": "@parameters('$authentication')"
+              },
+              "runAfter": {
+                "No_rate_yet": [
+                  "Succeeded"
+                ]
+              }
+            },
+            "Quote_is_active": {
+              "type": "If",
+              "expression": {
+                "and": [
+                  {
+                    "greater": [
+                      "@length(outputs('Active_quote')?['body/value'])",
+                      0
+                    ]
+                  }
+                ]
+              },
+              "actions": {
+                "Switch_quote": {
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "host": {
+                      "connectionName": "shared_commondataserviceforapps",
+                      "operationId": "UpdateOnlyRecord",
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                    },
+                    "parameters": {
+                      "entityName": "soap_quotes",
+                      "recordId": "@triggerOutputs()?['body/soap_quoteid']",
+                      "item/soap_leasingcompanyid@odata.bind": "soap_leasingcompanies(@{outputs('Facts')?['values']?['companyId']})",
+                      "item/soap_leasetypeid@odata.bind": "soap_leasetypes(@{outputs('Facts')?['values']?['leaseTypeId']})",
+                      "item/soap_leaserateid@odata.bind": "soap_leaserates(@{variables('RateId')})"
+                    },
+                    "authentication": "@parameters('$authentication')"
+                  },
+                  "runAfter": {}
+                },
+                "Log_applied": {
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "host": {
+                      "connectionName": "shared_commondataserviceforapps",
+                      "operationId": "CreateRecord",
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                    },
+                    "parameters": {
+                      "entityName": "soap_dealnotes",
+                      "item/soap_name": "Approval decided — Custom lease rate applied",
+                      "item/soap_notetype": 9,
+                      "item/soap_context": "@{outputs('Facts')?['values']?['companyName']} · @{outputs('Facts')?['values']?['leaseTypeName']} · @{outputs('Facts')?['values']?['termMonths']} months · factor @{outputs('Facts')?['values']?['requestedRate']}",
+                      "item/soap_Quote@odata.bind": "soap_quotes(@{triggerOutputs()?['body/soap_quoteid']})",
+                      "item/soap_Opportunity@odata.bind": "soap_opportunities(@{triggerOutputs()?['body/soap_opportunityid']})"
+                    },
+                    "authentication": "@parameters('$authentication')"
+                  },
+                  "runAfter": {
+                    "Switch_quote": [
+                      "Succeeded"
+                    ]
+                  }
+                }
+              },
+              "else": {
+                "actions": {}
+              },
+              "runAfter": {
+                "Active_quote": [
+                  "Succeeded"
+                ]
+              }
+            },
+            "Mark_applied": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_commondataserviceforapps",
+                  "operationId": "UpdateOnlyRecord",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                },
+                "parameters": {
+                  "entityName": "soap_approvals",
+                  "recordId": "@triggerOutputs()?['body/soap_approvalid']",
+                  "item/soap_appliedon": "@utcNow()",
+                  "item/soap_applyerror": "@null"
+                },
+                "authentication": "@parameters('$authentication')"
+              },
+              "runAfter": {
+                "Quote_is_active": [
+                  "Succeeded"
+                ]
+              }
+            }
+          },
+          "runAfter": {
+            "Initialize_RateId": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Catch": {
+          "type": "Scope",
+          "actions": {
+            "Failed_actions": {
+              "type": "Query",
+              "inputs": {
+                "from": "@result('Try')",
+                "where": "@equals(item()?['status'], 'Failed')"
+              },
+              "runAfter": {}
+            },
+            "Mark_failed": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_commondataserviceforapps",
+                  "operationId": "UpdateOnlyRecord",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                },
+                "parameters": {
+                  "entityName": "soap_approvals",
+                  "recordId": "@triggerOutputs()?['body/soap_approvalid']",
+                  "item/soap_applyerror": "@take(string(coalesce(first(body('Failed_actions'))?['error']?['message'], 'The change could not be applied.')), 1000)"
+                },
+                "authentication": "@parameters('$authentication')"
+              },
+              "runAfter": {
+                "Failed_actions": [
+                  "Succeeded"
+                ]
+              }
+            }
+          },
+          "runAfter": {
+            "Try": [
+              "Failed",
+              "TimedOut"
+            ]
+          }
+        }
+      }
+    },
+    "templateName": ""
+  },
+  "schemaVersion": "1.0.0.0"
+}

@@ -1,0 +1,1 @@
+import{g as n}from"./index-BSYcvmwr.js";function o(e,l){const i={...e};for(const t of l)if(Array.isArray(i[t])){const r=i[t];i[t]=r.length>0?r.join(","):null}return i}function f(e,l){for(const i of l){const t=e[i];typeof t=="string"&&(e[i]=t!==""?t.split(",").map(Number):[])}}export{f as deserializeMultiSelectPicklistFields,n as getClient,o as serializeMultiSelectPicklistFields};

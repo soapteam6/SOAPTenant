@@ -1,0 +1,231 @@
+{
+  "properties": {
+    "connectionReferences": {
+      "shared_commondataserviceforapps": {
+        "impersonation": {},
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "new_sharedcommondataserviceforapps_24f42"
+        },
+        "api": {
+          "name": "shared_commondataserviceforapps"
+        }
+      }
+    },
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        },
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        }
+      },
+      "triggers": {
+        "manual": {
+          "metadata": {
+            "operationMetadataId": "dfaf9a01-e979-454b-b9ab-4147c0e3597f"
+          },
+          "type": "Request",
+          "kind": "PowerAppV2",
+          "inputs": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "text": {
+                  "title": "system",
+                  "type": "string",
+                  "x-ms-dynamically-added": true,
+                  "description": "Please enter your input",
+                  "x-ms-content-hint": "TEXT"
+                },
+                "text_1": {
+                  "title": "user",
+                  "type": "string",
+                  "x-ms-dynamically-added": true,
+                  "description": "Please enter your input",
+                  "x-ms-content-hint": "TEXT"
+                },
+                "file": {
+                  "title": "image",
+                  "type": "object",
+                  "x-ms-dynamically-added": true,
+                  "description": "Please select file or image",
+                  "x-ms-content-hint": "FILE",
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "contentBytes": {
+                      "type": "string",
+                      "format": "byte"
+                    }
+                  }
+                }
+              },
+              "required": [
+                "text",
+                "text_1"
+              ]
+            }
+          }
+        }
+      },
+      "actions": {
+        "Initialize_variable": {
+          "runAfter": {},
+          "metadata": {
+            "operationMetadataId": "a215e5b9-6c9a-4f63-b0db-2d8d6065d1a5"
+          },
+          "type": "InitializeVariable",
+          "inputs": {
+            "variables": [
+              {
+                "name": "aiText",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        "Condition": {
+          "actions": {
+            "Run_a_prompt_2": {
+              "runAfter": {},
+              "metadata": {
+                "operationMetadataId": "b6e5da56-4147-45c6-af3d-80361778d88b",
+                "flowSystemMetadata": {
+                  "portalOperationId": "aibuilderpredict_customprompt",
+                  "portalOperationGroup": "aibuilder"
+                }
+              },
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                  "connectionName": "shared_commondataserviceforapps",
+                  "operationId": "aibuilderpredict_customprompt"
+                },
+                "parameters": {
+                  "recordId": "65c59f03-7379-4659-ad1d-b1a039a57e04",
+                  "item/requestv2/user": "@triggerBody()['text_1']",
+                  "item/requestv2/system": "@triggerBody()['text']",
+                  "item/source": "{\"consumptionSource\":\"PowerAutomate\",\"partnerSource\":\"AIBuilder\",\"consumptionSourceVersion\":\"Flow\",\"partnerSourceVersion\":\"1c7a92dc-bca3-45f7-b532-4d301f89f7e6\"}"
+                },
+                "authentication": "@parameters('$authentication')"
+              }
+            },
+            "Set_variable_2": {
+              "runAfter": {
+                "Run_a_prompt_2": [
+                  "Succeeded"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "8c5b53ac-074d-4e6c-bec3-2d6aa0af3bed"
+              },
+              "type": "SetVariable",
+              "inputs": {
+                "name": "aiText",
+                "value": "@outputs('Run_a_prompt_2')?['body/responsev2/predictionOutput/text']"
+              }
+            }
+          },
+          "runAfter": {
+            "Initialize_variable": [
+              "Succeeded"
+            ]
+          },
+          "else": {
+            "actions": {
+              "Run_a_prompt": {
+                "runAfter": {},
+                "metadata": {
+                  "operationMetadataId": "acd23021-34bf-4f35-8f6a-1964a870dcd0",
+                  "flowSystemMetadata": {
+                    "portalOperationId": "aibuilderpredict_customprompt",
+                    "portalOperationGroup": "aibuilder"
+                  }
+                },
+                "type": "OpenApiConnection",
+                "inputs": {
+                  "host": {
+                    "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                    "connectionName": "shared_commondataserviceforapps",
+                    "operationId": "aibuilderpredict_customprompt"
+                  },
+                  "parameters": {
+                    "recordId": "7a8f8b48-bcc0-4e56-a957-b11e1d63fb81",
+                    "item/requestv2/user": "@triggerBody()['text_1']",
+                    "item/requestv2/system": "@triggerBody()['text']",
+                    "item/requestv2/image/base64Encoded": "@triggerBody()['file']['contentBytes']",
+                    "item/source": "{\"consumptionSource\":\"PowerAutomate\",\"partnerSource\":\"AIBuilder\",\"consumptionSourceVersion\":\"Flow\",\"partnerSourceVersion\":\"1c7a92dc-bca3-45f7-b532-4d301f89f7e6\"}"
+                  },
+                  "authentication": "@parameters('$authentication')"
+                }
+              },
+              "Set_variable": {
+                "runAfter": {
+                  "Run_a_prompt": [
+                    "Succeeded"
+                  ]
+                },
+                "metadata": {
+                  "operationMetadataId": "ea4aa6ce-5d8c-40fa-8fdf-c727d5229b5b"
+                },
+                "type": "SetVariable",
+                "inputs": {
+                  "name": "aiText",
+                  "value": "@outputs('Run_a_prompt')?['body/responsev2/predictionOutput/text']"
+                }
+              }
+            }
+          },
+          "expression": {
+            "equals": [
+              "@triggerBody()['file']['contentBytes']",
+              ""
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "4d9a413b-998a-4153-9543-090fa25c2583"
+          },
+          "type": "If"
+        },
+        "Respond_to_a_Power_App_or_flow": {
+          "runAfter": {
+            "Condition": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "9c5b6cca-8232-4d23-ab3f-eb9c245e3656"
+          },
+          "type": "Response",
+          "kind": "PowerApp",
+          "inputs": {
+            "statusCode": 200,
+            "body": {
+              "response": "@variables('aiText')"
+            },
+            "schema": {
+              "type": "object",
+              "properties": {
+                "response": {
+                  "title": "response",
+                  "x-ms-dynamically-added": true,
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "templateName": null
+  },
+  "schemaVersion": "1.0.0.0"
+}

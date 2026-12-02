@@ -1,5 +1,5 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<ImportExportXml xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" OrganizationVersion="9.2.26091.167" OrganizationSchemaType="Standard" CRMServerServiceabilityVersion="9.2.26091.00167">
+<ImportExportXml xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" OrganizationVersion="9.2.26103.175" OrganizationSchemaType="Standard" CRMServerServiceabilityVersion="9.2.26103.00175">
   <Entities />
   <Roles />
   <Workflows />
@@ -28,10 +28,23 @@
   <AppModules />
   <EntityDataProviders />
   <CanvasApps />
+  <AIModels />
   <connectionreferences>
     <connectionreference connectionreferencelogicalname="new_sharedcommondataserviceforapps_24f42">
       <connectionreferencedisplayname>Microsoft Dataverse CodeAppReports-24f42</connectionreferencedisplayname>
       <connectorid>/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps</connectorid>
+      <iscustomizable>1</iscustomizable>
+      <promptingbehavior>0</promptingbehavior>
+      <statecode>0</statecode>
+      <statuscode>1</statuscode>
+    </connectionreference>
+    <connectionreference connectionreferencelogicalname="soap_azuremapsaddress">
+      <connectionreferencedisplayname>SOAP Address Suggestions</connectionreferencedisplayname>
+      <connectorid>/providers/Microsoft.PowerApps/apis/shared_new-5fsoap-20address-20suggestions-5fbd7d9459951b3e6a</connectorid>
+      <customconnectorid>
+        <connectorid>eeefb42a-45db-f111-84ea-70a8a5b02d7a</connectorid>
+      </customconnectorid>
+      <description>Azure Maps address suggestions for the deal address (Opportunity View). Each environment binds it to its own connection holding that customer key.</description>
       <iscustomizable>1</iscustomizable>
       <promptingbehavior>0</promptingbehavior>
       <statecode>0</statecode>
@@ -88,6 +101,22 @@
     <connectionreference connectionreferencelogicalname="soap_sharedteams_bsrch">
       <connectionreferencedisplayname>Business Search - Microsoft Teams</connectionreferencedisplayname>
       <connectorid>/providers/Microsoft.PowerApps/apis/shared_teams</connectorid>
+      <iscustomizable>1</iscustomizable>
+      <promptingbehavior>0</promptingbehavior>
+      <statecode>0</statecode>
+      <statuscode>1</statuscode>
+    </connectionreference>
+    <connectionreference connectionreferencelogicalname="soap_SOAPOfficeGroups">
+      <connectionreferencedisplayname>SOAP Office Groups</connectionreferencedisplayname>
+      <connectorid>/providers/Microsoft.PowerApps/apis/shared_office365groups</connectorid>
+      <iscustomizable>1</iscustomizable>
+      <promptingbehavior>0</promptingbehavior>
+      <statecode>0</statecode>
+      <statuscode>1</statuscode>
+    </connectionreference>
+    <connectionreference connectionreferencelogicalname="soap_SOAPWordOnline">
+      <connectionreferencedisplayname>SOAP Word Online</connectionreferencedisplayname>
+      <connectorid>/providers/Microsoft.PowerApps/apis/shared_wordonlinebusiness</connectorid>
       <iscustomizable>1</iscustomizable>
       <promptingbehavior>0</promptingbehavior>
       <statecode>0</statecode>

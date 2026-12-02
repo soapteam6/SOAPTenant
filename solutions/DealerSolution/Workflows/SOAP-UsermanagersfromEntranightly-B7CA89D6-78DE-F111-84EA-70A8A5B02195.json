@@ -1,0 +1,465 @@
+{
+  "properties": {
+    "connectionReferences": {
+      "shared_commondataserviceforapps": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "soap_sharedcommondataserviceforapps_080f2"
+        },
+        "api": {
+          "name": "shared_commondataserviceforapps"
+        }
+      },
+      "shared_office365users": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "soap_sharedoffice365users_bsrch"
+        },
+        "api": {
+          "name": "shared_office365users"
+        }
+      }
+    },
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        },
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        }
+      },
+      "triggers": {
+        "Recurrence": {
+          "type": "Recurrence",
+          "recurrence": {
+            "frequency": "Day",
+            "interval": 1,
+            "schedule": {
+              "hours": [
+                "2"
+              ],
+              "minutes": [
+                0
+              ]
+            },
+            "timeZone": "US Mountain Standard Time"
+          }
+        }
+      },
+      "actions": {
+        "Initialize_outcomes": {
+          "type": "InitializeVariable",
+          "inputs": {
+            "variables": [
+              {
+                "name": "Outcomes",
+                "type": "array",
+                "value": []
+              }
+            ]
+          },
+          "runAfter": {}
+        },
+        "List_users": {
+          "type": "OpenApiConnection",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_commondataserviceforapps",
+              "operationId": "ListRecords",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+            },
+            "parameters": {
+              "entityName": "systemusers",
+              "$select": "systemuserid,fullname,azureactivedirectoryobjectid,internalemailaddress,domainname,_parentsystemuserid_value",
+              "$filter": "isdisabled eq false and accessmode eq 0 and applicationid eq null and azureactivedirectoryobjectid ne null"
+            },
+            "authentication": "@parameters('$authentication')"
+          },
+          "runAfter": {
+            "Initialize_outcomes": [
+              "Succeeded"
+            ]
+          },
+          "runtimeConfiguration": {
+            "paginationPolicy": {
+              "minimumItemCount": 100000
+            }
+          }
+        },
+        "Each_user": {
+          "type": "Foreach",
+          "foreach": "@outputs('List_users')?['body/value']",
+          "actions": {
+            "Get_manager": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_office365users",
+                  "operationId": "Manager_V2",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_office365users"
+                },
+                "parameters": {
+                  "id": "@items('Each_user')?['azureactivedirectoryobjectid']"
+                },
+                "authentication": "@parameters('$authentication')"
+              },
+              "runAfter": {}
+            },
+            "Entra_refused": {
+              "type": "If",
+              "expression": {
+                "and": [
+                  {
+                    "equals": [
+                      "@outputs('Get_manager')?['statusCode']",
+                      404
+                    ]
+                  }
+                ]
+              },
+              "actions": {
+                "Log_no_manager": {
+                  "type": "AppendToArrayVariable",
+                  "inputs": {
+                    "name": "Outcomes",
+                    "value": {
+                      "outcome": "noManagerInEntra",
+                      "user": "@items('Each_user')?['fullname']",
+                      "systemuserid": "@items('Each_user')?['systemuserid']",
+                      "detail": "no manager in Entra"
+                    }
+                  },
+                  "runAfter": {}
+                }
+              },
+              "else": {
+                "actions": {
+                  "Log_entra_failed": {
+                    "type": "AppendToArrayVariable",
+                    "inputs": {
+                      "name": "Outcomes",
+                      "value": {
+                        "outcome": "failed",
+                        "user": "@items('Each_user')?['fullname']",
+                        "systemuserid": "@items('Each_user')?['systemuserid']",
+                        "detail": "@{concat('Entra: ', string(coalesce(outputs('Get_manager')?['body']?['error']?['message'], outputs('Get_manager')?['body']?['message'], outputs('Get_manager')?['statusCode'], 'no answer')))}"
+                      }
+                    },
+                    "runAfter": {}
+                  }
+                }
+              },
+              "runAfter": {
+                "Get_manager": [
+                  "Failed",
+                  "TimedOut"
+                ]
+              }
+            },
+            "By_object_id": {
+              "type": "Query",
+              "inputs": {
+                "from": "@outputs('List_users')?['body/value']",
+                "where": "@and(not(empty(toLower(coalesce(body('Get_manager')?['id'], '')))), equals(toLower(coalesce(item()?['azureactivedirectoryobjectid'], '')), toLower(coalesce(body('Get_manager')?['id'], ''))))"
+              },
+              "runAfter": {
+                "Get_manager": [
+                  "Succeeded"
+                ]
+              }
+            },
+            "By_email": {
+              "type": "Query",
+              "inputs": {
+                "from": "@outputs('List_users')?['body/value']",
+                "where": "@or(and(not(empty(toLower(coalesce(item()?['internalemailaddress'], '')))), contains(createArray(toLower(coalesce(body('Get_manager')?['mail'], '')), toLower(coalesce(body('Get_manager')?['userPrincipalName'], ''))), toLower(coalesce(item()?['internalemailaddress'], '')))), and(not(empty(toLower(coalesce(item()?['domainname'], '')))), contains(createArray(toLower(coalesce(body('Get_manager')?['mail'], '')), toLower(coalesce(body('Get_manager')?['userPrincipalName'], ''))), toLower(coalesce(item()?['domainname'], '')))))"
+              },
+              "runAfter": {
+                "By_object_id": [
+                  "Succeeded"
+                ]
+              }
+            },
+            "Manager": {
+              "type": "Compose",
+              "inputs": "@if(greater(length(body('By_object_id')), 0), first(body('By_object_id'))?['systemuserid'], if(equals(length(body('By_email')), 1), first(body('By_email'))?['systemuserid'], ''))",
+              "runAfter": {
+                "By_email": [
+                  "Succeeded"
+                ]
+              }
+            },
+            "Decide": {
+              "type": "If",
+              "expression": {
+                "and": [
+                  {
+                    "equals": [
+                      "@outputs('Manager')",
+                      ""
+                    ]
+                  }
+                ]
+              },
+              "actions": {
+                "Log_not_a_user": {
+                  "type": "AppendToArrayVariable",
+                  "inputs": {
+                    "name": "Outcomes",
+                    "value": {
+                      "outcome": "managerNotAUser",
+                      "user": "@items('Each_user')?['fullname']",
+                      "systemuserid": "@items('Each_user')?['systemuserid']",
+                      "detail": "@{body('Get_manager')?['displayName']} <@{coalesce(body('Get_manager')?['mail'], body('Get_manager')?['userPrincipalName'])}> isn't an active user here"
+                    }
+                  },
+                  "runAfter": {}
+                }
+              },
+              "else": {
+                "actions": {
+                  "Is_self": {
+                    "type": "If",
+                    "expression": {
+                      "and": [
+                        {
+                          "equals": [
+                            "@toLower(outputs('Manager'))",
+                            "@toLower(coalesce(items('Each_user')?['systemuserid'], ''))"
+                          ]
+                        }
+                      ]
+                    },
+                    "actions": {
+                      "Log_own_manager": {
+                        "type": "AppendToArrayVariable",
+                        "inputs": {
+                          "name": "Outcomes",
+                          "value": {
+                            "outcome": "ownManager",
+                            "user": "@items('Each_user')?['fullname']",
+                            "systemuserid": "@items('Each_user')?['systemuserid']",
+                            "detail": "Entra names them as their own manager"
+                          }
+                        },
+                        "runAfter": {}
+                      }
+                    },
+                    "else": {
+                      "actions": {
+                        "Is_unchanged": {
+                          "type": "If",
+                          "expression": {
+                            "and": [
+                              {
+                                "equals": [
+                                  "@toLower(outputs('Manager'))",
+                                  "@toLower(coalesce(items('Each_user')?['_parentsystemuserid_value'], ''))"
+                                ]
+                              }
+                            ]
+                          },
+                          "actions": {
+                            "Log_unchanged": {
+                              "type": "AppendToArrayVariable",
+                              "inputs": {
+                                "name": "Outcomes",
+                                "value": {
+                                  "outcome": "unchanged",
+                                  "user": "@items('Each_user')?['fullname']",
+                                  "systemuserid": "@items('Each_user')?['systemuserid']",
+                                  "detail": "@{if(greater(length(body('By_object_id')), 0), first(body('By_object_id'))?['fullname'], first(body('By_email'))?['fullname'])}"
+                                }
+                              },
+                              "runAfter": {}
+                            }
+                          },
+                          "else": {
+                            "actions": {
+                              "Set_manager": {
+                                "type": "OpenApiConnection",
+                                "inputs": {
+                                  "host": {
+                                    "connectionName": "shared_commondataserviceforapps",
+                                    "operationId": "UpdateOnlyRecord",
+                                    "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                                  },
+                                  "parameters": {
+                                    "entityName": "systemusers",
+                                    "recordId": "@items('Each_user')?['systemuserid']",
+                                    "item/parentsystemuserid@odata.bind": "systemusers(@{outputs('Manager')})"
+                                  },
+                                  "authentication": "@parameters('$authentication')"
+                                },
+                                "runAfter": {}
+                              },
+                              "Log_updated": {
+                                "type": "AppendToArrayVariable",
+                                "inputs": {
+                                  "name": "Outcomes",
+                                  "value": {
+                                    "outcome": "updated",
+                                    "user": "@items('Each_user')?['fullname']",
+                                    "systemuserid": "@items('Each_user')?['systemuserid']",
+                                    "detail": "@{coalesce(items('Each_user')?['_parentsystemuserid_value@OData.Community.Display.V1.FormattedValue'], '(none)')} -> @{if(greater(length(body('By_object_id')), 0), first(body('By_object_id'))?['fullname'], first(body('By_email'))?['fullname'])}"
+                                  }
+                                },
+                                "runAfter": {
+                                  "Set_manager": [
+                                    "Succeeded"
+                                  ]
+                                }
+                              },
+                              "Log_refused": {
+                                "type": "AppendToArrayVariable",
+                                "inputs": {
+                                  "name": "Outcomes",
+                                  "value": {
+                                    "outcome": "failed",
+                                    "user": "@items('Each_user')?['fullname']",
+                                    "systemuserid": "@items('Each_user')?['systemuserid']",
+                                    "detail": "@{concat('Dataverse refused the write: ', string(coalesce(outputs('Set_manager')?['body']?['error']?['message'], outputs('Set_manager')?['statusCode'], 'no answer')))}"
+                                  }
+                                },
+                                "runAfter": {
+                                  "Set_manager": [
+                                    "Failed",
+                                    "TimedOut"
+                                  ]
+                                }
+                              }
+                            }
+                          },
+                          "runAfter": {}
+                        }
+                      }
+                    },
+                    "runAfter": {}
+                  }
+                }
+              },
+              "runAfter": {
+                "Manager": [
+                  "Succeeded"
+                ]
+              }
+            }
+          },
+          "runAfter": {
+            "List_users": [
+              "Succeeded"
+            ]
+          },
+          "runtimeConfiguration": {
+            "concurrency": {
+              "repetitions": 10
+            }
+          }
+        },
+        "Only_updated": {
+          "type": "Query",
+          "inputs": {
+            "from": "@variables('Outcomes')",
+            "where": "@equals(item()?['outcome'], 'updated')"
+          },
+          "runAfter": {
+            "Each_user": [
+              "Succeeded",
+              "Failed",
+              "TimedOut"
+            ]
+          }
+        },
+        "Only_unchanged": {
+          "type": "Query",
+          "inputs": {
+            "from": "@variables('Outcomes')",
+            "where": "@equals(item()?['outcome'], 'unchanged')"
+          },
+          "runAfter": {
+            "Only_updated": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Only_noManagerInEntra": {
+          "type": "Query",
+          "inputs": {
+            "from": "@variables('Outcomes')",
+            "where": "@equals(item()?['outcome'], 'noManagerInEntra')"
+          },
+          "runAfter": {
+            "Only_unchanged": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Only_managerNotAUser": {
+          "type": "Query",
+          "inputs": {
+            "from": "@variables('Outcomes')",
+            "where": "@equals(item()?['outcome'], 'managerNotAUser')"
+          },
+          "runAfter": {
+            "Only_noManagerInEntra": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Only_ownManager": {
+          "type": "Query",
+          "inputs": {
+            "from": "@variables('Outcomes')",
+            "where": "@equals(item()?['outcome'], 'ownManager')"
+          },
+          "runAfter": {
+            "Only_managerNotAUser": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Only_failed": {
+          "type": "Query",
+          "inputs": {
+            "from": "@variables('Outcomes')",
+            "where": "@equals(item()?['outcome'], 'failed')"
+          },
+          "runAfter": {
+            "Only_ownManager": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Summary": {
+          "type": "Compose",
+          "inputs": {
+            "finishedAt": "@{utcNow()}",
+            "activePeople": "@length(outputs('List_users')?['body/value'])",
+            "updated": "@length(body('Only_updated'))",
+            "unchanged": "@length(body('Only_unchanged'))",
+            "noManagerInEntra": "@length(body('Only_noManagerInEntra'))",
+            "managerNotAUser": "@length(body('Only_managerNotAUser'))",
+            "ownManager": "@length(body('Only_ownManager'))",
+            "failed": "@length(body('Only_failed'))",
+            "updatedPeople": "@body('Only_updated')",
+            "managerNotAUserPeople": "@body('Only_managerNotAUser')",
+            "ownManagerPeople": "@body('Only_ownManager')",
+            "failedPeople": "@body('Only_failed')"
+          },
+          "runAfter": {
+            "Only_failed": [
+              "Succeeded"
+            ]
+          }
+        }
+      }
+    },
+    "templateName": ""
+  },
+  "schemaVersion": "1.0.0.0"
+}

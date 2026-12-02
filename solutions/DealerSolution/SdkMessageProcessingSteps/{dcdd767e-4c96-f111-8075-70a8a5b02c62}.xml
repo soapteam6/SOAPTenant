@@ -6,6 +6,7 @@
   <PrimaryEntity>soap_opportunity</PrimaryEntity>
   <AsyncAutoDelete>0</AsyncAutoDelete>
   <FilteringAttributes>soap_dealgroupid,soap_estclosedate,soap_probability,soap_totalcontractvalue</FilteringAttributes>
+  <ImpersonatingUserIdName></ImpersonatingUserIdName>
   <InvocationSource>1</InvocationSource>
   <Mode>0</Mode>
   <Rank>1</Rank>

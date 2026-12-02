@@ -286,12 +286,7 @@
                   "type": "number"
                 },
                 "type": {
-                  "type": "string",
-                  "enum": [
-                    "quote-line-cost",
-                    "quote-margin",
-                    "account-ownership"
-                  ]
+                  "type": "string"
                 },
                 "required": {
                   "type": "object",
@@ -331,6 +326,97 @@
                 },
                 "params": {
                   "type": "object"
+                },
+                "vendor": {
+                  "type": "object",
+                  "properties": {
+                    "dealerName": {
+                      "type": "string"
+                    },
+                    "contactName": {
+                      "type": "string"
+                    },
+                    "contactEmail": {
+                      "type": "string"
+                    },
+                    "contactPhone": {
+                      "type": "string"
+                    },
+                    "relationship": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "exempt": {
+                  "type": "object",
+                  "properties": {
+                    "users": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "teams": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                },
+                "adminsExempt": {
+                  "type": "boolean"
+                },
+                "slaHours": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "alerts": {
+                  "type": "array"
+                },
+                "extraForm": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                },
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "icon": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string"
+                },
+                "places": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "quote",
+                      "deal",
+                      "account",
+                      "order"
+                    ]
+                  }
+                },
+                "form": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                },
+                "splitBy": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
                 },
                 "stages": {
                   "type": "array",
@@ -543,7 +629,7 @@
         },
         "Get_requester": {
           "runAfter": {
-            "Facts": [
+            "Route_alerts": [
               "Succeeded"
             ]
           },
@@ -1008,7 +1094,7 @@
                     "operationMetadataId": "ec111965-d1fd-4536-9db8-96396679b226"
                   },
                   "type": "Compose",
-                  "inputs": "@if(equals(variables('FirstActive'), 0), addDays(utcNow(), int(items('Each_stage')?['dueDays'])), null)"
+                  "inputs": "@if(equals(variables('FirstActive'), 0), if(or(outputs('Is_custom'), not(equals(outputs('Route_due'), null))), outputs('Route_due'), addDays(utcNow(), int(items('Each_stage')?['dueDays']))), null)"
                 },
                 "Each_user": {
                   "foreach": "@variables('Users')",
@@ -1036,7 +1122,8 @@
                           "item/soap_stagekind": "@items('Each_stage')?['kind']",
                           "item/soap_stagename": "@items('Each_stage')?['name']",
                           "item/soap_stageorder": "@variables('Order')",
-                          "item/soap_status": "@outputs('Status_for_stage')"
+                          "item/soap_status": "@outputs('Status_for_stage')",
+                          "item/soap_alertsat": "@if(equals(variables('FirstActive'), 0), outputs('Route_alerts'), null)"
                         },
                         "authentication": "@parameters('$authentication')"
                       }
@@ -1102,86 +1189,11 @@
                           "item/soap_stagekind": "@items('Each_stage')?['kind']",
                           "item/soap_stagename": "@items('Each_stage')?['name']",
                           "item/soap_stageorder": "@variables('Order')",
-                          "item/soap_status": "@outputs('Status_for_stage')"
+                          "item/soap_status": "@outputs('Status_for_stage')",
+                          "item/soap_alertsat": "@if(equals(variables('FirstActive'), 0), outputs('Route_alerts'), null)"
                         },
                         "authentication": "@parameters('$authentication')"
                       }
-                    },
-                    "Nobody_to_ask": {
-                      "actions": {
-                        "Add_unassigned_step": {
-                          "runAfter": {},
-                          "metadata": {
-                            "operationMetadataId": "cdd7dcf3-5139-46a2-ba20-ab7af89824d1"
-                          },
-                          "type": "OpenApiConnection",
-                          "inputs": {
-                            "host": {
-                              "connectionName": "shared_commondataserviceforapps",
-                              "operationId": "CreateRecord",
-                              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
-                            },
-                            "parameters": {
-                              "entityName": "soap_approvalsteps",
-                              "item/soap_Approval@odata.bind": "soap_approvals(@{variables('ApprovalId')})",
-                              "item/soap_dueon": "@outputs('Due_for_stage')",
-                              "item/soap_fields": "@string(outputs('Snapshot'))",
-                              "item/soap_mode": "@items('Each_stage')?['mode']",
-                              "item/soap_name": "@outputs('Step_name')",
-                              "item/soap_stagekind": "@items('Each_stage')?['kind']",
-                              "item/soap_stagename": "@items('Each_stage')?['name']",
-                              "item/soap_stageorder": "@variables('Order')",
-                              "item/soap_status": "@outputs('Status_for_stage')"
-                            },
-                            "authentication": "@parameters('$authentication')"
-                          }
-                        }
-                      },
-                      "runAfter": {
-                        "Add_role_step": [
-                          "Succeeded"
-                        ]
-                      },
-                      "expression": {
-                        "equals": [
-                          "@and(empty(variables('Users')), empty(variables('Roles')))",
-                          "@true"
-                        ]
-                      },
-                      "metadata": {
-                        "operationMetadataId": "e3084f0d-1b0a-4bb8-ad20-ea5e1983fb1e"
-                      },
-                      "type": "If"
-                    },
-                    "First_running_stage": {
-                      "actions": {
-                        "Set_variable_7": {
-                          "runAfter": {},
-                          "metadata": {
-                            "operationMetadataId": "4762ff1e-e996-4e76-b9a8-3008399c828d"
-                          },
-                          "type": "SetVariable",
-                          "inputs": {
-                            "name": "FirstActive",
-                            "value": "@variables('Order')"
-                          }
-                        }
-                      },
-                      "runAfter": {
-                        "Nobody_to_ask": [
-                          "Succeeded"
-                        ]
-                      },
-                      "expression": {
-                        "equals": [
-                          "@variables('FirstActive')",
-                          0
-                        ]
-                      },
-                      "metadata": {
-                        "operationMetadataId": "f2db950e-ff34-46d0-a27f-c76c39dfe54e"
-                      },
-                      "type": "If"
                     }
                   },
                   "runAfter": {
@@ -1235,7 +1247,7 @@
                       "type": "Query",
                       "inputs": {
                         "from": "@outputs('Global')?['groups']",
-                        "where": "@equals(item()?['id'], items('Each_group_rule')?['id'])"
+                        "where": "@equals(item()?['id'], if(equals(items('Each_group_rule')?['id'], 'request:split'), string(coalesce(outputs('Facts')?['values']?['groupId'], '')), items('Each_group_rule')?['id']))"
                       }
                     },
                     "Group_people": {
@@ -1389,6 +1401,83 @@
                     "from": "@outputs('Stage_plus_groups')",
                     "where": "@and(not(empty(item())), not(equals(item(), variables('Requester'))))"
                   }
+                },
+                "Nobody_to_ask": {
+                  "actions": {
+                    "Add_unassigned_step": {
+                      "runAfter": {},
+                      "metadata": {
+                        "operationMetadataId": "cdd7dcf3-5139-46a2-ba20-ab7af89824d1"
+                      },
+                      "type": "OpenApiConnection",
+                      "inputs": {
+                        "host": {
+                          "connectionName": "shared_commondataserviceforapps",
+                          "operationId": "CreateRecord",
+                          "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                        },
+                        "parameters": {
+                          "entityName": "soap_approvalsteps",
+                          "item/soap_Approval@odata.bind": "soap_approvals(@{variables('ApprovalId')})",
+                          "item/soap_dueon": "@outputs('Due_for_stage')",
+                          "item/soap_fields": "@string(outputs('Snapshot'))",
+                          "item/soap_mode": "@items('Each_stage')?['mode']",
+                          "item/soap_name": "@outputs('Step_name')",
+                          "item/soap_stagekind": "@items('Each_stage')?['kind']",
+                          "item/soap_stagename": "@items('Each_stage')?['name']",
+                          "item/soap_stageorder": "@variables('Order')",
+                          "item/soap_status": "@outputs('Status_for_stage')",
+                          "item/soap_alertsat": "@if(equals(variables('FirstActive'), 0), outputs('Route_alerts'), null)"
+                        },
+                        "authentication": "@parameters('$authentication')"
+                      }
+                    }
+                  },
+                  "runAfter": {
+                    "Each_role": [
+                      "Succeeded"
+                    ]
+                  },
+                  "expression": {
+                    "equals": [
+                      "@and(empty(variables('Users')), empty(variables('Roles')))",
+                      "@true"
+                    ]
+                  },
+                  "metadata": {
+                    "operationMetadataId": "e3084f0d-1b0a-4bb8-ad20-ea5e1983fb1e"
+                  },
+                  "type": "If"
+                },
+                "First_running_stage": {
+                  "actions": {
+                    "Set_variable_7": {
+                      "runAfter": {},
+                      "metadata": {
+                        "operationMetadataId": "4762ff1e-e996-4e76-b9a8-3008399c828d"
+                      },
+                      "type": "SetVariable",
+                      "inputs": {
+                        "name": "FirstActive",
+                        "value": "@variables('Order')"
+                      }
+                    }
+                  },
+                  "runAfter": {
+                    "Nobody_to_ask": [
+                      "Succeeded"
+                    ]
+                  },
+                  "expression": {
+                    "equals": [
+                      "@variables('FirstActive')",
+                      0
+                    ]
+                  },
+                  "metadata": {
+                    "operationMetadataId": "f2db950e-ff34-46d0-a27f-c76c39dfe54e"
+                  },
+                  "type": "If"
                 }
               },
               "runAfter": {
@@ -1565,7 +1654,9 @@
                     "entityName": "soap_approvals",
                     "recordId": "@variables('ApprovalId')",
                     "item/soap_currentstage": "@variables('FirstActive')",
-                    "item/soap_status": 1
+                    "item/soap_status": 1,
+                    "item/soap_turn": "@if(outputs('Is_custom'), 1, null)",
+                    "item/soap_waitingsince": "@if(outputs('Is_custom'), utcNow(), null)"
                   },
                   "authentication": "@parameters('$authentication')"
                 }
@@ -1602,6 +1693,406 @@
             "operationMetadataId": "4e4a5d83-bdf8-431a-a5ae-87afaa560a4a"
           },
           "type": "If"
+        },
+        "Is_custom": {
+          "type": "Compose",
+          "inputs": "@startsWith(coalesce(triggerOutputs()?['body/soap_typekey'], ''), 'custom:')",
+          "runAfter": {
+            "Facts": [
+              "Succeeded"
+            ]
+          }
+        },
+        "List_work_hours": {
+          "type": "OpenApiConnection",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_commondataserviceforapps",
+              "operationId": "ListRecords",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+            },
+            "parameters": {
+              "entityName": "soap_appsettingses",
+              "$filter": "soap_key eq 'work-hours' and statecode eq 0",
+              "$orderby": "createdon asc",
+              "$top": 1
+            },
+            "authentication": "@parameters('$authentication')"
+          },
+          "runAfter": {
+            "Is_custom": [
+              "Succeeded"
+            ]
+          }
+        },
+        "WH": {
+          "type": "Compose",
+          "inputs": "@json(coalesce(first(outputs('List_work_hours')?['body/value'])?['soap_configuration'], '{}'))",
+          "runAfter": {
+            "List_work_hours": [
+              "Succeeded"
+            ]
+          }
+        },
+        "WH_start_raw_text": {
+          "type": "Compose",
+          "inputs": "@trim(string(coalesce(outputs('WH')?['start'], '')))",
+          "runAfter": {
+            "WH": [
+              "Succeeded"
+            ]
+          }
+        },
+        "WH_start_raw_pad": {
+          "type": "Compose",
+          "inputs": "@substring(concat(outputs('WH_start_raw_text'), '#####'), 0, 5)",
+          "runAfter": {
+            "WH_start_raw_text": [
+              "Succeeded"
+            ]
+          }
+        },
+        "WH_start_raw_hh": {
+          "type": "Compose",
+          "inputs": "@int(if(and(isInt(substring(outputs('WH_start_raw_pad'), 0, 2)), not(contains(substring(outputs('WH_start_raw_pad'), 0, 2), '+')), not(contains(substring(outputs('WH_start_raw_pad'), 0, 2), '-')), not(contains(substring(outputs('WH_start_raw_pad'), 0, 2), ' '))), substring(outputs('WH_start_raw_pad'), 0, 2), '-1'))",
+          "runAfter": {
+            "WH_start_raw_pad": [
+              "Succeeded"
+            ]
+          }
+        },
+        "WH_start_raw_mm": {
+          "type": "Compose",
+          "inputs": "@int(if(and(isInt(substring(outputs('WH_start_raw_pad'), 3, 2)), not(contains(substring(outputs('WH_start_raw_pad'), 3, 2), '+')), not(contains(substring(outputs('WH_start_raw_pad'), 3, 2), '-')), not(contains(substring(outputs('WH_start_raw_pad'), 3, 2), ' '))), substring(outputs('WH_start_raw_pad'), 3, 2), '-1'))",
+          "runAfter": {
+            "WH_start_raw_hh": [
+              "Succeeded"
+            ]
+          }
+        },
+        "WH_start_raw": {
+          "type": "Compose",
+          "inputs": "@if(and(equals(length(outputs('WH_start_raw_text')), 5), equals(substring(outputs('WH_start_raw_pad'), 2, 1), ':'), greaterOrEquals(outputs('WH_start_raw_hh'), 0), lessOrEquals(outputs('WH_start_raw_hh'), 23), greaterOrEquals(outputs('WH_start_raw_mm'), 0), lessOrEquals(outputs('WH_start_raw_mm'), 59)), add(mul(outputs('WH_start_raw_hh'), 60), outputs('WH_start_raw_mm')), -1)",
+          "runAfter": {
+            "WH_start_raw_mm": [
+              "Succeeded"
+            ]
+          }
+        },
+        "WH_end_raw_text": {
+          "type": "Compose",
+          "inputs": "@trim(string(coalesce(outputs('WH')?['end'], '')))",
+          "runAfter": {
+            "WH_start_raw": [
+              "Succeeded"
+            ]
+          }
+        },
+        "WH_end_raw_pad": {
+          "type": "Compose",
+          "inputs": "@substring(concat(outputs('WH_end_raw_text'), '#####'), 0, 5)",
+          "runAfter": {
+            "WH_end_raw_text": [
+              "Succeeded"
+            ]
+          }
+        },
+        "WH_end_raw_hh": {
+          "type": "Compose",
+          "inputs": "@int(if(and(isInt(substring(outputs('WH_end_raw_pad'), 0, 2)), not(contains(substring(outputs('WH_end_raw_pad'), 0, 2), '+')), not(contains(substring(outputs('WH_end_raw_pad'), 0, 2), '-')), not(contains(substring(outputs('WH_end_raw_pad'), 0, 2), ' '))), substring(outputs('WH_end_raw_pad'), 0, 2), '-1'))",
+          "runAfter": {
+            "WH_end_raw_pad": [
+              "Succeeded"
+            ]
+          }
+        },
+        "WH_end_raw_mm": {
+          "type": "Compose",
+          "inputs": "@int(if(and(isInt(substring(outputs('WH_end_raw_pad'), 3, 2)), not(contains(substring(outputs('WH_end_raw_pad'), 3, 2), '+')), not(contains(substring(outputs('WH_end_raw_pad'), 3, 2), '-')), not(contains(substring(outputs('WH_end_raw_pad'), 3, 2), ' '))), substring(outputs('WH_end_raw_pad'), 3, 2), '-1'))",
+          "runAfter": {
+            "WH_end_raw_hh": [
+              "Succeeded"
+            ]
+          }
+        },
+        "WH_end_raw": {
+          "type": "Compose",
+          "inputs": "@if(and(equals(length(outputs('WH_end_raw_text')), 5), equals(substring(outputs('WH_end_raw_pad'), 2, 1), ':'), greaterOrEquals(outputs('WH_end_raw_hh'), 0), lessOrEquals(outputs('WH_end_raw_hh'), 23), greaterOrEquals(outputs('WH_end_raw_mm'), 0), lessOrEquals(outputs('WH_end_raw_mm'), 59)), add(mul(outputs('WH_end_raw_hh'), 60), outputs('WH_end_raw_mm')), -1)",
+          "runAfter": {
+            "WH_end_raw_mm": [
+              "Succeeded"
+            ]
+          }
+        },
+        "WH_s1": {
+          "type": "Compose",
+          "inputs": "@if(greaterOrEquals(outputs('WH_start_raw'), 0), outputs('WH_start_raw'), 480)",
+          "runAfter": {
+            "WH_end_raw": [
+              "Succeeded"
+            ]
+          }
+        },
+        "WH_e1": {
+          "type": "Compose",
+          "inputs": "@if(greaterOrEquals(outputs('WH_end_raw'), 0), outputs('WH_end_raw'), 1020)",
+          "runAfter": {
+            "WH_s1": [
+              "Succeeded"
+            ]
+          }
+        },
+        "WH_start": {
+          "type": "Compose",
+          "inputs": "@if(greater(outputs('WH_e1'), outputs('WH_s1')), outputs('WH_s1'), 480)",
+          "runAfter": {
+            "WH_e1": [
+              "Succeeded"
+            ]
+          }
+        },
+        "WH_end": {
+          "type": "Compose",
+          "inputs": "@if(greater(outputs('WH_e1'), outputs('WH_s1')), outputs('WH_e1'), 1020)",
+          "runAfter": {
+            "WH_start": [
+              "Succeeded"
+            ]
+          }
+        },
+        "WH_valid_days": {
+          "type": "Query",
+          "inputs": {
+            "from": "@coalesce(outputs('WH')?['days'], json('[]'))",
+            "where": "@contains(createArray(0, 1, 2, 3, 4, 5, 6), item())"
+          },
+          "runAfter": {
+            "WH_end": [
+              "Succeeded"
+            ]
+          }
+        },
+        "WH_days": {
+          "type": "Compose",
+          "inputs": "@if(greater(length(union(body('WH_valid_days'), body('WH_valid_days'))), 0), length(union(body('WH_valid_days'), body('WH_valid_days'))), 5)",
+          "runAfter": {
+            "WH_valid_days": [
+              "Succeeded"
+            ]
+          }
+        },
+        "WH_weekly": {
+          "type": "Compose",
+          "inputs": "@mul(outputs('WH_days'), sub(outputs('WH_end'), outputs('WH_start')))",
+          "runAfter": {
+            "WH_days": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Sla_raw": {
+          "type": "Compose",
+          "inputs": "@if(and(not(outputs('Is_custom')), not(contains(body('Parse_type'), 'slaHours'))), 8, body('Parse_type')?['slaHours'])",
+          "runAfter": {
+            "WH_weekly": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Sla_text": {
+          "type": "Compose",
+          "inputs": "@string(coalesce(outputs('Sla_raw'), ''))",
+          "runAfter": {
+            "Sla_raw": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Sla_parsed": {
+          "type": "Compose",
+          "inputs": "@float(if(isFloat(outputs('Sla_text')), outputs('Sla_text'), '0'))",
+          "runAfter": {
+            "Sla_text": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Sla_hours": {
+          "type": "Compose",
+          "inputs": "@if(equals(outputs('Sla_raw'), outputs('Sla_parsed')), outputs('Sla_parsed'), 0)",
+          "runAfter": {
+            "Sla_parsed": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Sla_minutes": {
+          "type": "Compose",
+          "inputs": "@if(greater(outputs('Sla_hours'), 0), int(formatNumber(mul(min(outputs('Sla_hours'), 2000), 60), '0', 'en-us')), 0)",
+          "runAfter": {
+            "Sla_hours": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Filed_due": {
+          "type": "Compose",
+          "inputs": "@string(coalesce(outputs('Facts')?['sla']?['dueOn'], ''))",
+          "runAfter": {
+            "Sla_minutes": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Filed_due_pad": {
+          "type": "Compose",
+          "inputs": "@substring(concat(outputs('Filed_due'), '########################'), 0, 24)",
+          "runAfter": {
+            "Filed_due": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Has_filed_due": {
+          "type": "Compose",
+          "inputs": "@and(equals(length(outputs('Filed_due')), 24), equals(substring(outputs('Filed_due_pad'), 4, 1), '-'), equals(substring(outputs('Filed_due_pad'), 10, 1), 'T'), endsWith(outputs('Filed_due_pad'), 'Z'))",
+          "runAfter": {
+            "Filed_due_pad": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Route_now_ticks": {
+          "type": "Compose",
+          "inputs": "@ticks(utcNow())",
+          "runAfter": {
+            "Has_filed_due": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Filed_ticks": {
+          "type": "Compose",
+          "inputs": "@ticks(if(outputs('Has_filed_due'), outputs('Filed_due'), utcNow()))",
+          "runAfter": {
+            "Route_now_ticks": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Filed_lo": {
+          "type": "Compose",
+          "inputs": "@sub(outputs('Route_now_ticks'), mul(60, 600000000))",
+          "runAfter": {
+            "Filed_ticks": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Filed_hi": {
+          "type": "Compose",
+          "inputs": "@add(outputs('Route_now_ticks'), mul(add(add(mul(add(div(add(outputs('Sla_minutes'), sub(outputs('WH_weekly'), 1)), outputs('WH_weekly')), 1), 10080), 43200), 60), 600000000))",
+          "runAfter": {
+            "Filed_lo": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Filed_due_ok": {
+          "type": "Compose",
+          "inputs": "@and(outputs('Has_filed_due'), greaterOrEquals(outputs('Filed_ticks'), outputs('Filed_lo')), lessOrEquals(outputs('Filed_ticks'), outputs('Filed_hi')))",
+          "runAfter": {
+            "Filed_hi": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Filed_alerts_text": {
+          "type": "Compose",
+          "inputs": "@trim(coalesce(if(equals(outputs('Facts')?['sla']?['alertsAt'], null), '', string(outputs('Facts')?['sla']?['alertsAt'])), ''))",
+          "runAfter": {
+            "Filed_due_ok": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Filed_alerts_list": {
+          "type": "Compose",
+          "inputs": "@json(if(empty(outputs('Filed_alerts_text')), '[]', outputs('Filed_alerts_text')))",
+          "runAfter": {
+            "Filed_alerts_text": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Filed_alerts_ids": {
+          "type": "Select",
+          "inputs": {
+            "from": "@outputs('Filed_alerts_list')",
+            "select": "@string(coalesce(item()?['id'], ''))"
+          },
+          "runAfter": {
+            "Filed_alerts_list": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Filed_alerts_lo": {
+          "type": "Compose",
+          "inputs": "@sub(outputs('Filed_ticks'), mul(add(add(mul(add(div(add(outputs('Sla_minutes'), sub(outputs('WH_weekly'), 1)), outputs('WH_weekly')), 1), 10080), 43200), 60), 600000000))",
+          "runAfter": {
+            "Filed_alerts_ids": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Filed_alerts_hi": {
+          "type": "Compose",
+          "inputs": "@add(outputs('Filed_ticks'), mul(add(add(mul(add(div(add(12000, sub(outputs('WH_weekly'), 1)), outputs('WH_weekly')), 1), 10080), 43200), 60), 600000000))",
+          "runAfter": {
+            "Filed_alerts_lo": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Filed_alerts_bad": {
+          "type": "Query",
+          "inputs": {
+            "from": "@outputs('Filed_alerts_list')",
+            "where": "@or(empty(string(coalesce(item()?['id'], ''))), empty(string(coalesce(item()?['on'], ''))), less(ticks(string(coalesce(item()?['on'], '0001-01-01T00:00:00Z'))), outputs('Filed_alerts_lo')), greater(ticks(string(coalesce(item()?['on'], '0001-01-01T00:00:00Z'))), outputs('Filed_alerts_hi')))"
+          },
+          "runAfter": {
+            "Filed_alerts_hi": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Filed_alerts_ok": {
+          "type": "Compose",
+          "inputs": "@and(lessOrEquals(length(outputs('Filed_alerts_list')), 10), equals(length(union(body('Filed_alerts_ids'), body('Filed_alerts_ids'))), length(body('Filed_alerts_ids'))), equals(length(body('Filed_alerts_bad')), 0))",
+          "runAfter": {
+            "Filed_alerts_bad": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Route_due": {
+          "type": "Compose",
+          "inputs": "@if(and(greater(outputs('Sla_minutes'), 0), outputs('Filed_due_ok')), outputs('Filed_due'), null)",
+          "runAfter": {
+            "Filed_alerts_ok": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Route_alerts": {
+          "type": "Compose",
+          "inputs": "@if(and(greater(outputs('Sla_minutes'), 0), outputs('Filed_due_ok'), outputs('Filed_alerts_ok'), not(empty(outputs('Filed_alerts_text')))), string(outputs('Filed_alerts_list')), null)",
+          "runAfter": {
+            "Route_due": [
+              "Succeeded"
+            ]
+          }
         }
       }
     },

@@ -1,0 +1,30 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Workflow WorkflowId="{dd6d80fd-35db-f111-84ea-70a8a5b02d7a}" Name="SOAP order notifications" Description="Sends each Pending Order Notification row (soap_ordernotification) by Outlook and/or Teams to its person, then marks it Sent, Failed or Skipped. The apps write the rows; order-manager docs/notifications-flow.md." xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <JsonFileName>/Workflows/SOAPordernotifications-DD6D80FD-35DB-F111-84EA-70A8A5B02D7A.json</JsonFileName>
+  <Type>1</Type>
+  <Subprocess>0</Subprocess>
+  <Category>5</Category>
+  <Mode>0</Mode>
+  <Scope>4</Scope>
+  <OnDemand>0</OnDemand>
+  <TriggerOnCreate>0</TriggerOnCreate>
+  <TriggerOnDelete>0</TriggerOnDelete>
+  <AsyncAutodelete>0</AsyncAutodelete>
+  <SyncWorkflowLogOnFailure>0</SyncWorkflowLogOnFailure>
+  <StateCode>1</StateCode>
+  <StatusCode>2</StatusCode>
+  <RunAs>1</RunAs>
+  <IsTransacted>1</IsTransacted>
+  <IntroducedVersion>1.0.0.44</IntroducedVersion>
+  <IsCustomizable>1</IsCustomizable>
+  <BusinessProcessType>0</BusinessProcessType>
+  <IsCustomProcessingStepAllowedForOtherPublishers>1</IsCustomProcessingStepAllowedForOtherPublishers>
+  <ModernFlowType>0</ModernFlowType>
+  <PrimaryEntity>none</PrimaryEntity>
+  <LocalizedNames>
+    <LocalizedName languagecode="1033" description="SOAP order notifications" />
+  </LocalizedNames>
+  <Descriptions>
+    <Description languagecode="1033" description="Sends each Pending Order Notification row (soap_ordernotification) by Outlook and/or Teams to its person, then marks it Sent, Failed or Skipped. The apps write the rows; order-manager docs/notifications-flow.md." />
+  </Descriptions>
+</Workflow>

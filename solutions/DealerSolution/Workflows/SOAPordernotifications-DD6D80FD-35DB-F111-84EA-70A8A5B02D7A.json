@@ -1,0 +1,266 @@
+{
+  "properties": {
+    "connectionReferences": {
+      "shared_commondataserviceforapps": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "new_sharedcommondataserviceforapps_24f42"
+        },
+        "api": {
+          "name": "shared_commondataserviceforapps"
+        }
+      },
+      "shared_office365": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "soap_sharedoffice365_bsrch"
+        },
+        "api": {
+          "name": "shared_office365"
+        }
+      },
+      "shared_teams": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "soap_sharedteams_bsrch"
+        },
+        "api": {
+          "name": "shared_teams"
+        }
+      }
+    },
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        },
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        }
+      },
+      "triggers": {
+        "When_a_notification_is_added": {
+          "type": "OpenApiConnectionWebhook",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_commondataserviceforapps",
+              "operationId": "SubscribeWebhookTrigger",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+            },
+            "parameters": {
+              "subscriptionRequest/message": 1,
+              "subscriptionRequest/entityname": "soap_ordernotification",
+              "subscriptionRequest/scope": 4,
+              "subscriptionRequest/filterexpression": "soap_status eq 1"
+            },
+            "authentication": "@parameters('$authentication')"
+          }
+        }
+      },
+      "actions": {
+        "Get_person": {
+          "type": "OpenApiConnection",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_commondataserviceforapps",
+              "operationId": "GetItem",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+            },
+            "parameters": {
+              "entityName": "systemusers",
+              "recordId": "@triggerOutputs()?['body/_soap_touserid_value']",
+              "$select": "fullname,internalemailaddress,isdisabled"
+            },
+            "authentication": "@parameters('$authentication')"
+          },
+          "runAfter": {}
+        },
+        "Can_be_told": {
+          "type": "If",
+          "expression": {
+            "and": [
+              {
+                "equals": [
+                  "@and(not(equals(outputs('Get_person')?['body/isdisabled'], true)), not(empty(outputs('Get_person')?['body/internalemailaddress'])))",
+                  true
+                ]
+              }
+            ]
+          },
+          "actions": {},
+          "else": {
+            "actions": {
+              "Mark_skipped": {
+                "type": "OpenApiConnection",
+                "inputs": {
+                  "host": {
+                    "connectionName": "shared_commondataserviceforapps",
+                    "operationId": "UpdateOnlyRecord",
+                    "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                  },
+                  "parameters": {
+                    "entityName": "soap_ordernotifications",
+                    "recordId": "@triggerOutputs()?['body/soap_ordernotificationid']",
+                    "item/soap_status": 4,
+                    "item/soap_error": "@{if(equals(outputs('Get_person')?['body/isdisabled'], true), 'The person is disabled.', 'The person has no email address.')}"
+                  },
+                  "authentication": "@parameters('$authentication')"
+                },
+                "runAfter": {}
+              },
+              "Skipped": {
+                "type": "Terminate",
+                "inputs": {
+                  "runStatus": "Succeeded"
+                },
+                "runAfter": {
+                  "Mark_skipped": [
+                    "Succeeded"
+                  ]
+                }
+              }
+            }
+          },
+          "runAfter": {
+            "Get_person": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Send": {
+          "type": "Scope",
+          "actions": {
+            "Email_on": {
+              "type": "If",
+              "expression": {
+                "and": [
+                  {
+                    "equals": [
+                      "@triggerOutputs()?['body/soap_email']",
+                      true
+                    ]
+                  }
+                ]
+              },
+              "actions": {
+                "Send_email": {
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "host": {
+                      "connectionName": "shared_office365",
+                      "operationId": "SendEmailV2",
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_office365"
+                    },
+                    "parameters": {
+                      "emailMessage/To": "@outputs('Get_person')?['body/internalemailaddress']",
+                      "emailMessage/Subject": "@triggerOutputs()?['body/soap_subject']",
+                      "emailMessage/Body": "@triggerOutputs()?['body/soap_html']",
+                      "emailMessage/Importance": "Normal"
+                    },
+                    "authentication": "@parameters('$authentication')"
+                  }
+                }
+              },
+              "else": {
+                "actions": {}
+              },
+              "runAfter": {}
+            },
+            "Teams_on": {
+              "type": "If",
+              "expression": {
+                "and": [
+                  {
+                    "equals": [
+                      "@triggerOutputs()?['body/soap_teams']",
+                      true
+                    ]
+                  }
+                ]
+              },
+              "actions": {
+                "Post_card": {
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "host": {
+                      "connectionName": "shared_teams",
+                      "operationId": "PostCardToConversation",
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_teams"
+                    },
+                    "parameters": {
+                      "poster": "Flow bot",
+                      "location": "Chat with Flow bot",
+                      "body/recipient": "@{outputs('Get_person')?['body/internalemailaddress']};",
+                      "body/messageBody": "@triggerOutputs()?['body/soap_teamscard']"
+                    },
+                    "authentication": "@parameters('$authentication')"
+                  }
+                }
+              },
+              "else": {
+                "actions": {}
+              },
+              "runAfter": {}
+            }
+          },
+          "runAfter": {
+            "Can_be_told": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Mark_sent": {
+          "type": "OpenApiConnection",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_commondataserviceforapps",
+              "operationId": "UpdateOnlyRecord",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+            },
+            "parameters": {
+              "entityName": "soap_ordernotifications",
+              "recordId": "@triggerOutputs()?['body/soap_ordernotificationid']",
+              "item/soap_status": 2,
+              "item/soap_senton": "@utcNow()"
+            },
+            "authentication": "@parameters('$authentication')"
+          },
+          "runAfter": {
+            "Send": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Mark_failed": {
+          "type": "OpenApiConnection",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_commondataserviceforapps",
+              "operationId": "UpdateOnlyRecord",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+            },
+            "parameters": {
+              "entityName": "soap_ordernotifications",
+              "recordId": "@triggerOutputs()?['body/soap_ordernotificationid']",
+              "item/soap_status": 3,
+              "item/soap_error": "@take(concat(if(equals(actions('Email_on')?['status'], 'Failed'), concat('Email failed: ', string(coalesce(actions('Send_email')?['outputs']?['body'], actions('Send_email')?['error'])), ' | '), ''),if(equals(actions('Teams_on')?['status'], 'Failed'), concat('Teams failed: ', string(coalesce(actions('Post_card')?['outputs']?['body'], actions('Post_card')?['error'])), ' | '), ''),'Send: ', string(result('Send'))), 3900)"
+            },
+            "authentication": "@parameters('$authentication')"
+          },
+          "runAfter": {
+            "Send": [
+              "Failed",
+              "TimedOut"
+            ]
+          }
+        }
+      }
+    },
+    "templateName": ""
+  },
+  "schemaVersion": "1.0.0.0"
+}

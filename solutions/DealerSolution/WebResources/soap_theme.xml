@@ -1,1 +1,32 @@
-<AppHeaderColors background="#F4FAFF" foreground="#4A90E2"/>
+<CustomTheme
+    basePaletteColor="#266DF0"
+    lockPrimary="true"
+    font="Inter, 'Segoe UI', sans-serif"
+    logoWebResource="soap_crm_logo.svg"
+    logoTooltip="SOAP CRM"
+    darker70="#0A1A3D"
+    darker60="#0D2253"
+    darker50="#102C6A"
+    darker40="#143681"
+    darker30="#183F94"
+    darker20="#1E4FA8"
+    darker10="#245BC2"
+    primary="#266DF0"
+    lighter10="#3F7FF2"
+    lighter20="#5A92F4"
+    lighter30="#7AA7F6"
+    lighter40="#9CBEF8"
+    lighter50="#BDD3FA"
+    lighter60="#D4E3FC"
+    lighter70="#E8F0FF"
+    lighter80="#F4F8FF">
+  <AppHeaderColors
+      background="#266DF0"
+      foreground="#FFFFFF"
+      backgroundHover="#245BC2"
+      foregroundHover="#FFFFFF"
+      backgroundPressed="#1E4FA8"
+      foregroundPressed="#FFFFFF"
+      backgroundSelected="#1B4699"
+      foregroundSelected="#FFFFFF" />
+</CustomTheme>

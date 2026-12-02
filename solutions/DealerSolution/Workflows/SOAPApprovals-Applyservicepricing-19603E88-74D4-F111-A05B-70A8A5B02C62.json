@@ -1,0 +1,188 @@
+{
+  "properties": {
+    "connectionReferences": {
+      "shared_commondataserviceforapps": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "new_sharedcommondataserviceforapps_24f42"
+        },
+        "api": {
+          "name": "shared_commondataserviceforapps"
+        }
+      }
+    },
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        },
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        }
+      },
+      "triggers": {
+        "When_a_row_is_added,_modified_or_deleted": {
+          "metadata": {
+            "operationMetadataId": "6f78f51c-f282-4d65-a883-7066157ad485"
+          },
+          "type": "OpenApiConnectionWebhook",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_commondataserviceforapps",
+              "operationId": "SubscribeWebhookTrigger",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+            },
+            "parameters": {
+              "subscriptionRequest/message": 3,
+              "subscriptionRequest/entityname": "soap_approval",
+              "subscriptionRequest/scope": 4,
+              "subscriptionRequest/filteringattributes": "soap_status",
+              "subscriptionRequest/filterexpression": "soap_status eq 2 and soap_typekey eq 'quote-service' and soap_appliedon eq null"
+            },
+            "authentication": "@parameters('$authentication')"
+          }
+        }
+      },
+      "actions": {
+        "Facts": {
+          "runAfter": {},
+          "metadata": {
+            "operationMetadataId": "4e5e6ae5-9693-44da-83b4-965c6f5f15a2"
+          },
+          "type": "Compose",
+          "inputs": "@json(triggerOutputs()?['body/soap_facts'])"
+        },
+        "Try": {
+          "actions": {
+            "Approved_terms": {
+              "runAfter": {},
+              "metadata": {
+                "operationMetadataId": "e8b2ac45-2b68-4973-9ea1-111d271211a8"
+              },
+              "type": "Compose",
+              "inputs": {
+                "lowestMarginPct": "@outputs('Facts')?['values']?['lowestMarginPct']",
+                "escalatorPct": "@outputs('Facts')?['values']?['escalatorPct']",
+                "loweredMonthly": "@outputs('Facts')?['values']?['loweredMonthly']"
+              }
+            },
+            "Stamp_service_approval": {
+              "runAfter": {
+                "Approved_terms": [
+                  "Succeeded"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "05251905-2414-4491-91fe-06edea71d09e"
+              },
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_commondataserviceforapps",
+                  "operationId": "UpdateOnlyRecord",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                },
+                "parameters": {
+                  "entityName": "soap_quotes",
+                  "recordId": "@triggerOutputs()?['body/soap_quoteid']",
+                  "item/soap_serviceapproved": "@string(outputs('Approved_terms'))",
+                  "item/soap_serviceapprovalid": "@triggerOutputs()?['body/soap_approvalid']"
+                },
+                "authentication": "@parameters('$authentication')"
+              }
+            },
+            "Mark_applied": {
+              "runAfter": {
+                "Stamp_service_approval": [
+                  "Succeeded"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "330ddd97-9bf6-48c3-ad39-4c0b5ad9281b"
+              },
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_commondataserviceforapps",
+                  "operationId": "UpdateOnlyRecord",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                },
+                "parameters": {
+                  "entityName": "soap_approvals",
+                  "recordId": "@triggerOutputs()?['body/soap_approvalid']",
+                  "item/soap_appliedon": "@utcNow()",
+                  "item/soap_applyerror": "@null"
+                },
+                "authentication": "@parameters('$authentication')"
+              }
+            }
+          },
+          "runAfter": {
+            "Facts": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "103e13d0-75e0-4589-a3aa-e05f376f6b5f"
+          },
+          "type": "Scope"
+        },
+        "Catch": {
+          "actions": {
+            "Failed_actions": {
+              "runAfter": {},
+              "metadata": {
+                "operationMetadataId": "a9376006-f945-464b-9917-84814188f1b2"
+              },
+              "type": "Query",
+              "inputs": {
+                "from": "@result('Try')",
+                "where": "@equals(item()?['status'], 'Failed')"
+              }
+            },
+            "Mark_failed": {
+              "runAfter": {
+                "Failed_actions": [
+                  "Succeeded"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "67a55f01-8207-41ed-a653-41c7acbe40ca"
+              },
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_commondataserviceforapps",
+                  "operationId": "UpdateOnlyRecord",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                },
+                "parameters": {
+                  "entityName": "soap_approvals",
+                  "recordId": "@triggerOutputs()?['body/soap_approvalid']",
+                  "item/soap_applyerror": "@take(string(coalesce(first(body('Failed_actions'))?['error']?['message'], 'The change could not be applied.')), 1000)"
+                },
+                "authentication": "@parameters('$authentication')"
+              }
+            }
+          },
+          "runAfter": {
+            "Try": [
+              "Failed",
+              "TimedOut"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "315bc675-4e06-4141-bf9b-48c4d87ea57e"
+          },
+          "type": "Scope"
+        }
+      }
+    },
+    "templateName": ""
+  },
+  "schemaVersion": "1.0.0.0"
+}

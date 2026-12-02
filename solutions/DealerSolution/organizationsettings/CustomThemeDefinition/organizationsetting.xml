@@ -1,0 +1,4 @@
+<organizationsetting settingdefinitionid.uniquename="CustomThemeDefinition">
+  <iscustomizable>1</iscustomizable>
+  <value>soap_crm_theme</value>
+</organizationsetting>

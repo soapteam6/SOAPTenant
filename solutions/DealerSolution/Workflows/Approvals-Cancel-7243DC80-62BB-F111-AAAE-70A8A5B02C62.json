@@ -103,7 +103,7 @@
         },
         "Run_a_Child_Flow": {
           "runAfter": {
-            "Apply_to_each": [
+            "Clear_turn": [
               "Succeeded"
             ]
           },
@@ -119,6 +119,44 @@
               "text": "@triggerOutputs()?['body/soap_approvalid']",
               "text_1": "requester"
             }
+          }
+        },
+        "Clear_turn": {
+          "type": "If",
+          "expression": {
+            "equals": [
+              "@not(equals(triggerOutputs()?['body/soap_turn'], null))",
+              true
+            ]
+          },
+          "actions": {
+            "Clear_turn_row": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_commondataserviceforapps",
+                  "operationId": "UpdateOnlyRecord",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                },
+                "parameters": {
+                  "entityName": "soap_approvals",
+                  "recordId": "@triggerOutputs()?['body/soap_approvalid']",
+                  "item/soap_turn": "@null",
+                  "item/soap_waitingsince": "@null",
+                  "item/soap_slaremaining": "@null"
+                },
+                "authentication": "@parameters('$authentication')"
+              },
+              "runAfter": {}
+            }
+          },
+          "else": {
+            "actions": {}
+          },
+          "runAfter": {
+            "Apply_to_each": [
+              "Succeeded"
+            ]
           }
         }
       }

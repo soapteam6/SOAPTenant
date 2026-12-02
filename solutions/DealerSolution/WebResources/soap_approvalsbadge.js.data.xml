@@ -1,0 +1,15 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<WebResource xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <WebResourceId>{9f175715-aaeb-f111-84e9-70a8a5b02c62}</WebResourceId>
+  <Name>soap_approvalsbadge.js</Name>
+  <DisplayName>Approvals count on the left menu</DisplayName>
+  <Description>soap-design-system/webresources/soap_approvalsbadge.js</Description>
+  <WebResourceType>3</WebResourceType>
+  <IntroducedVersion>1.0.0.71</IntroducedVersion>
+  <IsEnabledForMobileClient>0</IsEnabledForMobileClient>
+  <IsAvailableForMobileOffline>0</IsAvailableForMobileOffline>
+  <IsCustomizable>1</IsCustomizable>
+  <CanBeDeleted>1</CanBeDeleted>
+  <IsHidden>0</IsHidden>
+  <FileName>/WebResources/soap_approvalsbadgejs9F175715-AAEB-F111-84E9-70A8A5B02C62</FileName>
+</WebResource>

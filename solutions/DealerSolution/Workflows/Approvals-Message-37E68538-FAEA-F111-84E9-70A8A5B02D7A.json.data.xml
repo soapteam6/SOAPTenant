@@ -1,0 +1,30 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Workflow WorkflowId="{37e68538-faea-f111-84e9-70a8a5b02d7a}" Name="Approvals - Message" Description="On each new Request Message (soap_approvalmessage): checks the author is a party, applies the request's turn rule (soap-design-system approvalEngine message()), pauses or resumes the clock with the app's checked times, completes, can't-dos or reopens, writes the type-9 note, notifies the other side by email and Teams, and stamps the message processed (soap_processedon, soap_refusal). Built by order-manager scripts/flows/requests-message-flow.mjs." xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <JsonFileName>/Workflows/Approvals-Message-37E68538-FAEA-F111-84E9-70A8A5B02D7A.json</JsonFileName>
+  <Type>1</Type>
+  <Subprocess>0</Subprocess>
+  <Category>5</Category>
+  <Mode>0</Mode>
+  <Scope>4</Scope>
+  <OnDemand>0</OnDemand>
+  <TriggerOnCreate>0</TriggerOnCreate>
+  <TriggerOnDelete>0</TriggerOnDelete>
+  <AsyncAutodelete>0</AsyncAutodelete>
+  <SyncWorkflowLogOnFailure>0</SyncWorkflowLogOnFailure>
+  <StateCode>1</StateCode>
+  <StatusCode>2</StatusCode>
+  <RunAs>1</RunAs>
+  <IsTransacted>1</IsTransacted>
+  <IntroducedVersion>1.0.0.71</IntroducedVersion>
+  <IsCustomizable>1</IsCustomizable>
+  <BusinessProcessType>0</BusinessProcessType>
+  <IsCustomProcessingStepAllowedForOtherPublishers>1</IsCustomProcessingStepAllowedForOtherPublishers>
+  <ModernFlowType>0</ModernFlowType>
+  <PrimaryEntity>none</PrimaryEntity>
+  <LocalizedNames>
+    <LocalizedName languagecode="1033" description="Approvals - Message" />
+  </LocalizedNames>
+  <Descriptions>
+    <Description languagecode="1033" description="On each new Request Message (soap_approvalmessage): checks the author is a party, applies the request's turn rule (soap-design-system approvalEngine message()), pauses or resumes the clock with the app's checked times, completes, can't-dos or reopens, writes the type-9 note, notifies the other side by email and Teams, and stamps the message processed (soap_processedon, soap_refusal). Built by order-manager scripts/flows/requests-message-flow.mjs." />
+  </Descriptions>
+</Workflow>

@@ -111,7 +111,7 @@
         },
         "Requester": {
           "runAfter": {
-            "Get_approval": [
+            "Card_act": [
               "Succeeded"
             ]
           },
@@ -319,7 +319,7 @@
         },
         "Missing_required_fields": {
           "runAfter": {
-            "Is_assigned": [
+            "Acts_on_all": [
               "Succeeded"
             ]
           },
@@ -334,7 +334,7 @@
         },
         "Allowed": {
           "runAfter": {
-            "Missing_required_fields": [
+            "Prop_alerts_ok": [
               "Succeeded"
             ]
           },
@@ -342,7 +342,7 @@
             "operationMetadataId": "e20fae01-c18d-4bcc-8d66-ebce86d8c5ac"
           },
           "type": "Compose",
-          "inputs": "@and(contains(createArray('approve', 'submit', 'reject', 'reassign'), variables('Action')), equals(outputs('Get_approval')?['body/soap_status'], 1), equals(outputs('Get_step_now')?['body/soap_status'], 1), if(equals(variables('Action'), 'reassign'), and(or(outputs('Is_admin'), and(outputs('Is_assigned'), equals(outputs('Snapshot')?['allowReassign'], true))), not(empty(coalesce(triggerOutputs()?['body/soap_actiontargetid'], ''))), not(equals(toLower(coalesce(triggerOutputs()?['body/soap_actiontargetid'], '')), outputs('Requester'))), not(equals(toLower(coalesce(triggerOutputs()?['body/soap_actiontargetid'], '')), toLower(coalesce(triggerOutputs()?['body/_soap_assignee_value'], ''))))), and(outputs('Is_assigned'), not(equals(variables('Actor'), outputs('Requester'))), if(equals(variables('Action'), 'reject'), not(empty(trim(coalesce(triggerOutputs()?['body/soap_actioncomment'], '')))), equals(length(body('Missing_required_fields')), 0)))))"
+          "inputs": "@and(contains(createArray('approve', 'submit', 'reject', 'reassign'), variables('Action')), equals(outputs('Get_approval')?['body/soap_status'], 1), equals(outputs('Get_step_now')?['body/soap_status'], 1), if(equals(variables('Action'), 'reassign'), and(or(outputs('Acts_on_all'), and(outputs('Is_assigned'), equals(outputs('Snapshot')?['allowReassign'], true))), not(empty(coalesce(triggerOutputs()?['body/soap_actiontargetid'], ''))), not(equals(toLower(coalesce(triggerOutputs()?['body/soap_actiontargetid'], '')), outputs('Requester'))), not(equals(toLower(coalesce(triggerOutputs()?['body/soap_actiontargetid'], '')), toLower(coalesce(triggerOutputs()?['body/_soap_assignee_value'], ''))))), and(or(outputs('Is_assigned'), outputs('Acts_on_all'), outputs('Is_delegate')), or(not(equals(variables('Actor'), outputs('Requester'))), outputs('Is_admin')), if(equals(variables('Action'), 'reject'), not(empty(trim(coalesce(triggerOutputs()?['body/soap_actioncomment'], '')))), equals(length(body('Missing_required_fields')), 0)))))"
         },
         "Is_allowed": {
           "actions": {
@@ -388,7 +388,7 @@
                     },
                     "Outcome_before": {
                       "runAfter": {
-                        "Decide_step": [
+                        "Decided_for_approve": [
                           "Succeeded"
                         ]
                       },
@@ -585,7 +585,7 @@
                         },
                         "Run_a_Child_Flow": {
                           "runAfter": {
-                            "Update_a_row_4": [
+                            "Clear_turn_approved": [
                               "Succeeded"
                             ]
                           },
@@ -601,6 +601,44 @@
                               "text": "@outputs('Get_approval')?['body/soap_approvalid']",
                               "text_1": "requester"
                             }
+                          }
+                        },
+                        "Clear_turn_approved": {
+                          "type": "If",
+                          "expression": {
+                            "equals": [
+                              "@not(equals(outputs('Get_approval')?['body/soap_turn'], null))",
+                              true
+                            ]
+                          },
+                          "actions": {
+                            "Clear_turn_approved_row": {
+                              "type": "OpenApiConnection",
+                              "inputs": {
+                                "host": {
+                                  "connectionName": "shared_commondataserviceforapps",
+                                  "operationId": "UpdateOnlyRecord",
+                                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                                },
+                                "parameters": {
+                                  "entityName": "soap_approvals",
+                                  "recordId": "@outputs('Get_approval')?['body/soap_approvalid']",
+                                  "item/soap_turn": "@null",
+                                  "item/soap_waitingsince": "@null",
+                                  "item/soap_slaremaining": "@null"
+                                },
+                                "authentication": "@parameters('$authentication')"
+                              },
+                              "runAfter": {}
+                            }
+                          },
+                          "else": {
+                            "actions": {}
+                          },
+                          "runAfter": {
+                            "Update_a_row_4": [
+                              "Succeeded"
+                            ]
                           }
                         }
                       },
@@ -652,8 +690,9 @@
                                   "parameters": {
                                     "entityName": "soap_approvalsteps",
                                     "recordId": "@items('Activate')?['soap_approvalstepid']",
-                                    "item/soap_dueon": "@addDays(utcNow(), int(coalesce(json(coalesce(items('Activate')?['soap_fields'], '{}'))?['dueDays'], 2)))\r\n",
-                                    "item/soap_status": 1
+                                    "item/soap_dueon": "@if(startsWith(coalesce(outputs('Get_approval')?['body/soap_typekey'], ''), 'custom:'), null, if(outputs('Prop_due_ok'), outputs('Prop_due'), addDays(utcNow(), int(coalesce(json(coalesce(items('Activate')?['soap_fields'], '{}'))?['dueDays'], 2)))))",
+                                    "item/soap_status": 1,
+                                    "item/soap_alertsat": "@if(and(not(startsWith(coalesce(outputs('Get_approval')?['body/soap_typekey'], ''), 'custom:')), outputs('Prop_due_ok'), outputs('Prop_alerts_ok'), not(empty(outputs('Prop_alerts_text')))), string(outputs('Prop_alerts_list')), null)"
                                   },
                                   "authentication": "@parameters('$authentication')"
                                 }
@@ -696,7 +735,7 @@
                           },
                           "Run_a_Child_Flow_2": {
                             "runAfter": {
-                              "Update_a_row_6": [
+                              "Turn_to_assignee": [
                                 "Succeeded"
                               ]
                             },
@@ -713,6 +752,44 @@
                                 "text_1": "approvers"
                               }
                             }
+                          },
+                          "Turn_to_assignee": {
+                            "type": "If",
+                            "expression": {
+                              "equals": [
+                                "@not(equals(outputs('Get_approval')?['body/soap_turn'], null))",
+                                true
+                              ]
+                            },
+                            "actions": {
+                              "Turn_to_assignee_row": {
+                                "type": "OpenApiConnection",
+                                "inputs": {
+                                  "host": {
+                                    "connectionName": "shared_commondataserviceforapps",
+                                    "operationId": "UpdateOnlyRecord",
+                                    "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                                  },
+                                  "parameters": {
+                                    "entityName": "soap_approvals",
+                                    "recordId": "@outputs('Get_approval')?['body/soap_approvalid']",
+                                    "item/soap_turn": 1,
+                                    "item/soap_waitingsince": "@utcNow()",
+                                    "item/soap_slaremaining": "@null"
+                                  },
+                                  "authentication": "@parameters('$authentication')"
+                                },
+                                "runAfter": {}
+                              }
+                            },
+                            "else": {
+                              "actions": {}
+                            },
+                            "runAfter": {
+                              "Update_a_row_6": [
+                                "Succeeded"
+                              ]
+                            }
                           }
                         }
                       },
@@ -726,6 +803,42 @@
                         "operationMetadataId": "df7cd381-6582-4e26-a041-1c394f467327"
                       },
                       "type": "If"
+                    },
+                    "Decided_for_approve": {
+                      "type": "If",
+                      "expression": {
+                        "equals": [
+                          "@outputs('Is_delegate')",
+                          true
+                        ]
+                      },
+                      "actions": {
+                        "Decided_for_approve_row": {
+                          "type": "OpenApiConnection",
+                          "inputs": {
+                            "host": {
+                              "connectionName": "shared_commondataserviceforapps",
+                              "operationId": "UpdateOnlyRecord",
+                              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                            },
+                            "parameters": {
+                              "entityName": "soap_approvalsteps",
+                              "recordId": "@variables('StepId')",
+                              "item/soap_decidedfor@odata.bind": "systemusers(@{toLower(string(triggerOutputs()?['body/_soap_assignee_value']))})"
+                            },
+                            "authentication": "@parameters('$authentication')"
+                          },
+                          "runAfter": {}
+                        }
+                      },
+                      "else": {
+                        "actions": {}
+                      },
+                      "runAfter": {
+                        "Decide_step": [
+                          "Succeeded"
+                        ]
+                      }
                     }
                   }
                 },
@@ -756,7 +869,7 @@
                     },
                     "List_open_steps": {
                       "runAfter": {
-                        "Update_a_row_7": [
+                        "Decided_for_reject": [
                           "Succeeded"
                         ]
                       },
@@ -838,7 +951,7 @@
                     },
                     "Run_a_Child_Flow_3": {
                       "runAfter": {
-                        "Update_a_row_9": [
+                        "Clear_turn_rejected": [
                           "Succeeded"
                         ]
                       },
@@ -854,6 +967,80 @@
                           "text": "@outputs('Get_approval')?['body/soap_approvalid']",
                           "text_1": "requester"
                         }
+                      }
+                    },
+                    "Clear_turn_rejected": {
+                      "type": "If",
+                      "expression": {
+                        "equals": [
+                          "@not(equals(outputs('Get_approval')?['body/soap_turn'], null))",
+                          true
+                        ]
+                      },
+                      "actions": {
+                        "Clear_turn_rejected_row": {
+                          "type": "OpenApiConnection",
+                          "inputs": {
+                            "host": {
+                              "connectionName": "shared_commondataserviceforapps",
+                              "operationId": "UpdateOnlyRecord",
+                              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                            },
+                            "parameters": {
+                              "entityName": "soap_approvals",
+                              "recordId": "@outputs('Get_approval')?['body/soap_approvalid']",
+                              "item/soap_turn": "@null",
+                              "item/soap_waitingsince": "@null",
+                              "item/soap_slaremaining": "@null"
+                            },
+                            "authentication": "@parameters('$authentication')"
+                          },
+                          "runAfter": {}
+                        }
+                      },
+                      "else": {
+                        "actions": {}
+                      },
+                      "runAfter": {
+                        "Update_a_row_9": [
+                          "Succeeded"
+                        ]
+                      }
+                    },
+                    "Decided_for_reject": {
+                      "type": "If",
+                      "expression": {
+                        "equals": [
+                          "@outputs('Is_delegate')",
+                          true
+                        ]
+                      },
+                      "actions": {
+                        "Decided_for_reject_row": {
+                          "type": "OpenApiConnection",
+                          "inputs": {
+                            "host": {
+                              "connectionName": "shared_commondataserviceforapps",
+                              "operationId": "UpdateOnlyRecord",
+                              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                            },
+                            "parameters": {
+                              "entityName": "soap_approvalsteps",
+                              "recordId": "@variables('StepId')",
+                              "item/soap_decidedfor@odata.bind": "systemusers(@{toLower(string(triggerOutputs()?['body/_soap_assignee_value']))})"
+                            },
+                            "authentication": "@parameters('$authentication')"
+                          },
+                          "runAfter": {}
+                        }
+                      },
+                      "else": {
+                        "actions": {}
+                      },
+                      "runAfter": {
+                        "Update_a_row_7": [
+                          "Succeeded"
+                        ]
                       }
                     }
                   }
@@ -915,7 +1102,7 @@
                           "entityName": "soap_approvalsteps",
                           "item/soap_Approval@odata.bind": "soap_approvals(@{outputs('Get_approval')?['body/soap_approvalid']})",
                           "item/soap_Assignee@odata.bind": "systemusers(@{outputs('Target')})",
-                          "item/soap_dueon": "@addDays(utcNow(), int(coalesce(outputs('Snapshot')?['dueDays'], 2)))",
+                          "item/soap_dueon": "@if(and(startsWith(coalesce(outputs('Get_approval')?['body/soap_typekey'], ''), 'custom:'), not(equals(outputs('Get_approval')?['body/soap_turn'], null))), outputs('Get_step_now')?['body/soap_dueon'], if(equals(outputs('Get_approval')?['body/soap_turn'], 0), null, addDays(utcNow(), int(coalesce(outputs('Snapshot')?['dueDays'], 2)))))",
                           "item/soap_fields": "@triggerOutputs()?['body/soap_fields']",
                           "item/soap_mode": "@triggerOutputs()?['body/soap_mode']",
                           "item/soap_name": "@triggerOutputs()?['body/soap_name']",
@@ -923,7 +1110,8 @@
                           "item/soap_stagekind": "@triggerOutputs()?['body/soap_stagekind']",
                           "item/soap_stagename": "@\ttriggerOutputs()?['body/soap_stagename']",
                           "item/soap_stageorder": "@triggerOutputs()?['body/soap_stageorder']",
-                          "item/soap_status": 1
+                          "item/soap_status": 1,
+                          "item/soap_alertsat": "@if(and(equals(outputs('Get_approval')?['body/soap_turn'], 0), not(startsWith(coalesce(outputs('Get_approval')?['body/soap_typekey'], ''), 'custom:'))), null, outputs('Get_step_now')?['body/soap_alertsat'])"
                         },
                         "authentication": "@parameters('$authentication')"
                       }
@@ -1039,7 +1227,7 @@
                       "item/soap_Account@odata.bind": "accounts(@{outputs('Get_approval')?['body/soap_accountid']})",
                       "item/soap_body": "@\ttriggerOutputs()?['body/soap_actioncomment']",
                       "item/soap_context": "@\tconcat(if(equals(outputs('Get_approval_after')?['body/soap_status'], 2), 'Approved by ', 'Rejected by '), outputs('Get_actor')?['body/fullname'])",
-                      "item/soap_name": "@concat('Approval decided — ', if(equals(outputs('Get_approval')?['body/soap_typekey'], 'quote-line-cost'), 'Cost change', 'Margin exception'), ' · ', if(equals(outputs('Get_approval_after')?['body/soap_status'], 2), 'Approved', 'Rejected'))",
+                      "item/soap_name": "@concat('Approval decided — ', if(equals(outputs('Get_approval_after')?['body/soap_status'], 2), 'Approved', 'Rejected'), ': ', coalesce(json('{\"quote-line-cost\":\"Cost change\",\"quote-margin\":\"Margin exception\",\"quote-service\":\"Service pricing\",\"quote-lease-rate\":\"Custom lease rate\",\"account-ownership\":\"Account ownership\"}')?[coalesce(outputs('Get_approval')?['body/soap_typekey'], '')], first(split(coalesce(outputs('Get_approval')?['body/soap_name'], 'Approval request'), ' · '))))",
                       "item/soap_notetype": 9,
                       "item/soap_Quote@odata.bind": "soap_quotes(@{outputs('Get_approval')?['body/soap_quoteid']})"
                     },
@@ -1071,32 +1259,45 @@
           },
           "else": {
             "actions": {
-              "Update_a_row": {
+              "Still_open": {
                 "runAfter": {},
                 "metadata": {
-                  "operationMetadataId": "6c8ccefb-a970-4f1f-b702-b6a610c1144e"
+                  "operationMetadataId": "189de1e2-2af8-459f-b284-ccadc9ed7c7b"
                 },
-                "type": "OpenApiConnection",
-                "inputs": {
-                  "host": {
-                    "connectionName": "shared_commondataserviceforapps",
-                    "operationId": "UpdateOnlyRecord",
-                    "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
-                  },
-                  "parameters": {
-                    "entityName": "soap_approvalsteps",
-                    "recordId": "@variables('StepId')",
-                    "item/soap_action": "@null",
-                    "item/soap_actioncomment": "@null",
-                    "item/soap_actionresponses": "@null",
-                    "item/soap_actiontargetid": "@null"
-                  },
-                  "authentication": "@parameters('$authentication')"
+                "type": "If",
+                "expression": "@equals(outputs('Get_step_now')?['body/soap_status'], 1)",
+                "actions": {
+                  "Update_a_row": {
+                    "runAfter": {},
+                    "metadata": {
+                      "operationMetadataId": "6c8ccefb-a970-4f1f-b702-b6a610c1144e"
+                    },
+                    "type": "OpenApiConnection",
+                    "inputs": {
+                      "host": {
+                        "connectionName": "shared_commondataserviceforapps",
+                        "operationId": "UpdateOnlyRecord",
+                        "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                      },
+                      "parameters": {
+                        "entityName": "soap_approvalsteps",
+                        "recordId": "@variables('StepId')",
+                        "item/soap_action": "@null",
+                        "item/soap_actioncomment": "@null",
+                        "item/soap_actionresponses": "@null",
+                        "item/soap_actiontargetid": "@null"
+                      },
+                      "authentication": "@parameters('$authentication')"
+                    }
+                  }
+                },
+                "else": {
+                  "actions": {}
                 }
               },
               "Terminate": {
                 "runAfter": {
-                  "Update_a_row": [
+                  "Still_open": [
                     "Succeeded"
                   ]
                 },
@@ -1107,6 +1308,38 @@
                 "inputs": {
                   "runStatus": "Succeeded"
                 }
+              },
+              "Card_refused": {
+                "type": "If",
+                "expression": {
+                  "equals": [
+                    "@not(empty(string(coalesce(triggerOutputs()?['body/_soap_cardact_value'], ''))))",
+                    true
+                  ]
+                },
+                "actions": {
+                  "Card_refused_row": {
+                    "type": "OpenApiConnection",
+                    "inputs": {
+                      "host": {
+                        "connectionName": "shared_commondataserviceforapps",
+                        "operationId": "UpdateOnlyRecord",
+                        "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                      },
+                      "parameters": {
+                        "entityName": "soap_approvalacts",
+                        "recordId": "@triggerOutputs()?['body/_soap_cardact_value']",
+                        "item/soap_refusal": "Not recorded: this stage isn't waiting on you, or it was already decided."
+                      },
+                      "authentication": "@parameters('$authentication')"
+                    },
+                    "runAfter": {}
+                  }
+                },
+                "else": {
+                  "actions": {}
+                },
+                "runAfter": {}
               }
             }
           },
@@ -1120,6 +1353,667 @@
             "operationMetadataId": "634475c4-1c06-4694-ac45-87cf46f10c8b"
           },
           "type": "If"
+        },
+        "List_actor_teams": {
+          "runAfter": {
+            "Is_assigned": [
+              "Succeeded"
+            ]
+          },
+          "type": "OpenApiConnection",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_commondataserviceforapps",
+              "operationId": "ListRecords",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+            },
+            "parameters": {
+              "entityName": "teams",
+              "fetchXml": "<fetch>\n  <entity name=\"team\">\n    <attribute name=\"teamid\" />\n    <link-entity name=\"teammembership\" from=\"teamid\" to=\"teamid\" intersect=\"true\">\n      <filter><condition attribute=\"systemuserid\" operator=\"eq\" value=\"@{variables('Actor')}\" /></filter>\n    </link-entity>\n  </entity>\n</fetch>"
+            },
+            "authentication": "@parameters('$authentication')"
+          }
+        },
+        "Actor_team_ids": {
+          "runAfter": {
+            "List_actor_teams": [
+              "Succeeded"
+            ]
+          },
+          "type": "Select",
+          "inputs": {
+            "from": "@outputs('List_actor_teams')?['body/value']",
+            "select": "@toLower(item()?['teamid'])"
+          }
+        },
+        "ActAll": {
+          "runAfter": {
+            "Actor_team_ids": [
+              "Succeeded"
+            ]
+          },
+          "type": "Compose",
+          "inputs": "@coalesce(outputs('Global')?['access']?['actAll'], json('{\"users\":[],\"teams\":[],\"groups\":[]}'))"
+        },
+        "ActAll_groups": {
+          "runAfter": {
+            "ActAll": [
+              "Succeeded"
+            ]
+          },
+          "type": "Query",
+          "inputs": {
+            "from": "@coalesce(outputs('Global')?['groups'], json('[]'))",
+            "where": "@contains(coalesce(outputs('ActAll')?['groups'], json('[]')), item()?['id'])"
+          }
+        },
+        "ActAll_group_users": {
+          "runAfter": {
+            "ActAll_groups": [
+              "Succeeded"
+            ]
+          },
+          "type": "Select",
+          "inputs": {
+            "from": "@body('ActAll_groups')",
+            "select": "@join(coalesce(item()?['users'], json('[]')), ',')"
+          }
+        },
+        "ActAll_group_teams": {
+          "runAfter": {
+            "ActAll_group_users": [
+              "Succeeded"
+            ]
+          },
+          "type": "Select",
+          "inputs": {
+            "from": "@body('ActAll_groups')",
+            "select": "@join(coalesce(item()?['teams'], json('[]')), ',')"
+          }
+        },
+        "ActAll_user_ids": {
+          "runAfter": {
+            "ActAll_group_teams": [
+              "Succeeded"
+            ]
+          },
+          "type": "Compose",
+          "inputs": "@toLower(concat(',', join(coalesce(outputs('ActAll')?['users'], json('[]')), ','), ',', join(body('ActAll_group_users'), ','), ','))"
+        },
+        "ActAll_team_ids": {
+          "runAfter": {
+            "ActAll_user_ids": [
+              "Succeeded"
+            ]
+          },
+          "type": "Compose",
+          "inputs": "@toLower(concat(',', join(coalesce(outputs('ActAll')?['teams'], json('[]')), ','), ',', join(body('ActAll_group_teams'), ','), ','))"
+        },
+        "Acts_on_all": {
+          "runAfter": {
+            "ActAll_team_ids": [
+              "Succeeded"
+            ]
+          },
+          "type": "Compose",
+          "inputs": "@or(outputs('Is_admin'), contains(outputs('ActAll_user_ids'), concat(',', variables('Actor'), ',')), greater(length(intersection(body('Actor_team_ids'), split(outputs('ActAll_team_ids'), ','))), 0))"
+        },
+        "Card_act": {
+          "type": "If",
+          "expression": {
+            "equals": [
+              "@not(empty(string(coalesce(triggerOutputs()?['body/_soap_cardact_value'], ''))))",
+              true
+            ]
+          },
+          "actions": {
+            "Card_guard": {
+              "type": "SetVariable",
+              "inputs": {
+                "name": "Actor",
+                "value": "00000000-0000-0000-0000-000000000000"
+              },
+              "runAfter": {}
+            },
+            "Get_card_act": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_commondataserviceforapps",
+                  "operationId": "GetItem",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                },
+                "parameters": {
+                  "entityName": "soap_approvalacts",
+                  "recordId": "@triggerOutputs()?['body/_soap_cardact_value']"
+                },
+                "authentication": "@parameters('$authentication')"
+              },
+              "runAfter": {
+                "Card_guard": [
+                  "Succeeded"
+                ]
+              }
+            },
+            "Card_act_ok": {
+              "type": "Compose",
+              "inputs": "@and(equals(toLower(string(coalesce(outputs('Get_card_act')?['body/_soap_approvalstepid_value'], ''))), toLower(variables('StepId'))), equals(toLower(string(coalesce(outputs('Get_card_act')?['body/soap_action'], ''))), variables('Action')), empty(string(coalesce(outputs('Get_card_act')?['body/soap_processedon'], ''))), not(empty(string(coalesce(outputs('Get_card_act')?['body/_soap_responderid_value'], '')))))",
+              "runAfter": {
+                "Get_card_act": [
+                  "Succeeded",
+                  "Failed"
+                ]
+              }
+            },
+            "Card_actor": {
+              "type": "SetVariable",
+              "inputs": {
+                "name": "Actor",
+                "value": "@{if(outputs('Card_act_ok'), toLower(string(outputs('Get_card_act')?['body/_soap_responderid_value'])), '00000000-0000-0000-0000-000000000000')}"
+              },
+              "runAfter": {
+                "Card_act_ok": [
+                  "Succeeded"
+                ]
+              }
+            },
+            "Card_act_used": {
+              "type": "If",
+              "expression": {
+                "equals": [
+                  "@outputs('Card_act_ok')",
+                  true
+                ]
+              },
+              "actions": {
+                "Mark_card_act": {
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "host": {
+                      "connectionName": "shared_commondataserviceforapps",
+                      "operationId": "UpdateOnlyRecord",
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                    },
+                    "parameters": {
+                      "entityName": "soap_approvalacts",
+                      "recordId": "@triggerOutputs()?['body/_soap_cardact_value']",
+                      "item/soap_processedon": "@utcNow()"
+                    },
+                    "authentication": "@parameters('$authentication')"
+                  },
+                  "runAfter": {}
+                }
+              },
+              "else": {
+                "actions": {}
+              },
+              "runAfter": {
+                "Card_actor": [
+                  "Succeeded"
+                ]
+              }
+            }
+          },
+          "else": {
+            "actions": {}
+          },
+          "runAfter": {
+            "Get_approval": [
+              "Succeeded"
+            ]
+          }
+        },
+        "List_work_hours_act": {
+          "type": "OpenApiConnection",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_commondataserviceforapps",
+              "operationId": "ListRecords",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+            },
+            "parameters": {
+              "entityName": "soap_appsettingses",
+              "$filter": "soap_key eq 'work-hours' and statecode eq 0",
+              "$orderby": "createdon asc",
+              "$top": 1
+            },
+            "authentication": "@parameters('$authentication')"
+          },
+          "runAfter": {
+            "Missing_required_fields": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Act_zone": {
+          "type": "Compose",
+          "inputs": "@coalesce(json('{\"UTC\":\"UTC\",\"Etc_UTC\":\"UTC\",\"America_Los_Angeles\":\"Pacific Standard Time\",\"America_Phoenix\":\"US Mountain Standard Time\",\"America_Denver\":\"Mountain Standard Time\",\"America_Boise\":\"Mountain Standard Time\",\"America_Chicago\":\"Central Standard Time\",\"America_New_York\":\"Eastern Standard Time\",\"America_Detroit\":\"Eastern Standard Time\",\"America_Indiana_Indianapolis\":\"Eastern Standard Time\",\"America_Anchorage\":\"Alaskan Standard Time\",\"Pacific_Honolulu\":\"Hawaiian Standard Time\"}')?[replace(string(coalesce(json(coalesce(first(outputs('List_work_hours_act')?['body/value'])?['soap_configuration'], '{}'))?['timeZone'], '')), '/', '_')], 'UTC')",
+          "runAfter": {
+            "List_work_hours_act": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Act_today": {
+          "type": "Compose",
+          "inputs": "@formatDateTime(convertTimeZone(utcNow(), 'UTC', outputs('Act_zone')), 'yyyy-MM-dd')",
+          "runAfter": {
+            "Act_zone": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Away_for_actor": {
+          "type": "Query",
+          "inputs": {
+            "from": "@coalesce(outputs('Global')?['away'], json('[]'))",
+            "where": "@and(equals(toLower(string(coalesce(item()?['userId'], ''))), toLower(string(coalesce(triggerOutputs()?['body/_soap_assignee_value'], '')))), equals(toLower(string(coalesce(item()?['delegateId'], ''))), variables('Actor')), lessOrEquals(string(coalesce(item()?['from'], '9999-12-31')), outputs('Act_today')), greaterOrEquals(string(coalesce(item()?['to'], '0000-01-01')), outputs('Act_today')))"
+          },
+          "runAfter": {
+            "Act_today": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Is_delegate": {
+          "type": "Compose",
+          "inputs": "@and(not(empty(toLower(string(coalesce(triggerOutputs()?['body/_soap_assignee_value'], ''))))), not(equals(toLower(string(coalesce(triggerOutputs()?['body/_soap_assignee_value'], ''))), variables('Actor'))), greater(length(body('Away_for_actor')), 0))",
+          "runAfter": {
+            "Away_for_actor": [
+              "Succeeded"
+            ]
+          }
+        },
+        "List_type_act": {
+          "type": "OpenApiConnection",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_commondataserviceforapps",
+              "operationId": "ListRecords",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+            },
+            "parameters": {
+              "entityName": "soap_appsettingses",
+              "$filter": "soap_key eq 'approval-type:@{outputs('Get_approval')?['body/soap_typekey']}' and statecode eq 0",
+              "$orderby": "createdon asc",
+              "$top": 1
+            },
+            "authentication": "@parameters('$authentication')"
+          },
+          "runAfter": {
+            "Is_delegate": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Type_act": {
+          "type": "Compose",
+          "inputs": "@json(coalesce(first(outputs('List_type_act')?['body/value'])?['soap_configuration'], '{}'))",
+          "runAfter": {
+            "List_type_act": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Act_WH": {
+          "type": "Compose",
+          "inputs": "@json(coalesce(first(outputs('List_work_hours_act')?['body/value'])?['soap_configuration'], '{}'))",
+          "runAfter": {
+            "Type_act": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Act_WH_start_raw_text": {
+          "type": "Compose",
+          "inputs": "@trim(string(coalesce(outputs('Act_WH')?['start'], '')))",
+          "runAfter": {
+            "Act_WH": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Act_WH_start_raw_pad": {
+          "type": "Compose",
+          "inputs": "@substring(concat(outputs('Act_WH_start_raw_text'), '#####'), 0, 5)",
+          "runAfter": {
+            "Act_WH_start_raw_text": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Act_WH_start_raw_hh": {
+          "type": "Compose",
+          "inputs": "@int(if(and(isInt(substring(outputs('Act_WH_start_raw_pad'), 0, 2)), not(contains(substring(outputs('Act_WH_start_raw_pad'), 0, 2), '+')), not(contains(substring(outputs('Act_WH_start_raw_pad'), 0, 2), '-')), not(contains(substring(outputs('Act_WH_start_raw_pad'), 0, 2), ' '))), substring(outputs('Act_WH_start_raw_pad'), 0, 2), '-1'))",
+          "runAfter": {
+            "Act_WH_start_raw_pad": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Act_WH_start_raw_mm": {
+          "type": "Compose",
+          "inputs": "@int(if(and(isInt(substring(outputs('Act_WH_start_raw_pad'), 3, 2)), not(contains(substring(outputs('Act_WH_start_raw_pad'), 3, 2), '+')), not(contains(substring(outputs('Act_WH_start_raw_pad'), 3, 2), '-')), not(contains(substring(outputs('Act_WH_start_raw_pad'), 3, 2), ' '))), substring(outputs('Act_WH_start_raw_pad'), 3, 2), '-1'))",
+          "runAfter": {
+            "Act_WH_start_raw_hh": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Act_WH_start_raw": {
+          "type": "Compose",
+          "inputs": "@if(and(equals(length(outputs('Act_WH_start_raw_text')), 5), equals(substring(outputs('Act_WH_start_raw_pad'), 2, 1), ':'), greaterOrEquals(outputs('Act_WH_start_raw_hh'), 0), lessOrEquals(outputs('Act_WH_start_raw_hh'), 23), greaterOrEquals(outputs('Act_WH_start_raw_mm'), 0), lessOrEquals(outputs('Act_WH_start_raw_mm'), 59)), add(mul(outputs('Act_WH_start_raw_hh'), 60), outputs('Act_WH_start_raw_mm')), -1)",
+          "runAfter": {
+            "Act_WH_start_raw_mm": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Act_WH_end_raw_text": {
+          "type": "Compose",
+          "inputs": "@trim(string(coalesce(outputs('Act_WH')?['end'], '')))",
+          "runAfter": {
+            "Act_WH_start_raw": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Act_WH_end_raw_pad": {
+          "type": "Compose",
+          "inputs": "@substring(concat(outputs('Act_WH_end_raw_text'), '#####'), 0, 5)",
+          "runAfter": {
+            "Act_WH_end_raw_text": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Act_WH_end_raw_hh": {
+          "type": "Compose",
+          "inputs": "@int(if(and(isInt(substring(outputs('Act_WH_end_raw_pad'), 0, 2)), not(contains(substring(outputs('Act_WH_end_raw_pad'), 0, 2), '+')), not(contains(substring(outputs('Act_WH_end_raw_pad'), 0, 2), '-')), not(contains(substring(outputs('Act_WH_end_raw_pad'), 0, 2), ' '))), substring(outputs('Act_WH_end_raw_pad'), 0, 2), '-1'))",
+          "runAfter": {
+            "Act_WH_end_raw_pad": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Act_WH_end_raw_mm": {
+          "type": "Compose",
+          "inputs": "@int(if(and(isInt(substring(outputs('Act_WH_end_raw_pad'), 3, 2)), not(contains(substring(outputs('Act_WH_end_raw_pad'), 3, 2), '+')), not(contains(substring(outputs('Act_WH_end_raw_pad'), 3, 2), '-')), not(contains(substring(outputs('Act_WH_end_raw_pad'), 3, 2), ' '))), substring(outputs('Act_WH_end_raw_pad'), 3, 2), '-1'))",
+          "runAfter": {
+            "Act_WH_end_raw_hh": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Act_WH_end_raw": {
+          "type": "Compose",
+          "inputs": "@if(and(equals(length(outputs('Act_WH_end_raw_text')), 5), equals(substring(outputs('Act_WH_end_raw_pad'), 2, 1), ':'), greaterOrEquals(outputs('Act_WH_end_raw_hh'), 0), lessOrEquals(outputs('Act_WH_end_raw_hh'), 23), greaterOrEquals(outputs('Act_WH_end_raw_mm'), 0), lessOrEquals(outputs('Act_WH_end_raw_mm'), 59)), add(mul(outputs('Act_WH_end_raw_hh'), 60), outputs('Act_WH_end_raw_mm')), -1)",
+          "runAfter": {
+            "Act_WH_end_raw_mm": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Act_WH_s1": {
+          "type": "Compose",
+          "inputs": "@if(greaterOrEquals(outputs('Act_WH_start_raw'), 0), outputs('Act_WH_start_raw'), 480)",
+          "runAfter": {
+            "Act_WH_end_raw": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Act_WH_e1": {
+          "type": "Compose",
+          "inputs": "@if(greaterOrEquals(outputs('Act_WH_end_raw'), 0), outputs('Act_WH_end_raw'), 1020)",
+          "runAfter": {
+            "Act_WH_s1": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Act_WH_start": {
+          "type": "Compose",
+          "inputs": "@if(greater(outputs('Act_WH_e1'), outputs('Act_WH_s1')), outputs('Act_WH_s1'), 480)",
+          "runAfter": {
+            "Act_WH_e1": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Act_WH_end": {
+          "type": "Compose",
+          "inputs": "@if(greater(outputs('Act_WH_e1'), outputs('Act_WH_s1')), outputs('Act_WH_e1'), 1020)",
+          "runAfter": {
+            "Act_WH_start": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Act_WH_valid_days": {
+          "type": "Query",
+          "inputs": {
+            "from": "@coalesce(outputs('Act_WH')?['days'], json('[]'))",
+            "where": "@contains(createArray(0, 1, 2, 3, 4, 5, 6), item())"
+          },
+          "runAfter": {
+            "Act_WH_end": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Act_WH_days": {
+          "type": "Compose",
+          "inputs": "@if(greater(length(union(body('Act_WH_valid_days'), body('Act_WH_valid_days'))), 0), length(union(body('Act_WH_valid_days'), body('Act_WH_valid_days'))), 5)",
+          "runAfter": {
+            "Act_WH_valid_days": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Act_WH_weekly": {
+          "type": "Compose",
+          "inputs": "@mul(outputs('Act_WH_days'), sub(outputs('Act_WH_end'), outputs('Act_WH_start')))",
+          "runAfter": {
+            "Act_WH_days": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Act_sla_raw": {
+          "type": "Compose",
+          "inputs": "@if(and(not(startsWith(coalesce(outputs('Get_approval')?['body/soap_typekey'], ''), 'custom:')), not(contains(outputs('Type_act'), 'slaHours'))), 8, outputs('Type_act')?['slaHours'])",
+          "runAfter": {
+            "Act_WH_weekly": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Act_sla_text": {
+          "type": "Compose",
+          "inputs": "@string(coalesce(outputs('Act_sla_raw'), ''))",
+          "runAfter": {
+            "Act_sla_raw": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Act_sla_parsed": {
+          "type": "Compose",
+          "inputs": "@float(if(isFloat(outputs('Act_sla_text')), outputs('Act_sla_text'), '0'))",
+          "runAfter": {
+            "Act_sla_text": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Act_sla_hours": {
+          "type": "Compose",
+          "inputs": "@if(equals(outputs('Act_sla_raw'), outputs('Act_sla_parsed')), outputs('Act_sla_parsed'), 0)",
+          "runAfter": {
+            "Act_sla_parsed": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Act_sla_minutes": {
+          "type": "Compose",
+          "inputs": "@if(greater(outputs('Act_sla_hours'), 0), int(formatNumber(mul(min(outputs('Act_sla_hours'), 2000), 60), '0', 'en-us')), 0)",
+          "runAfter": {
+            "Act_sla_hours": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Prop_due_raw": {
+          "type": "Compose",
+          "inputs": "@string(coalesce(outputs('Get_step_now')?['body/soap_proposeddue'], ''))",
+          "runAfter": {
+            "Act_sla_minutes": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Prop_due_pad": {
+          "type": "Compose",
+          "inputs": "@substring(concat(outputs('Prop_due_raw'), '########################'), 0, 24)",
+          "runAfter": {
+            "Prop_due_raw": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Has_prop_due": {
+          "type": "Compose",
+          "inputs": "@and(or(equals(length(outputs('Prop_due_raw')), 20), equals(length(outputs('Prop_due_raw')), 24)), equals(substring(outputs('Prop_due_pad'), 4, 1), '-'), equals(substring(outputs('Prop_due_pad'), 10, 1), 'T'), endsWith(outputs('Prop_due_raw'), 'Z'))",
+          "runAfter": {
+            "Prop_due_pad": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Prop_due": {
+          "type": "Compose",
+          "inputs": "@if(outputs('Has_prop_due'), outputs('Prop_due_raw'), null)",
+          "runAfter": {
+            "Has_prop_due": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Prop_now_ticks": {
+          "type": "Compose",
+          "inputs": "@ticks(utcNow())",
+          "runAfter": {
+            "Prop_due": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Prop_ticks": {
+          "type": "Compose",
+          "inputs": "@ticks(if(outputs('Has_prop_due'), outputs('Prop_due_raw'), utcNow()))",
+          "runAfter": {
+            "Prop_now_ticks": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Prop_lo": {
+          "type": "Compose",
+          "inputs": "@sub(outputs('Prop_now_ticks'), mul(60, 600000000))",
+          "runAfter": {
+            "Prop_ticks": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Prop_hi": {
+          "type": "Compose",
+          "inputs": "@add(outputs('Prop_now_ticks'), mul(add(add(mul(add(div(add(outputs('Act_sla_minutes'), sub(outputs('Act_WH_weekly'), 1)), outputs('Act_WH_weekly')), 1), 10080), 43200), 60), 600000000))",
+          "runAfter": {
+            "Prop_lo": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Prop_due_ok": {
+          "type": "Compose",
+          "inputs": "@and(not(startsWith(coalesce(outputs('Get_approval')?['body/soap_typekey'], ''), 'custom:')), outputs('Has_prop_due'), greater(outputs('Act_sla_minutes'), 0), greaterOrEquals(outputs('Prop_ticks'), outputs('Prop_lo')), lessOrEquals(outputs('Prop_ticks'), outputs('Prop_hi')))",
+          "runAfter": {
+            "Prop_hi": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Prop_alerts_text": {
+          "type": "Compose",
+          "inputs": "@trim(coalesce(string(coalesce(outputs('Get_step_now')?['body/soap_proposedalerts'], '')), ''))",
+          "runAfter": {
+            "Prop_due_ok": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Prop_alerts_list": {
+          "type": "Compose",
+          "inputs": "@json(if(empty(outputs('Prop_alerts_text')), '[]', outputs('Prop_alerts_text')))",
+          "runAfter": {
+            "Prop_alerts_text": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Prop_alerts_ids": {
+          "type": "Select",
+          "inputs": {
+            "from": "@outputs('Prop_alerts_list')",
+            "select": "@string(coalesce(item()?['id'], ''))"
+          },
+          "runAfter": {
+            "Prop_alerts_list": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Prop_alerts_lo": {
+          "type": "Compose",
+          "inputs": "@sub(outputs('Prop_ticks'), mul(add(add(mul(add(div(add(outputs('Act_sla_minutes'), sub(outputs('Act_WH_weekly'), 1)), outputs('Act_WH_weekly')), 1), 10080), 43200), 60), 600000000))",
+          "runAfter": {
+            "Prop_alerts_ids": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Prop_alerts_hi": {
+          "type": "Compose",
+          "inputs": "@add(outputs('Prop_ticks'), mul(add(add(mul(add(div(add(12000, sub(outputs('Act_WH_weekly'), 1)), outputs('Act_WH_weekly')), 1), 10080), 43200), 60), 600000000))",
+          "runAfter": {
+            "Prop_alerts_lo": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Prop_alerts_bad": {
+          "type": "Query",
+          "inputs": {
+            "from": "@outputs('Prop_alerts_list')",
+            "where": "@or(empty(string(coalesce(item()?['id'], ''))), empty(string(coalesce(item()?['on'], ''))), less(ticks(string(coalesce(item()?['on'], '0001-01-01T00:00:00Z'))), outputs('Prop_alerts_lo')), greater(ticks(string(coalesce(item()?['on'], '0001-01-01T00:00:00Z'))), outputs('Prop_alerts_hi')))"
+          },
+          "runAfter": {
+            "Prop_alerts_hi": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Prop_alerts_ok": {
+          "type": "Compose",
+          "inputs": "@and(lessOrEquals(length(outputs('Prop_alerts_list')), 10), equals(length(union(body('Prop_alerts_ids'), body('Prop_alerts_ids'))), length(body('Prop_alerts_ids'))), equals(length(body('Prop_alerts_bad')), 0))",
+          "runAfter": {
+            "Prop_alerts_bad": [
+              "Succeeded"
+            ]
+          }
         }
       }
     },

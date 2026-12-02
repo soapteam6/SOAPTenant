@@ -1,0 +1,529 @@
+{
+  "properties": {
+    "connectionReferences": {
+      "shared_commondataserviceforapps": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "soap_sharedcommondataserviceforapps_080f2"
+        },
+        "api": {
+          "name": "shared_commondataserviceforapps"
+        }
+      }
+    },
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        },
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        }
+      },
+      "triggers": {
+        "Nightly": {
+          "type": "Recurrence",
+          "recurrence": {
+            "frequency": "Day",
+            "interval": 1,
+            "schedule": {
+              "hours": [
+                "2"
+              ],
+              "minutes": [
+                0
+              ]
+            },
+            "timeZone": "Pacific Standard Time"
+          }
+        }
+      },
+      "actions": {
+        "Completed_activities": {
+          "runAfter": {},
+          "type": "OpenApiConnection",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_commondataserviceforapps",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+              "operationId": "ListRecords"
+            },
+            "parameters": {
+              "entityName": "activitypointers",
+              "fetchXml": "<fetch><entity name=\"activitypointer\"><attribute name=\"activityid\"/><attribute name=\"actualend\"/><attribute name=\"activitytypecode\"/><filter><condition attribute=\"statecode\" operator=\"eq\" value=\"1\"/></filter>\n    <link-entity name=\"account\" from=\"accountid\" to=\"regardingobjectid\" link-type=\"outer\" alias=\"a\"><attribute name=\"accountid\"/></link-entity>\n    <link-entity name=\"soap_opportunity\" from=\"soap_opportunityid\" to=\"regardingobjectid\" link-type=\"outer\" alias=\"d\"><attribute name=\"soap_accountid\"/></link-entity>\n    <link-entity name=\"soap_quote\" from=\"soap_quoteid\" to=\"regardingobjectid\" link-type=\"outer\" alias=\"q\"><attribute name=\"soap_accountid\"/></link-entity></entity></fetch>"
+            },
+            "authentication": "@parameters('$authentication')"
+          },
+          "runtimeConfiguration": {
+            "paginationPolicy": {
+              "minimumItemCount": 100000
+            }
+          }
+        },
+        "Accounts_with_dates": {
+          "runAfter": {
+            "Completed_activities": [
+              "Succeeded"
+            ]
+          },
+          "type": "OpenApiConnection",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_commondataserviceforapps",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+              "operationId": "ListRecords"
+            },
+            "parameters": {
+              "entityName": "accounts",
+              "$select": "accountid",
+              "$filter": "soap_lastactivityon ne null or soap_familylastactivityon ne null"
+            },
+            "authentication": "@parameters('$authentication')"
+          },
+          "runtimeConfiguration": {
+            "paginationPolicy": {
+              "minimumItemCount": 100000
+            }
+          }
+        },
+        "From_activities": {
+          "type": "Select",
+          "runAfter": {
+            "Accounts_with_dates": [
+              "Succeeded"
+            ]
+          },
+          "inputs": {
+            "from": "@outputs('Completed_activities')?['body/value']",
+            "select": "@coalesce(item()?['a.accountid'], item()?['d.soap_accountid'], item()?['q.soap_accountid'], '')"
+          }
+        },
+        "From_dates": {
+          "type": "Select",
+          "runAfter": {
+            "From_activities": [
+              "Succeeded"
+            ]
+          },
+          "inputs": {
+            "from": "@outputs('Accounts_with_dates')?['body/value']",
+            "select": "@item()?['accountid']"
+          }
+        },
+        "Accounts_with_deals": {
+          "runAfter": {
+            "From_dates": [
+              "Succeeded"
+            ]
+          },
+          "type": "OpenApiConnection",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_commondataserviceforapps",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+              "operationId": "ListRecords"
+            },
+            "parameters": {
+              "entityName": "soap_opportunities",
+              "fetchXml": "<fetch distinct=\"true\"><entity name=\"soap_opportunity\"><attribute name=\"soap_accountid\"/><filter><condition attribute=\"soap_accountid\" operator=\"not-null\"/></filter></entity></fetch>"
+            },
+            "authentication": "@parameters('$authentication')"
+          },
+          "runtimeConfiguration": {
+            "paginationPolicy": {
+              "minimumItemCount": 100000
+            }
+          }
+        },
+        "Accounts_with_quotes": {
+          "runAfter": {
+            "Accounts_with_deals": [
+              "Succeeded"
+            ]
+          },
+          "type": "OpenApiConnection",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_commondataserviceforapps",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+              "operationId": "ListRecords"
+            },
+            "parameters": {
+              "entityName": "soap_quotes",
+              "fetchXml": "<fetch distinct=\"true\"><entity name=\"soap_quote\"><attribute name=\"soap_accountid\"/><filter><condition attribute=\"soap_accountid\" operator=\"not-null\"/></filter></entity></fetch>"
+            },
+            "authentication": "@parameters('$authentication')"
+          },
+          "runtimeConfiguration": {
+            "paginationPolicy": {
+              "minimumItemCount": 100000
+            }
+          }
+        },
+        "From_deals": {
+          "type": "Select",
+          "runAfter": {
+            "Accounts_with_quotes": [
+              "Succeeded"
+            ]
+          },
+          "inputs": {
+            "from": "@outputs('Accounts_with_deals')?['body/value']",
+            "select": "@coalesce(item()?['_soap_accountid_value'], '')"
+          }
+        },
+        "From_quotes": {
+          "type": "Select",
+          "runAfter": {
+            "From_deals": [
+              "Succeeded"
+            ]
+          },
+          "inputs": {
+            "from": "@outputs('Accounts_with_quotes')?['body/value']",
+            "select": "@coalesce(item()?['_soap_accountid_value'], '')"
+          }
+        },
+        "Accounts": {
+          "type": "Query",
+          "runAfter": {
+            "From_quotes": [
+              "Succeeded"
+            ]
+          },
+          "inputs": {
+            "from": "@union(body('From_activities'), body('From_dates'), body('From_deals'), body('From_quotes'))",
+            "where": "@not(equals(item(), ''))"
+          }
+        },
+        "Each_account": {
+          "type": "Foreach",
+          "foreach": "@body('Accounts')",
+          "runAfter": {
+            "Accounts": [
+              "Succeeded"
+            ]
+          },
+          "runtimeConfiguration": {
+            "concurrency": {
+              "repetitions": 1
+            }
+          },
+          "actions": {
+            "Ancestors": {
+              "runAfter": {},
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_commondataserviceforapps",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                  "operationId": "ListRecords"
+                },
+                "parameters": {
+                  "entityName": "accounts",
+                  "$select": "accountid,_parentaccountid_value",
+                  "$filter": "Microsoft.Dynamics.CRM.AboveOrEqual(PropertyName='accountid',PropertyValue='@{items('Each_account')}')"
+                },
+                "authentication": "@parameters('$authentication')"
+              }
+            },
+            "Top_row": {
+              "type": "Query",
+              "runAfter": {
+                "Ancestors": [
+                  "Succeeded"
+                ]
+              },
+              "inputs": {
+                "from": "@outputs('Ancestors')?['body/value']",
+                "where": "@equals(item()?['_parentaccountid_value'], null)"
+              }
+            },
+            "Top": {
+              "type": "Compose",
+              "runAfter": {
+                "Top_row": [
+                  "Succeeded"
+                ]
+              },
+              "inputs": "@coalesce(first(body('Top_row'))?['accountid'], items('Each_account'))"
+            },
+            "Family": {
+              "runAfter": {
+                "Top": [
+                  "Succeeded"
+                ]
+              },
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_commondataserviceforapps",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                  "operationId": "ListRecords"
+                },
+                "parameters": {
+                  "entityName": "accounts",
+                  "$select": "accountid,soap_lastactivityon,soap_familylastactivityon",
+                  "$filter": "Microsoft.Dynamics.CRM.UnderOrEqual(PropertyName='accountid',PropertyValue='@{outputs('Top')}') and statecode eq 0"
+                },
+                "authentication": "@parameters('$authentication')"
+              },
+              "runtimeConfiguration": {
+                "paginationPolicy": {
+                  "minimumItemCount": 100000
+                }
+              }
+            },
+            "Latest_end": {
+              "runAfter": {
+                "Family": [
+                  "Succeeded"
+                ]
+              },
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_commondataserviceforapps",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                  "operationId": "ListRecords"
+                },
+                "parameters": {
+                  "entityName": "activitypointers",
+                  "fetchXml": "<fetch aggregate=\"true\"><entity name=\"activitypointer\"><attribute name=\"actualend\" alias=\"last\" aggregate=\"max\"/><filter type=\"and\"><condition attribute=\"statecode\" operator=\"eq\" value=\"1\"/><filter type=\"or\"><condition entityname=\"a\" attribute=\"accountid\" operator=\"eq\" value=\"@{items('Each_account')}\"/><condition entityname=\"d\" attribute=\"soap_accountid\" operator=\"eq\" value=\"@{items('Each_account')}\"/><condition entityname=\"q\" attribute=\"soap_accountid\" operator=\"eq\" value=\"@{items('Each_account')}\"/></filter></filter>\n    <link-entity name=\"account\" from=\"accountid\" to=\"regardingobjectid\" link-type=\"outer\" alias=\"a\"></link-entity>\n    <link-entity name=\"soap_opportunity\" from=\"soap_opportunityid\" to=\"regardingobjectid\" link-type=\"outer\" alias=\"d\"></link-entity>\n    <link-entity name=\"soap_quote\" from=\"soap_quoteid\" to=\"regardingobjectid\" link-type=\"outer\" alias=\"q\"></link-entity></entity></fetch>"
+                },
+                "authentication": "@parameters('$authentication')"
+              }
+            },
+            "Latest_no_end": {
+              "runAfter": {
+                "Latest_end": [
+                  "Succeeded"
+                ]
+              },
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_commondataserviceforapps",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                  "operationId": "ListRecords"
+                },
+                "parameters": {
+                  "entityName": "activitypointers",
+                  "fetchXml": "<fetch aggregate=\"true\"><entity name=\"activitypointer\"><attribute name=\"modifiedon\" alias=\"last\" aggregate=\"max\"/><filter type=\"and\"><condition attribute=\"statecode\" operator=\"eq\" value=\"1\"/><condition attribute=\"actualend\" operator=\"null\"/><filter type=\"or\"><condition entityname=\"a\" attribute=\"accountid\" operator=\"eq\" value=\"@{items('Each_account')}\"/><condition entityname=\"d\" attribute=\"soap_accountid\" operator=\"eq\" value=\"@{items('Each_account')}\"/><condition entityname=\"q\" attribute=\"soap_accountid\" operator=\"eq\" value=\"@{items('Each_account')}\"/></filter></filter>\n    <link-entity name=\"account\" from=\"accountid\" to=\"regardingobjectid\" link-type=\"outer\" alias=\"a\"></link-entity>\n    <link-entity name=\"soap_opportunity\" from=\"soap_opportunityid\" to=\"regardingobjectid\" link-type=\"outer\" alias=\"d\"></link-entity>\n    <link-entity name=\"soap_quote\" from=\"soap_quoteid\" to=\"regardingobjectid\" link-type=\"outer\" alias=\"q\"></link-entity></entity></fetch>"
+                },
+                "authentication": "@parameters('$authentication')"
+              }
+            },
+            "Latest_deal": {
+              "runAfter": {
+                "Latest_no_end": [
+                  "Succeeded"
+                ]
+              },
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_commondataserviceforapps",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                  "operationId": "ListRecords"
+                },
+                "parameters": {
+                  "entityName": "soap_opportunities",
+                  "fetchXml": "<fetch aggregate=\"true\"><entity name=\"soap_opportunity\"><attribute name=\"createdon\" alias=\"last\" aggregate=\"max\"/><filter><condition attribute=\"soap_accountid\" operator=\"eq\" value=\"@{items('Each_account')}\"/></filter></entity></fetch>"
+                },
+                "authentication": "@parameters('$authentication')"
+              }
+            },
+            "Latest_quote": {
+              "runAfter": {
+                "Latest_deal": [
+                  "Succeeded"
+                ]
+              },
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_commondataserviceforapps",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                  "operationId": "ListRecords"
+                },
+                "parameters": {
+                  "entityName": "soap_quotes",
+                  "fetchXml": "<fetch aggregate=\"true\"><entity name=\"soap_quote\"><attribute name=\"createdon\" alias=\"last\" aggregate=\"max\"/><filter><condition attribute=\"soap_accountid\" operator=\"eq\" value=\"@{items('Each_account')}\"/></filter></entity></fetch>"
+                },
+                "authentication": "@parameters('$authentication')"
+              }
+            },
+            "Own_candidates": {
+              "type": "Query",
+              "runAfter": {
+                "Latest_quote": [
+                  "Succeeded"
+                ]
+              },
+              "inputs": {
+                "from": "@createArray(first(outputs('Latest_end')?['body/value'])?['last'], first(outputs('Latest_no_end')?['body/value'])?['last'], first(outputs('Latest_deal')?['body/value'])?['last'], first(outputs('Latest_quote')?['body/value'])?['last'])",
+                "where": "@not(empty(item()))"
+              }
+            },
+            "Own_days": {
+              "type": "Select",
+              "runAfter": {
+                "Own_candidates": [
+                  "Succeeded"
+                ]
+              },
+              "inputs": {
+                "from": "@body('Own_candidates')",
+                "select": "@formatDateTime(item(), 'yyyy-MM-dd')"
+              }
+            },
+            "Own": {
+              "type": "Compose",
+              "runAfter": {
+                "Own_days": [
+                  "Succeeded"
+                ]
+              },
+              "inputs": "@if(empty(body('Own_days')), null, last(sort(body('Own_days'))))"
+            },
+            "Self": {
+              "type": "Query",
+              "runAfter": {
+                "Own": [
+                  "Succeeded"
+                ]
+              },
+              "inputs": {
+                "from": "@outputs('Family')?['body/value']",
+                "where": "@equals(item()?['accountid'], items('Each_account'))"
+              }
+            },
+            "Own_changed": {
+              "type": "If",
+              "runAfter": {
+                "Self": [
+                  "Succeeded"
+                ]
+              },
+              "expression": {
+                "not": {
+                  "equals": [
+                    "@first(body('Self'))?['soap_lastactivityon']",
+                    "@outputs('Own')"
+                  ]
+                }
+              },
+              "actions": {
+                "Write_own": {
+                  "runAfter": {},
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "host": {
+                      "connectionName": "shared_commondataserviceforapps",
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                      "operationId": "UpdateRecord"
+                    },
+                    "parameters": {
+                      "entityName": "accounts",
+                      "recordId": "@{items('Each_account')}",
+                      "item/soap_lastactivityon": "@outputs('Own')"
+                    },
+                    "authentication": "@parameters('$authentication')"
+                  }
+                }
+              },
+              "else": {
+                "actions": {}
+              }
+            },
+            "Dates": {
+              "type": "Select",
+              "runAfter": {
+                "Own_changed": [
+                  "Succeeded"
+                ]
+              },
+              "inputs": {
+                "from": "@outputs('Family')?['body/value']",
+                "select": "@if(equals(item()?['accountid'], items('Each_account')), outputs('Own'), item()?['soap_lastactivityon'])"
+              }
+            },
+            "Known_dates": {
+              "type": "Query",
+              "runAfter": {
+                "Dates": [
+                  "Succeeded"
+                ]
+              },
+              "inputs": {
+                "from": "@body('Dates')",
+                "where": "@not(empty(item()))"
+              }
+            },
+            "Family_day": {
+              "type": "Compose",
+              "runAfter": {
+                "Known_dates": [
+                  "Succeeded"
+                ]
+              },
+              "inputs": "@if(empty(body('Known_dates')), null, last(sort(body('Known_dates'))))"
+            },
+            "Each_member": {
+              "type": "Foreach",
+              "foreach": "@outputs('Family')?['body/value']",
+              "runAfter": {
+                "Family_day": [
+                  "Succeeded"
+                ]
+              },
+              "actions": {
+                "Member_changed": {
+                  "type": "If",
+                  "runAfter": {},
+                  "expression": {
+                    "not": {
+                      "equals": [
+                        "@items('Each_member')?['soap_familylastactivityon']",
+                        "@outputs('Family_day')"
+                      ]
+                    }
+                  },
+                  "actions": {
+                    "Write_family": {
+                      "runAfter": {},
+                      "type": "OpenApiConnection",
+                      "inputs": {
+                        "host": {
+                          "connectionName": "shared_commondataserviceforapps",
+                          "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                          "operationId": "UpdateRecord"
+                        },
+                        "parameters": {
+                          "entityName": "accounts",
+                          "recordId": "@{items('Each_member')?['accountid']}",
+                          "item/soap_familylastactivityon": "@outputs('Family_day')"
+                        },
+                        "authentication": "@parameters('$authentication')"
+                      }
+                    }
+                  },
+                  "else": {
+                    "actions": {}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "templateName": ""
+  },
+  "schemaVersion": "1.0.0.0"
+}

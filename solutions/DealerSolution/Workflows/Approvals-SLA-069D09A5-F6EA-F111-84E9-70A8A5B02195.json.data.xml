@@ -1,0 +1,30 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Workflow WorkflowId="{069d09a5-f6ea-f111-84e9-70a8a5b02195}" Name="Approvals - SLA" Description="Every hour: for each active approval step with alert times (soap_alertsat), sends each alert whose time has passed and isn't in soap_alertssent, by email and Teams, to its who (the assignee, their manager, the requester's manager, a group, a team or a person; never the requester), and records it in soap_alertssent. Never expires anything; replaces Approvals - Deadline. Built by order-manager scripts/flows/requests-sla-flow.mjs." xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <JsonFileName>/Workflows/Approvals-SLA-069D09A5-F6EA-F111-84E9-70A8A5B02195.json</JsonFileName>
+  <Type>1</Type>
+  <Subprocess>0</Subprocess>
+  <Category>5</Category>
+  <Mode>0</Mode>
+  <Scope>4</Scope>
+  <OnDemand>0</OnDemand>
+  <TriggerOnCreate>0</TriggerOnCreate>
+  <TriggerOnDelete>0</TriggerOnDelete>
+  <AsyncAutodelete>0</AsyncAutodelete>
+  <SyncWorkflowLogOnFailure>0</SyncWorkflowLogOnFailure>
+  <StateCode>1</StateCode>
+  <StatusCode>2</StatusCode>
+  <RunAs>1</RunAs>
+  <IsTransacted>1</IsTransacted>
+  <IntroducedVersion>1.0.0.71</IntroducedVersion>
+  <IsCustomizable>1</IsCustomizable>
+  <BusinessProcessType>0</BusinessProcessType>
+  <IsCustomProcessingStepAllowedForOtherPublishers>1</IsCustomProcessingStepAllowedForOtherPublishers>
+  <ModernFlowType>0</ModernFlowType>
+  <PrimaryEntity>none</PrimaryEntity>
+  <LocalizedNames>
+    <LocalizedName languagecode="1033" description="Approvals - SLA" />
+  </LocalizedNames>
+  <Descriptions>
+    <Description languagecode="1033" description="Every hour: for each active approval step with alert times (soap_alertsat), sends each alert whose time has passed and isn't in soap_alertssent, by email and Teams, to its who (the assignee, their manager, the requester's manager, a group, a team or a person; never the requester), and records it in soap_alertssent. Never expires anything; replaces Approvals - Deadline. Built by order-manager scripts/flows/requests-sla-flow.mjs." />
+  </Descriptions>
+</Workflow>

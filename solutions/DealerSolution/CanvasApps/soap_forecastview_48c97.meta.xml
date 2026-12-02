@@ -1,0 +1,53 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<CanvasApp xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <Name>soap_forecastview_48c97</Name>
+  <AppVersion>2026-12-02T03:20:36Z</AppVersion>
+  <Status>Ready</Status>
+  <CreatedByClientVersion>0.0.0.0</CreatedByClientVersion>
+  <MinClientVersion>0.0.0.0</MinClientVersion>
+  <Tags>{}</Tags>
+  <IsCdsUpgraded>0</IsCdsUpgraded>
+  <GalleryItemId xsi:nil="true"></GalleryItemId>
+  <BackgroundColor>RGBA(255,255,255,1)</BackgroundColor>
+  <DisplayName>Forecast View</DisplayName>
+  <Description>The sales forecast by period, team and person</Description>
+  <CommitMessage xsi:nil="true"></CommitMessage>
+  <Publisher xsi:nil="true"></Publisher>
+  <AuthorizationReferences>[]</AuthorizationReferences>
+  <ConnectionReferences>{"e98e6dd5-043f-4060-ac66-22eda424c7c6":{"id":"/providers/Microsoft.PowerApps/apis/shared_office365users","displayName":"Office 365 Users","iconUri":"https://static.powerapps.com/resource/ppcr/releases/v1.0.1818/1.0.1818.4788/office365users/icon.png","dataSources":["office365users"],"isOnPremiseConnection":false,"bypassConsent":false,"dataSets":{},"apiTier":"Standard"},"dd041d2e-afc9-40bf-94a3-b763cb287e07":{"id":"/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps","displayName":"Microsoft Dataverse","iconUri":"https://static.powerapps.com/resource/ppcr/releases/v1.0.1835/1.0.1835.5113/commondataserviceforapps/icon.png","dataSources":["commondataserviceforapps"],"isOnPremiseConnection":false,"bypassConsent":false,"dataSets":{},"apiTier":"Premium","authenticationType":"Oauth"},"795e4f18-a6f1-4556-b44e-d5db8fa56063":{"id":"/providers/Microsoft.PowerApps/apis/shared_office365groups","xrmConnectionReferenceLogicalName":"soap_SOAPOfficeGroups","displayName":"Office 365 Groups","iconUri":"https://static.powerapps.com/resource/ppcr/releases/v1.0.1831/1.0.1831.5084/office365groups/icon.png","dataSources":["office365groups"],"isOnPremiseConnection":false,"bypassConsent":false,"dataSets":{},"apiTier":"Standard"}}</ConnectionReferences>
+  <DatabaseReferences>{"default.cds":{"databaseDetails":{"referenceType":"Environmental","environmentName":"default.cds","overrideValues":{"status":"NotSpecified","environmentVariableName":""}},"dataSources":{"deals":{"entitySetName":"soap_opportunities","logicalName":"soap_opportunity"},"users":{"entitySetName":"systemusers","logicalName":"systemuser"},"teams":{"entitySetName":"teams","logicalName":"team"},"teammembership":{"entitySetName":"teammemberships","logicalName":"teammembership"},"appsettings":{"entitySetName":"soap_appsettingses","logicalName":"soap_appsettings"},"dealnotes":{"entitySetName":"soap_dealnotes","logicalName":"soap_dealnote"},"quotes":{"entitySetName":"soap_quotes","logicalName":"soap_quote"},"activities":{"entitySetName":"activitypointers","logicalName":"activitypointer"},"forecasttargets":{"entitySetName":"soap_forecasttargets","logicalName":"soap_forecasttarget"},"forecastsnapshots":{"entitySetName":"soap_forecastsnapshots","logicalName":"soap_forecastsnapshot"},"audits":{"entitySetName":"audits","logicalName":"audit"},"accounts":{"entitySetName":"accounts","logicalName":"account"},"gridviews":{"entitySetName":"soap_gridviews","logicalName":"soap_gridview"},"gridviewpreferences":{"entitySetName":"soap_gridviewpreferences","logicalName":"soap_gridviewpreference"},"offerings":{"entitySetName":"soap_offerings","logicalName":"soap_offering"},"fieldvisits":{"entitySetName":"soap_fieldvisits","logicalName":"soap_fieldvisit"}}}}</DatabaseReferences>
+  <AppComponents>[]</AppComponents>
+  <AppComponentDependencies>[]</AppComponentDependencies>
+  <CanConsumeAppPass>1</CanConsumeAppPass>
+  <CanvasAppType>4</CanvasAppType>
+  <BypassConsent>0</BypassConsent>
+  <AdminControlBypassConsent>0</AdminControlBypassConsent>
+  <EmbeddedApp xsi:nil="true"></EmbeddedApp>
+  <IntroducedVersion>1.0</IntroducedVersion>
+  <CdsDependencies>{"cdsdependencies":[{"logicalname":"soap_opportunity","componenttype":1},{"logicalname":"systemuser","componenttype":1},{"logicalname":"team","componenttype":1},{"logicalname":"teammembership","componenttype":1},{"logicalname":"soap_appsettings","componenttype":1},{"logicalname":"soap_dealnote","componenttype":1},{"logicalname":"soap_quote","componenttype":1},{"logicalname":"activitypointer","componenttype":1},{"logicalname":"soap_forecasttarget","componenttype":1},{"logicalname":"soap_forecastsnapshot","componenttype":1},{"logicalname":"audit","componenttype":1},{"logicalname":"account","componenttype":1},{"logicalname":"soap_gridview","componenttype":1},{"logicalname":"soap_gridviewpreference","componenttype":1},{"logicalname":"soap_offering","componenttype":1},{"logicalname":"soap_fieldvisit","componenttype":1},{"logicalname":"soap_SOAPOfficeGroups","componenttype":10210,"componenttypeplatformname":"ConnectionReference"}]}</CdsDependencies>
+  <IsCustomizable>1</IsCustomizable>
+  <CodeAppPackageUris>
+    <CodeAppPackageUri>/CanvasApps/soap_forecastview_48c97_CodeAppPackages/index.html_ContentType_text/html</CodeAppPackageUri>
+    <CodeAppPackageUri>/CanvasApps/soap_forecastview_48c97_CodeAppPackages/assets/MicrosoftDataverseService-9pXjCBKg.js_ContentType_application/javascript</CodeAppPackageUri>
+    <CodeAppPackageUri>/CanvasApps/soap_forecastview_48c97_CodeAppPackages/assets/Office365GroupsService-BhcEfMMe.js_ContentType_application/javascript</CodeAppPackageUri>
+    <CodeAppPackageUri>/CanvasApps/soap_forecastview_48c97_CodeAppPackages/assets/brother_logo-C3TZdmgl.png_ContentType_image/png</CodeAppPackageUri>
+    <CodeAppPackageUri>/CanvasApps/soap_forecastview_48c97_CodeAppPackages/assets/canon_logo-MmvHaoku.png_ContentType_image/png</CodeAppPackageUri>
+    <CodeAppPackageUri>/CanvasApps/soap_forecastview_48c97_CodeAppPackages/assets/exceljs.min-GH0ZBqpg.js_ContentType_application/javascript</CodeAppPackageUri>
+    <CodeAppPackageUri>/CanvasApps/soap_forecastview_48c97_CodeAppPackages/assets/exportMovement-BPL_2F2B.js_ContentType_application/javascript</CodeAppPackageUri>
+    <CodeAppPackageUri>/CanvasApps/soap_forecastview_48c97_CodeAppPackages/assets/hp_logo-zYF6RGOI.png_ContentType_image/png</CodeAppPackageUri>
+    <CodeAppPackageUri>/CanvasApps/soap_forecastview_48c97_CodeAppPackages/assets/index-BgZnhf0b.js_ContentType_application/javascript</CodeAppPackageUri>
+    <CodeAppPackageUri>/CanvasApps/soap_forecastview_48c97_CodeAppPackages/assets/index-CXYC6_Bw.css_ContentType_text/css</CodeAppPackageUri>
+    <CodeAppPackageUri>/CanvasApps/soap_forecastview_48c97_CodeAppPackages/assets/inter-latin-ext-wght-italic-0pjOp8NU.woff2_ContentType_font/woff2</CodeAppPackageUri>
+    <CodeAppPackageUri>/CanvasApps/soap_forecastview_48c97_CodeAppPackages/assets/inter-latin-ext-wght-normal-DO1Apj_S.woff2_ContentType_font/woff2</CodeAppPackageUri>
+    <CodeAppPackageUri>/CanvasApps/soap_forecastview_48c97_CodeAppPackages/assets/inter-latin-wght-italic-DpCbqKDY.woff2_ContentType_font/woff2</CodeAppPackageUri>
+    <CodeAppPackageUri>/CanvasApps/soap_forecastview_48c97_CodeAppPackages/assets/inter-latin-wght-normal-Dx4kXJAl.woff2_ContentType_font/woff2</CodeAppPackageUri>
+    <CodeAppPackageUri>/CanvasApps/soap_forecastview_48c97_CodeAppPackages/assets/kip_logo-RlDgi_qf.png_ContentType_image/png</CodeAppPackageUri>
+    <CodeAppPackageUri>/CanvasApps/soap_forecastview_48c97_CodeAppPackages/assets/konica_logo-CzSojrQA.png_ContentType_image/png</CodeAppPackageUri>
+    <CodeAppPackageUri>/CanvasApps/soap_forecastview_48c97_CodeAppPackages/assets/kyocera_logo-YIzAq3yS.png_ContentType_image/png</CodeAppPackageUri>
+    <CodeAppPackageUri>/CanvasApps/soap_forecastview_48c97_CodeAppPackages/assets/lexmark_logo-PzHCr4Cj.png_ContentType_image/png</CodeAppPackageUri>
+    <CodeAppPackageUri>/CanvasApps/soap_forecastview_48c97_CodeAppPackages/assets/mockWork-BaulS-7c.js_ContentType_application/javascript</CodeAppPackageUri>
+    <CodeAppPackageUri>/CanvasApps/soap_forecastview_48c97_CodeAppPackages/assets/ricoh_logo-DXh4XF2U.png_ContentType_image/png</CodeAppPackageUri>
+    <CodeAppPackageUri>/CanvasApps/soap_forecastview_48c97_CodeAppPackages/assets/verkada_logo-CI-EpdKf.png_ContentType_image/png</CodeAppPackageUri>
+    <CodeAppPackageUri>/CanvasApps/soap_forecastview_48c97_CodeAppPackages/assets/xerox_logo-DzQHKD1f.png_ContentType_image/png</CodeAppPackageUri>
+  </CodeAppPackageUris>
+</CanvasApp>

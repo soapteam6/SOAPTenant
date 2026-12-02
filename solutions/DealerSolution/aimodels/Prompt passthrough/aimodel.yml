@@ -1,0 +1,47 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<AIModel xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <msdyn_aimodelid>{65c59f03-7379-4659-ad1d-b1a039a57e04}</msdyn_aimodelid>
+  <msdyn_name>Prompt passthrough</msdyn_name>
+  <msdyn_templateid>{edfdb190-3791-45d8-9a6c-8f90a37c278a}</msdyn_templateid>
+  <statecode>1</statecode>
+  <statuscode>1</statuscode>
+  <IsCustomizable>1</IsCustomizable>
+  <msdyn_activerunconfigurationid>{404a9090-4d66-44ae-b240-090e775fbe60}</msdyn_activerunconfigurationid>
+  <AIConfigurations>
+    <AIConfiguration>
+      <msdyn_aiconfigurationid>{404a9090-4d66-44ae-b240-090e775fbe60}</msdyn_aiconfigurationid>
+      <msdyn_customconfiguration>{"version":"GptDynamicPrompt-2","prompt":[{"type":"inputVariable","id":"system"},{"type":"literal","text":"\n\n\n"},{"type":"inputVariable","id":"user"},{"type":"literal","text":"  "}],"definitions":{"inputs":[{"id":"system","text":"system","type":"text"},{"id":"user","text":"user","type":"text"}],"formulas":[],"data":[],"output":{"formats":["text"]}},"modelParameters":{"modelType":"gpt-41-mini","gptParameters":{"temperature":0}},"settings":{"recordRetrievalLimit":30,"shouldPreserveRecordLinks":null,"runtime":null},"code":"","signature":""}</msdyn_customconfiguration>
+      <msdyn_majoriterationnumber>1</msdyn_majoriterationnumber>
+      <msdyn_minoriterationnumber>0</msdyn_minoriterationnumber>
+      <msdyn_name>65c59f03-7379-4659-ad1d-b1a039a57e04_8/10/2026 2:59:50 PM</msdyn_name>
+      <msdyn_modelrundataspecification>H4sIAAAAAAAACpWRywrCMBBFf0VmnY0gLrLzCW4s2OI+2lEDbRIyE7CU/rupVhTjQrdz7z3zaiF3eFxbXyveoydtDcixgI1xgXfW8sqw5gZkC0tNrlLNVtUIEkDAjNnrQ2CkXqaGGOvUONQFZI4jXVUgT6oiFFA0rjfkkWLO0AkIhD4F3Ku/xFVZ6odnYQ3jlVPWLLG8g9mHF3euCKeTJ72L/Czwv0f5PkXxaJwscNJG02WHivovfKbWd3U0yEk8jngDHtMYnM0BAAA=</msdyn_modelrundataspecification>
+      <msdyn_type>190690001</msdyn_type>
+      <msdyn_aimodelid>{65c59f03-7379-4659-ad1d-b1a039a57e04}</msdyn_aimodelid>
+      <msdyn_trainedmodelaiconfigurationpareid>{4145841e-cc94-f111-b8db-0022480b19c9}</msdyn_trainedmodelaiconfigurationpareid>
+      <statecode>2</statecode>
+      <statuscode>7</statuscode>
+      <IsCustomizable>1</IsCustomizable>
+      <msdyn_templateversion>1</msdyn_templateversion>
+    </AIConfiguration>
+    <AIConfiguration>
+      <msdyn_aiconfigurationid>{4145841e-cc94-f111-b8db-0022480b19c9}</msdyn_aiconfigurationid>
+      <msdyn_majoriterationnumber>1</msdyn_majoriterationnumber>
+      <msdyn_minoriterationnumber>0</msdyn_minoriterationnumber>
+      <msdyn_modeldata>47eb32d0-1c60-4bd4-839c-1a54772337be</msdyn_modeldata>
+      <msdyn_name>65c59f03-7379-4659-ad1d-b1a039a57e04_Training_8/10/2026 2:59:48 PM</msdyn_name>
+      <msdyn_modelrundataspecification>
+        {
+          "schemaVersion": 2,
+          "input": {},
+          "output": {}
+        }
+      </msdyn_modelrundataspecification>
+      <msdyn_type>190690000</msdyn_type>
+      <msdyn_aimodelid>{65c59f03-7379-4659-ad1d-b1a039a57e04}</msdyn_aimodelid>
+      <statecode>2</statecode>
+      <statuscode>6</statuscode>
+      <IsCustomizable>1</IsCustomizable>
+      <msdyn_templateversion>1</msdyn_templateversion>
+    </AIConfiguration>
+  </AIConfigurations>
+</AIModel>

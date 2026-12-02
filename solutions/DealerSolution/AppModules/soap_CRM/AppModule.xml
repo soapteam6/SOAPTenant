@@ -2,7 +2,7 @@
 <AppModule>
   <UniqueName>soap_CRM</UniqueName>
   <IntroducedVersion>1.0.0.0</IntroducedVersion>
-  <WebResourceId>630cfd19-385f-f111-a826-000d3a5a52d8</WebResourceId>
+  <WebResourceId>af740e93-75d5-f111-a05d-70a8a5b02c62</WebResourceId>
   <OptimizedFor></OptimizedFor>
   <statecode>0</statecode>
   <statuscode>1</statuscode>
@@ -68,10 +68,6 @@
     <appsetting settingdefinitionid.uniquename="AppChannel">
       <iscustomizable>1</iscustomizable>
       <value>1</value>
-    </appsetting>
-    <appsetting settingdefinitionid.uniquename="OverrideAppHeaderColor">
-      <iscustomizable>1</iscustomizable>
-      <value>soap_theme.xml</value>
     </appsetting>
   </appsettings>
 </AppModule>

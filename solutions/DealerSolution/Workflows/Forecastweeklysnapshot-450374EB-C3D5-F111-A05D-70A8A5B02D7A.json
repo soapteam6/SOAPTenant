@@ -1,0 +1,220 @@
+{
+  "properties": {
+    "connectionReferences": {
+      "shared_commondataserviceforapps": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "soap_sharedcommondataserviceforapps_080f2"
+        },
+        "api": {
+          "name": "shared_commondataserviceforapps"
+        }
+      }
+    },
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        },
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        }
+      },
+      "triggers": {
+        "Recurrence": {
+          "type": "Recurrence",
+          "recurrence": {
+            "frequency": "Week",
+            "interval": 1,
+            "schedule": {
+              "weekDays": [
+                "Monday"
+              ],
+              "hours": [
+                "5"
+              ],
+              "minutes": [
+                0
+              ]
+            },
+            "timeZone": "Pacific Standard Time"
+          }
+        }
+      },
+      "actions": {
+        "Week": {
+          "type": "Compose",
+          "runAfter": {},
+          "inputs": "@formatDateTime(addDays(convertFromUtc(utcNow(),'Pacific Standard Time'), if(equals(dayOfWeek(convertFromUtc(utcNow(),'Pacific Standard Time')), 0), -6, sub(1, dayOfWeek(convertFromUtc(utcNow(),'Pacific Standard Time'))))), 'yyyy-MM-dd')"
+        },
+        "Already_taken": {
+          "runAfter": {
+            "Week": [
+              "Succeeded"
+            ]
+          },
+          "type": "OpenApiConnection",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_commondataserviceforapps",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+              "operationId": "ListRecords"
+            },
+            "parameters": {
+              "entityName": "soap_forecastsnapshots",
+              "$select": "soap_forecastsnapshotid",
+              "$filter": "soap_weekof eq @{outputs('Week')}",
+              "$top": 1
+            },
+            "authentication": "@parameters('$authentication')"
+          }
+        },
+        "Not_taken_yet": {
+          "type": "If",
+          "runAfter": {
+            "Already_taken": [
+              "Succeeded"
+            ]
+          },
+          "expression": {
+            "and": [
+              {
+                "equals": [
+                  "@empty(outputs('Already_taken')?['body/value'])",
+                  true
+                ]
+              }
+            ]
+          },
+          "actions": {
+            "List_deals": {
+              "runAfter": {},
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_commondataserviceforapps",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                  "operationId": "ListRecords"
+                },
+                "parameters": {
+                  "entityName": "soap_opportunities",
+                  "$select": "soap_opportunityid,soap_name,_ownerid_value,soap_forecastcategory,soap_dealstatus,soap_includeinforecast,soap_totalcontractvalue,soap_probability,soap_estclosedate,soap_actualclosedate,_soap_offeringtypeid_value,soap_placementtype,soap_onetimerevenue,soap_monthlyrecurringrevenue"
+                },
+                "authentication": "@parameters('$authentication')"
+              },
+              "runtimeConfiguration": {
+                "paginationPolicy": {
+                  "minimumItemCount": 100000
+                }
+              }
+            },
+            "Apply_to_each": {
+              "type": "Foreach",
+              "foreach": "@outputs('List_deals')?['body/value']",
+              "runAfter": {
+                "List_deals": [
+                  "Succeeded"
+                ]
+              },
+              "runtimeConfiguration": {
+                "concurrency": {
+                  "repetitions": 20
+                }
+              },
+              "actions": {
+                "Has_offering": {
+                  "type": "If",
+                  "runAfter": {},
+                  "expression": {
+                    "and": [
+                      {
+                        "equals": [
+                          "@empty(items('Apply_to_each')?['_soap_offeringtypeid_value'])",
+                          false
+                        ]
+                      }
+                    ]
+                  },
+                  "actions": {
+                    "Add_snapshot_with_offering": {
+                      "runAfter": {},
+                      "type": "OpenApiConnection",
+                      "inputs": {
+                        "host": {
+                          "connectionName": "shared_commondataserviceforapps",
+                          "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                          "operationId": "CreateRecord"
+                        },
+                        "parameters": {
+                          "entityName": "soap_forecastsnapshots",
+                          "item/soap_name": "@items('Apply_to_each')?['soap_name']",
+                          "item/soap_weekof": "@outputs('Week')",
+                          "item/soap_opportunityid@odata.bind": "/soap_opportunities(@{items('Apply_to_each')?['soap_opportunityid']})",
+                          "item/soap_dealownerid@odata.bind": "/systemusers(@{items('Apply_to_each')?['_ownerid_value']})",
+                          "item/soap_forecastcategory": "@items('Apply_to_each')?['soap_forecastcategory']",
+                          "item/soap_dealstatus": "@items('Apply_to_each')?['soap_dealstatus']",
+                          "item/soap_includeinforecast": "@items('Apply_to_each')?['soap_includeinforecast']",
+                          "item/soap_totalcontractvalue": "@items('Apply_to_each')?['soap_totalcontractvalue']",
+                          "item/soap_probability": "@items('Apply_to_each')?['soap_probability']",
+                          "item/soap_estclosedate": "@items('Apply_to_each')?['soap_estclosedate']",
+                          "item/soap_actualclosedate": "@items('Apply_to_each')?['soap_actualclosedate']",
+                          "item/soap_placementtype": "@items('Apply_to_each')?['soap_placementtype']",
+                          "item/soap_offeringtypeid@odata.bind": "/soap_offerings(@{items('Apply_to_each')?['_soap_offeringtypeid_value']})",
+                          "item/soap_onetimerevenue": "@items('Apply_to_each')?['soap_onetimerevenue']",
+                          "item/soap_monthlyrecurringrevenue": "@items('Apply_to_each')?['soap_monthlyrecurringrevenue']"
+                        },
+                        "authentication": "@parameters('$authentication')"
+                      }
+                    }
+                  },
+                  "else": {
+                    "actions": {
+                      "Add_snapshot": {
+                        "runAfter": {},
+                        "type": "OpenApiConnection",
+                        "inputs": {
+                          "host": {
+                            "connectionName": "shared_commondataserviceforapps",
+                            "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                            "operationId": "CreateRecord"
+                          },
+                          "parameters": {
+                            "entityName": "soap_forecastsnapshots",
+                            "item/soap_name": "@items('Apply_to_each')?['soap_name']",
+                            "item/soap_weekof": "@outputs('Week')",
+                            "item/soap_opportunityid@odata.bind": "/soap_opportunities(@{items('Apply_to_each')?['soap_opportunityid']})",
+                            "item/soap_dealownerid@odata.bind": "/systemusers(@{items('Apply_to_each')?['_ownerid_value']})",
+                            "item/soap_forecastcategory": "@items('Apply_to_each')?['soap_forecastcategory']",
+                            "item/soap_dealstatus": "@items('Apply_to_each')?['soap_dealstatus']",
+                            "item/soap_includeinforecast": "@items('Apply_to_each')?['soap_includeinforecast']",
+                            "item/soap_totalcontractvalue": "@items('Apply_to_each')?['soap_totalcontractvalue']",
+                            "item/soap_probability": "@items('Apply_to_each')?['soap_probability']",
+                            "item/soap_estclosedate": "@items('Apply_to_each')?['soap_estclosedate']",
+                            "item/soap_actualclosedate": "@items('Apply_to_each')?['soap_actualclosedate']",
+                            "item/soap_placementtype": "@items('Apply_to_each')?['soap_placementtype']",
+                            "item/soap_onetimerevenue": "@items('Apply_to_each')?['soap_onetimerevenue']",
+                            "item/soap_monthlyrecurringrevenue": "@items('Apply_to_each')?['soap_monthlyrecurringrevenue']"
+                          },
+                          "authentication": "@parameters('$authentication')"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "else": {
+            "actions": {}
+          }
+        }
+      }
+    },
+    "templateName": ""
+  },
+  "schemaVersion": "1.0.0.0"
+}

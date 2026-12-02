@@ -35,8 +35,9 @@
         //                       the app's STABLE unique name
         //   - org url        <- Xrm global context (getClientUrl)
         //   - host app id    <- the model-driven app the user is actually in
+        //   - serviceQuoter  <- whether RPG's Service Quoter launcher is installed
         //
-        // The last two are forwarded to the code app, which cannot read them
+        // The last three are forwarded to the code app, which cannot read them
         // itself: it runs on apps.powerapps.com, not on the org, so its own
         // window.location says nothing about the tenant it belongs to. Without
         // them every link the app generates would point at whichever org was
@@ -75,6 +76,28 @@
           }
           return decoded;
         }
+        // A mention email's link names one comment: data=quoteId=<id>&comment=<noteId>.
+        // Forwarded as `comment`, so the code app opens the quote on that comment.
+        function readCommentId() {
+          var direct = qs("comment");
+          if (direct) return direct;
+          var data = qs("data");
+          if (!data) return null;
+          var decoded = decodeURIComponent(data);
+          return decoded.indexOf("=") !== -1 ? qs("comment", decoded) : null;
+        }
+
+        // Opportunity View's Won close links "Go to Contacts" as
+        // data=quoteId=<id>&section=contacts. Forwarded as `section`, so the code
+        // app opens the quote on that section.
+        function readSection() {
+          var direct = qs("section");
+          if (direct) return direct;
+          var data = qs("data");
+          if (!data) return null;
+          var decoded = decodeURIComponent(data);
+          return decoded.indexOf("=") !== -1 ? qs("section", decoded) : null;
+        }
 
         // ---- resolve THIS environment's code app id from the canvasapp table -
         function queryCanvas(filter) {
@@ -97,6 +120,26 @@
           return queryCanvas("name eq '" + APP_UNIQUE_NAME + "'").then(function (id) {
             return id || queryCanvas("displayname eq '" + APP_DISPLAY_NAME.replace(/'/g, "''") + "'");
           });
+        }
+
+        // ---- RPG's Service Quoter, where it is installed ---------------------
+        // A separate app in a separate solution, so most environments do not
+        // have it, and the code app must never read its tables to find out. Its
+        // launcher web resource existing is the test; the code app then offers a
+        // link to it (src/lib/serviceQuoter.ts). Any failure reads as "not here".
+        var SERVICE_QUOTER_WEBRESOURCE = "soap_rpgservicequoter_html";
+        function findServiceQuoter() {
+          if (!xrm || !xrm.WebApi || !xrm.WebApi.retrieveMultipleRecords) return Promise.resolve(false);
+          return xrm.WebApi.retrieveMultipleRecords(
+            "webresource",
+            "?$select=webresourceid&$top=1&$filter=name eq '" + SERVICE_QUOTER_WEBRESOURCE + "'",
+          )
+            .then(function (res) {
+              return !!(res && res.entities && res.entities.length);
+            })
+            .catch(function () {
+              return false;
+            });
         }
 
         // ---- the model-driven app hosting us, so record links reopen in it ---
@@ -141,22 +184,45 @@
         }
 
         // ---- build the play URL once everything resolves ---------------------
-        Promise.all([lookupAppId(), readHostAppId(gc)]).then(function (r) {
+        Promise.all([lookupAppId(), readHostAppId(gc), findServiceQuoter()]).then(function (r) {
           var codeAppId = r[0] || FALLBACK_APP_ID;
           var hostAppId = r[1] || "";
+          var serviceQuoter = r[2];
 
           var url = PLAY_HOST + "/play/e/" + environmentId + "/app/" + codeAppId;
 
           var params = [];
           var quoteId = readQuoteId();
           if (quoteId) params.push("quoteId=" + encodeURIComponent(quoteId.trim()));
+          var commentId = readCommentId();
+          if (quoteId && commentId) params.push("comment=" + encodeURIComponent(commentId.trim()));
+          var section = readSection();
+          if (quoteId && section) params.push("section=" + encodeURIComponent(section.trim()));
           // Read back via getContext().app.queryParams in src/lib/appContext.ts.
           if (hostAppId) params.push("hostAppId=" + encodeURIComponent(hostAppId));
           if (orgUrl) params.push("hostOrgUrl=" + encodeURIComponent(orgUrl));
+          if (serviceQuoter) params.push("serviceQuoter=1");
           if (params.length) url += "?" + params.join("&");
 
           document.getElementById("quote-frame").src = url;
         });
+
+        // ---- the approvals count on the CRM's left menu -------------------------------
+        // Adds soap_approvalsbadge.js (soap-design-system/webresources/) to the CRM page
+        // once per tab; it keeps running there after you leave this app. Several apps'
+        // pages in one tab add it once. Not inside the CRM, or anything unexpected,
+        // and nothing changes. Copied from soap-design-system/webresources/
+        // approvalsbadge-loader.js, which test/approvalsBadge.test.mjs runs; change it there.
+        try {
+          var soapCrm = window.top;
+          var soapCrmDoc = soapCrm && soapCrm !== window ? soapCrm.document : null;
+          if (soapCrmDoc && soapCrm.Xrm && !soapCrm.__soapApprovalsBadge && !soapCrmDoc.getElementById("soap-approvals-badge-script")) {
+            var soapBadgeScript = soapCrmDoc.createElement("script");
+            soapBadgeScript.id = "soap-approvals-badge-script";
+            soapBadgeScript.src = "/WebResources/soap_approvalsbadge.js?v=" + Date.now();
+            soapCrmDoc.head.appendChild(soapBadgeScript);
+          }
+        } catch (e) { /* another origin, or no CRM page: no count */ }
       })();
     </script>
   </body>

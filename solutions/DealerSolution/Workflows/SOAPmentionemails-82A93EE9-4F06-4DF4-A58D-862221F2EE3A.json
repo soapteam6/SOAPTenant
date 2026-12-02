@@ -1,0 +1,386 @@
+{
+  "properties": {
+    "connectionReferences": {
+      "shared_office365": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "soap_sharedoffice365_bsrch"
+        },
+        "api": {
+          "name": "shared_office365"
+        }
+      },
+      "shared_commondataserviceforapps": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "new_sharedcommondataserviceforapps_24f42"
+        },
+        "api": {
+          "name": "shared_commondataserviceforapps"
+        }
+      }
+    },
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        },
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        }
+      },
+      "triggers": {
+        "When_a_row_is_added,_modified_or_deleted": {
+          "metadata": {
+            "operationMetadataId": "dc12ce46-89dd-4a96-9204-b2fdde911973"
+          },
+          "type": "OpenApiConnectionWebhook",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_commondataserviceforapps",
+              "operationId": "SubscribeWebhookTrigger",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+            },
+            "parameters": {
+              "subscriptionRequest/message": 3,
+              "subscriptionRequest/entityname": "soap_dealnote",
+              "subscriptionRequest/scope": 4,
+              "subscriptionRequest/filteringattributes": "soap_mentions"
+            },
+            "authentication": "@parameters('$authentication')"
+          },
+          "conditions": [
+            {
+              "expression": "@not(empty(triggerOutputs()?['body/soap_mentionmail']))"
+            }
+          ]
+        }
+      },
+      "actions": {
+        "Mentions": {
+          "runAfter": {},
+          "metadata": {
+            "operationMetadataId": "93e0babe-861d-4688-b622-45d7a0fb0e34"
+          },
+          "type": "ParseJson",
+          "inputs": {
+            "content": "@triggerOutputs()?['body/soap_mentions']",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "v": {
+                  "type": "integer"
+                },
+                "at": {
+                  "type": "string"
+                },
+                "to": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "email": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "canOpen": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "email"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "at",
+                "to"
+              ]
+            }
+          }
+        },
+        "Mails": {
+          "runAfter": {
+            "Mentions": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "9554f0eb-17dd-4afa-9787-76a282be941d"
+          },
+          "type": "ParseJson",
+          "inputs": {
+            "content": "@triggerOutputs()?['body/soap_mentionmail']",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "v": {
+                  "type": "integer"
+                },
+                "at": {
+                  "type": "string"
+                },
+                "mails": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "to": {
+                        "type": "string"
+                      },
+                      "subject": {
+                        "type": "string"
+                      },
+                      "preheader": {
+                        "type": "string"
+                      },
+                      "html": {
+                        "type": "string"
+                      },
+                      "text": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "to",
+                      "subject",
+                      "html"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "at",
+                "mails"
+              ]
+            }
+          }
+        },
+        "Same_save": {
+          "actions": {
+            "Send": {
+              "actions": {
+                "Each_mail": {
+                  "foreach": "@body('Mails')?['mails']",
+                  "actions": {
+                    "Recipient": {
+                      "runAfter": {},
+                      "metadata": {
+                        "operationMetadataId": "d07e71e5-dd8e-440d-a5a1-69a6f6fb1b14"
+                      },
+                      "type": "Query",
+                      "inputs": {
+                        "from": "@body('Mentions')?['to']",
+                        "where": "@equals(item()?['id'], items('Each_mail')?['id'])"
+                      }
+                    },
+                    "Listed": {
+                      "actions": {
+                        "Send_mention": {
+                          "runAfter": {},
+                          "metadata": {
+                            "operationMetadataId": "962d8fbe-4f03-4dc8-b9da-62193a8d8550"
+                          },
+                          "type": "OpenApiConnection",
+                          "inputs": {
+                            "host": {
+                              "connectionName": "shared_office365",
+                              "operationId": "SendEmailV2",
+                              "apiId": "/providers/Microsoft.PowerApps/apis/shared_office365"
+                            },
+                            "parameters": {
+                              "emailMessage/To": "@items('Each_mail')?['to']",
+                              "emailMessage/Subject": "@items('Each_mail')?['subject']",
+                              "emailMessage/Body": "@items('Each_mail')?['html']",
+                              "emailMessage/Importance": "Normal"
+                            },
+                            "authentication": "@parameters('$authentication')"
+                          }
+                        },
+                        "No_access": {
+                          "runAfter": {
+                            "Send_mention": [
+                              "Succeeded"
+                            ]
+                          },
+                          "metadata": {
+                            "operationMetadataId": "9fd664f8-4e92-418d-98c2-450e0a5c9a8d"
+                          },
+                          "type": "Compose",
+                          "inputs": "@if(equals(first(body('Recipient'))?['canOpen'], false), concat(items('Each_mail')?['to'], ' cannot open this record'), '')"
+                        }
+                      },
+                      "runAfter": {
+                        "Recipient": [
+                          "Succeeded"
+                        ]
+                      },
+                      "expression": {
+                        "and": [
+                          {
+                            "greater": [
+                              "@length(body('Recipient'))",
+                              0
+                            ]
+                          }
+                        ]
+                      },
+                      "metadata": {
+                        "operationMetadataId": "33f22922-581a-42a2-b824-7e7e8516baa9"
+                      },
+                      "type": "If"
+                    }
+                  },
+                  "runAfter": {},
+                  "metadata": {
+                    "operationMetadataId": "1c866889-dd09-48c9-a12d-e6e38011c329"
+                  },
+                  "type": "Foreach",
+                  "runtimeConfiguration": {
+                    "concurrency": {
+                      "repetitions": 1
+                    }
+                  }
+                },
+                "Mark_sent": {
+                  "runAfter": {
+                    "Each_mail": [
+                      "Succeeded"
+                    ]
+                  },
+                  "metadata": {
+                    "operationMetadataId": "80f40c5c-2f56-45e5-a0f0-30b9fe3eb316"
+                  },
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "host": {
+                      "connectionName": "shared_commondataserviceforapps",
+                      "operationId": "UpdateOnlyRecord",
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                    },
+                    "parameters": {
+                      "entityName": "soap_dealnotes",
+                      "recordId": "@triggerOutputs()?['body/soap_dealnoteid']",
+                      "item/soap_mentionmail": "@null"
+                    },
+                    "authentication": "@parameters('$authentication')"
+                  }
+                }
+              },
+              "runAfter": {},
+              "metadata": {
+                "operationMetadataId": "a144ef60-000e-49fb-9cd5-b4c34992fcd9"
+              },
+              "type": "Scope"
+            },
+            "On_failure": {
+              "actions": {
+                "Send_an_email_(V2)": {
+                  "runAfter": {},
+                  "metadata": {
+                    "operationMetadataId": "0b7e1f5a-3c2d-4e8f-9a61-5d4c3b2a1f01"
+                  },
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "host": {
+                      "connectionName": "shared_office365",
+                      "operationId": "SendEmailV2",
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_office365"
+                    },
+                    "parameters": {
+                      "emailMessage/To": "admin@soapsolutionsnet.onmicrosoft.com",
+                      "emailMessage/Subject": "@concat('SOAP mention emails failed on note ', triggerOutputs()?['body/soap_dealnoteid'])",
+                      "emailMessage/Body": "@concat('https://make.powerautomate.com/environments/', workflow()?['tags']?['environmentName'], '/flows/', workflow()?['name'], '/runs/', workflow()?['run']?['name'])",
+                      "emailMessage/Importance": "Normal"
+                    },
+                    "authentication": "@parameters('$authentication')"
+                  }
+                },
+                "Terminate_failed": {
+                  "runAfter": {
+                    "Send_an_email_(V2)": [
+                      "Succeeded",
+                      "Failed",
+                      "TimedOut"
+                    ]
+                  },
+                  "metadata": {
+                    "operationMetadataId": "6c2f4d8e-1a3b-4c5d-8e7f-9a0b1c2d3e02"
+                  },
+                  "type": "Terminate",
+                  "inputs": {
+                    "runStatus": "Failed",
+                    "runError": {
+                      "code": "MentionSendFailed",
+                      "message": "Send failed; soap_mentionmail was left in place for a resubmit."
+                    }
+                  }
+                }
+              },
+              "runAfter": {
+                "Send": [
+                  "Failed",
+                  "TimedOut"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "e2470a36-c5ea-4388-a17d-05a33392bed7"
+              },
+              "type": "Scope"
+            }
+          },
+          "runAfter": {
+            "Mails": [
+              "Succeeded"
+            ]
+          },
+          "else": {
+            "actions": {
+              "Terminate_cancelled": {
+                "runAfter": {},
+                "metadata": {
+                  "operationMetadataId": "4d9e2b7c-5f1a-4b3c-9d8e-7f6a5b4c3d03"
+                },
+                "type": "Terminate",
+                "inputs": {
+                  "runStatus": "Cancelled"
+                }
+              }
+            }
+          },
+          "expression": {
+            "and": [
+              {
+                "equals": [
+                  "@body('Mentions')?['at']",
+                  "@body('Mails')?['at']"
+                ]
+              }
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "fe63c951-6657-4f00-ad37-a257e03453d3"
+          },
+          "type": "If"
+        }
+      }
+    },
+    "templateName": ""
+  },
+  "schemaVersion": "1.0.0.0"
+}

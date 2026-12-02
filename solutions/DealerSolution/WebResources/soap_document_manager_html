@@ -62,6 +62,23 @@
         var url = PLAY_HOST + "/play/e/" + environmentId + "/app/" + codeAppId;
         document.getElementById("app-frame").src = url;
       });
+
+      // ---- the approvals count on the CRM's left menu -------------------------------
+      // Adds soap_approvalsbadge.js (soap-design-system/webresources/) to the CRM page
+      // once per tab; it keeps running there after you leave this app. Several apps'
+      // pages in one tab add it once. Not inside the CRM, or anything unexpected,
+      // and nothing changes. Copied from soap-design-system/webresources/
+      // approvalsbadge-loader.js, which test/approvalsBadge.test.mjs runs; change it there.
+      try {
+        var soapCrm = window.top;
+        var soapCrmDoc = soapCrm && soapCrm !== window ? soapCrm.document : null;
+        if (soapCrmDoc && soapCrm.Xrm && !soapCrm.__soapApprovalsBadge && !soapCrmDoc.getElementById("soap-approvals-badge-script")) {
+          var soapBadgeScript = soapCrmDoc.createElement("script");
+          soapBadgeScript.id = "soap-approvals-badge-script";
+          soapBadgeScript.src = "/WebResources/soap_approvalsbadge.js?v=" + Date.now();
+          soapCrmDoc.head.appendChild(soapBadgeScript);
+        }
+      } catch (e) { /* another origin, or no CRM page: no count */ }
     })();
   </script>
 </body>

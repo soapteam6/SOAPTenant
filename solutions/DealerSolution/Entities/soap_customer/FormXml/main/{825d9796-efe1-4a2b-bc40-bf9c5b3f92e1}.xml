@@ -136,7 +136,7 @@
                             <EnableViewPicker>false</EnableViewPicker>
                             <EnableChartPicker>true</EnableChartPicker>
                             <ChartGridMode>All</ChartGridMode>
-                            <RelationshipName>soap_soap_equipment_soap_customer_soap_customerid</RelationshipName>
+                            <RelationshipName>soap_soap_equipment_soap_customer_soap_locationid</RelationshipName>
                             <TargetEntityType>soap_equipment</TargetEntityType>
                             <ViewId>{12932F5A-8F94-4ABB-89FE-81B517A9B90F}</ViewId>
                             <ViewIds>{12932F5A-8F94-4ABB-89FE-81B517A9B90F}</ViewIds>

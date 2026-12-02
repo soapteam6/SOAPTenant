@@ -1,0 +1,59 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<CanvasApp xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <Name>soap_fieldvisit_44432</Name>
+  <AppVersion>2026-11-29T07:06:20Z</AppVersion>
+  <Status>Ready</Status>
+  <CreatedByClientVersion>0.0.0.0</CreatedByClientVersion>
+  <MinClientVersion>0.0.0.0</MinClientVersion>
+  <Tags>{"showHeader":"false"}</Tags>
+  <IsCdsUpgraded>0</IsCdsUpgraded>
+  <GalleryItemId xsi:nil="true"></GalleryItemId>
+  <BackgroundColor>RGBA(255,255,255,1)</BackgroundColor>
+  <DisplayName>Field Visit</DisplayName>
+  <Description>Capture a customer visit on a phone: the debrief, people, competitor and follow-ups, saved to Dynamics</Description>
+  <CommitMessage xsi:nil="true"></CommitMessage>
+  <Publisher xsi:nil="true"></Publisher>
+  <AuthorizationReferences>[]</AuthorizationReferences>
+  <ConnectionReferences>{"245ae4ba-636d-4744-b15c-8832910ad58a":{"id":"/providers/Microsoft.PowerApps/apis/shared_logicflows","displayName":"Logic flows","iconUri":"https://static.powerapps.com/resource/ppcr/releases/v1.0.1827/1.0.1827.4908/logicflows/icon.png","dataSources":["aiprompt"],"dependencies":[],"dependents":[],"parameterHints":{"workflowEntityId":{"value":"2899aaf8-cd94-f111-b8db-0022480b1166"},"workflowDisplayName":{"value":"AI Prompt"},"workflowName":{"value":"0581e253-8944-4d27-b06a-cf4ea257ce1e"}},"parameterHintsV2":{"workflowEntityId":{"value":"2899aaf8-cd94-f111-b8db-0022480b1166"},"workflowDisplayName":{"value":"AI Prompt"},"workflowName":{"value":"0581e253-8944-4d27-b06a-cf4ea257ce1e"}},"isOnPremiseConnection":false,"bypassConsent":false,"dataSets":{},"apiTier":"Standard","actions":[],"isCustomApiSolutionAware":false},"6cd5b26f-5ae7-405b-a623-40b08e0c7929":{"id":"/providers/Microsoft.PowerApps/apis/shared_new-5fsoap-20address-20suggestions-5fbd7d9459951b3e6a","displayName":"SOAP Address Suggestions","iconUri":"https://pafeblobprodby.blob.core.windows.net/20261118t000000zc748532d09494b3d99c0da5e202f838b/new_soap-20address-20suggestions_iconblob.png?skoid=1b4c3c9e-b403-4e0f-9933-e50756645683&amp;sktid=975f013f-7f24-47e8-a7d3-abc4752bf346&amp;skt=2026-11-18T01%3A00%3A00Z&amp;ske=2026-11-25T01%3A00%3A00Z&amp;sks=b&amp;skv=2025-07-05&amp;sv=2025-07-05&amp;spr=https&amp;st=2026-11-18T01%3A37%3A11Z&amp;se=2026-11-22T16%3A00%3A00Z&amp;sr=c&amp;sp=rl&amp;scid=81d6ec45-b895-46b9-b42b-170c19fbdb63&amp;sig=%2Fg2%2F4BQkao0ziCjRz7T9KEp2Sj7MNnqEfoVHSdyRrU8%3D","dataSources":["new_5fsoap_20address_20suggestions_5fbd7d9459951b3e6a"],"dependencies":[],"dependents":[],"parameterHints":{},"parameterHintsV2":{},"isOnPremiseConnection":false,"bypassConsent":false,"dataSets":{},"apiTier":"Standard","actions":[],"customApiLogicalName":"new_soap-20address-20suggestions","isCustomApiSolutionAware":true},"aa940c5b-96e7-4c71-b8d8-e857d0b7ced6":{"id":"/providers/Microsoft.PowerApps/apis/shared_office365","displayName":"Office 365 Outlook","iconUri":"https://static.powerapps.com/resource/ppcr/releases/v1.0.1831/1.0.1831.5113/office365/icon.png","dataSources":["office365"],"dependencies":[],"dependents":[],"parameterHints":{},"parameterHintsV2":{},"isOnPremiseConnection":false,"bypassConsent":false,"dataSets":{},"apiTier":"Standard","actions":[],"isCustomApiSolutionAware":false},"415941d8-4e51-43e6-a7f2-2d55b3a96eb0":{"id":"/providers/Microsoft.PowerApps/apis/shared_office365users","displayName":"Office 365 Users","iconUri":"https://static.powerapps.com/resource/ppcr/releases/v1.0.1818/1.0.1818.4788/office365users/icon.png","dataSources":["office365users"],"dependencies":[],"dependents":[],"parameterHints":{},"parameterHintsV2":{},"isOnPremiseConnection":false,"bypassConsent":false,"dataSets":{},"apiTier":"Standard","actions":[],"isCustomApiSolutionAware":false}}</ConnectionReferences>
+  <DatabaseReferences>{"default.cds":{"databaseDetails":{"referenceType":"Environmental","environmentName":"default.cds","overrideValues":{"status":"NotSpecified","environmentVariableName":""}},"dataSources":{"accounts":{"entitySetName":"accounts","logicalName":"account"},"contacts":{"entitySetName":"contacts","logicalName":"contact"},"users":{"entitySetName":"systemusers","logicalName":"systemuser"},"activities":{"entitySetName":"activitypointers","logicalName":"activitypointer"},"tasks":{"entitySetName":"tasks","logicalName":"task"},"phonecalls":{"entitySetName":"phonecalls","logicalName":"phonecall"},"appointments":{"entitySetName":"appointments","logicalName":"appointment"},"notes":{"entitySetName":"annotations","logicalName":"annotation"},"accountcompetitiveinformations":{"entitySetName":"soap_accountcompinfos","logicalName":"soap_accountcompinfo"},"brands":{"entitySetName":"soap_brands","logicalName":"soap_brand"},"deals":{"entitySetName":"soap_opportunities","logicalName":"soap_opportunity"},"appsettings":{"entitySetName":"soap_appsettingses","logicalName":"soap_appsettings"},"eacustomers":{"entitySetName":"soap_customers","logicalName":"soap_customer"},"eaequipments":{"entitySetName":"soap_equipments","logicalName":"soap_equipment"},"ealeaseagreements":{"entitySetName":"soap_leaseagreements","logicalName":"soap_leaseagreement"},"easervicecontracts":{"entitySetName":"soap_servicecontracts","logicalName":"soap_servicecontract"},"easervicecalls":{"entitySetName":"soap_servicecalls","logicalName":"soap_servicecall"},"eameters":{"entitySetName":"soap_meterreadings","logicalName":"soap_meterreading"},"competitors":{"entitySetName":"soap_competitors","logicalName":"soap_competitor"},"offerings":{"entitySetName":"soap_offerings","logicalName":"soap_offering"},"fieldvisits":{"entitySetName":"soap_fieldvisits","logicalName":"soap_fieldvisit"},"fieldvisittypes":{"entitySetName":"soap_fieldvisittypes","logicalName":"soap_fieldvisittype"}}}}</DatabaseReferences>
+  <AppComponents>[]</AppComponents>
+  <AppComponentDependencies>[]</AppComponentDependencies>
+  <CanConsumeAppPass>1</CanConsumeAppPass>
+  <CanvasAppType>4</CanvasAppType>
+  <BypassConsent>0</BypassConsent>
+  <AdminControlBypassConsent>0</AdminControlBypassConsent>
+  <EmbeddedApp xsi:nil="true"></EmbeddedApp>
+  <IntroducedVersion>1.0</IntroducedVersion>
+  <CdsDependencies>{"cdsdependencies":[{"logicalname":"new_soap-20address-20suggestions","componenttype":372,"componenttypeplatformname":"connector"},{"dependencyid":"2899aaf8-cd94-f111-b8db-0022480b1166","componenttype":29,"componenttypeplatformname":"Workflow"},{"logicalname":"account","componenttype":1},{"logicalname":"contact","componenttype":1},{"logicalname":"systemuser","componenttype":1},{"logicalname":"activitypointer","componenttype":1},{"logicalname":"task","componenttype":1},{"logicalname":"phonecall","componenttype":1},{"logicalname":"appointment","componenttype":1},{"logicalname":"annotation","componenttype":1},{"logicalname":"soap_accountcompinfo","componenttype":1},{"logicalname":"soap_brand","componenttype":1},{"logicalname":"soap_opportunity","componenttype":1},{"logicalname":"soap_appsettings","componenttype":1},{"logicalname":"soap_customer","componenttype":1},{"logicalname":"soap_equipment","componenttype":1},{"logicalname":"soap_leaseagreement","componenttype":1},{"logicalname":"soap_servicecontract","componenttype":1},{"logicalname":"soap_servicecall","componenttype":1},{"logicalname":"soap_meterreading","componenttype":1},{"logicalname":"soap_competitor","componenttype":1},{"logicalname":"soap_offering","componenttype":1},{"logicalname":"soap_fieldvisit","componenttype":1},{"logicalname":"soap_fieldvisittype","componenttype":1}]}</CdsDependencies>
+  <IsCustomizable>1</IsCustomizable>
+  <CodeAppPackageUris>
+    <CodeAppPackageUri>/CanvasApps/soap_fieldvisit_44432_CodeAppPackages/index.html_ContentType_text/html</CodeAppPackageUri>
+    <CodeAppPackageUri>/CanvasApps/soap_fieldvisit_44432_CodeAppPackages/assets/AIPromptService-DU-t_WiL.js_ContentType_application/javascript</CodeAppPackageUri>
+    <CodeAppPackageUri>/CanvasApps/soap_fieldvisit_44432_CodeAppPackages/assets/Office365OutlookService-W-4A-8gj.js_ContentType_application/javascript</CodeAppPackageUri>
+    <CodeAppPackageUri>/CanvasApps/soap_fieldvisit_44432_CodeAppPackages/assets/Office365UsersService-D_7c--Nu.js_ContentType_application/javascript</CodeAppPackageUri>
+    <CodeAppPackageUri>/CanvasApps/soap_fieldvisit_44432_CodeAppPackages/assets/PluginBridge-DBr3XZ2o.js_ContentType_application/javascript</CodeAppPackageUri>
+    <CodeAppPackageUri>/CanvasApps/soap_fieldvisit_44432_CodeAppPackages/assets/SOAPAddressSuggestionsService-BUJxLOCu.js_ContentType_application/javascript</CodeAppPackageUri>
+    <CodeAppPackageUri>/CanvasApps/soap_fieldvisit_44432_CodeAppPackages/assets/app-B1oE9MN9.js_ContentType_application/javascript</CodeAppPackageUri>
+    <CodeAppPackageUri>/CanvasApps/soap_fieldvisit_44432_CodeAppPackages/assets/brother_logo-C3TZdmgl.png_ContentType_image/png</CodeAppPackageUri>
+    <CodeAppPackageUri>/CanvasApps/soap_fieldvisit_44432_CodeAppPackages/assets/canon_logo-MmvHaoku.png_ContentType_image/png</CodeAppPackageUri>
+    <CodeAppPackageUri>/CanvasApps/soap_fieldvisit_44432_CodeAppPackages/assets/capture-BMlMcNrO.js_ContentType_application/javascript</CodeAppPackageUri>
+    <CodeAppPackageUri>/CanvasApps/soap_fieldvisit_44432_CodeAppPackages/assets/hp_logo-zYF6RGOI.png_ContentType_image/png</CodeAppPackageUri>
+    <CodeAppPackageUri>/CanvasApps/soap_fieldvisit_44432_CodeAppPackages/assets/index-C58l5-EC.css_ContentType_text/css</CodeAppPackageUri>
+    <CodeAppPackageUri>/CanvasApps/soap_fieldvisit_44432_CodeAppPackages/assets/index-CTc7SMG6.js_ContentType_application/javascript</CodeAppPackageUri>
+    <CodeAppPackageUri>/CanvasApps/soap_fieldvisit_44432_CodeAppPackages/assets/inter-latin-ext-wght-italic-0pjOp8NU.woff2_ContentType_font/woff2</CodeAppPackageUri>
+    <CodeAppPackageUri>/CanvasApps/soap_fieldvisit_44432_CodeAppPackages/assets/inter-latin-ext-wght-normal-DO1Apj_S.woff2_ContentType_font/woff2</CodeAppPackageUri>
+    <CodeAppPackageUri>/CanvasApps/soap_fieldvisit_44432_CodeAppPackages/assets/inter-latin-wght-italic-DpCbqKDY.woff2_ContentType_font/woff2</CodeAppPackageUri>
+    <CodeAppPackageUri>/CanvasApps/soap_fieldvisit_44432_CodeAppPackages/assets/inter-latin-wght-normal-Dx4kXJAl.woff2_ContentType_font/woff2</CodeAppPackageUri>
+    <CodeAppPackageUri>/CanvasApps/soap_fieldvisit_44432_CodeAppPackages/assets/kip_logo-RlDgi_qf.png_ContentType_image/png</CodeAppPackageUri>
+    <CodeAppPackageUri>/CanvasApps/soap_fieldvisit_44432_CodeAppPackages/assets/konica_logo-CzSojrQA.png_ContentType_image/png</CodeAppPackageUri>
+    <CodeAppPackageUri>/CanvasApps/soap_fieldvisit_44432_CodeAppPackages/assets/kyocera_logo-YIzAq3yS.png_ContentType_image/png</CodeAppPackageUri>
+    <CodeAppPackageUri>/CanvasApps/soap_fieldvisit_44432_CodeAppPackages/assets/lexmark_logo-PzHCr4Cj.png_ContentType_image/png</CodeAppPackageUri>
+    <CodeAppPackageUri>/CanvasApps/soap_fieldvisit_44432_CodeAppPackages/assets/pickers-CtIXszyu.js_ContentType_application/javascript</CodeAppPackageUri>
+    <CodeAppPackageUri>/CanvasApps/soap_fieldvisit_44432_CodeAppPackages/assets/powerAppsData-D6idOnHZ.js_ContentType_application/javascript</CodeAppPackageUri>
+    <CodeAppPackageUri>/CanvasApps/soap_fieldvisit_44432_CodeAppPackages/assets/react-CKhgc2Rm.js_ContentType_application/javascript</CodeAppPackageUri>
+    <CodeAppPackageUri>/CanvasApps/soap_fieldvisit_44432_CodeAppPackages/assets/ricoh_logo-DXh4XF2U.png_ContentType_image/png</CodeAppPackageUri>
+    <CodeAppPackageUri>/CanvasApps/soap_fieldvisit_44432_CodeAppPackages/assets/services-CujI800w.js_ContentType_application/javascript</CodeAppPackageUri>
+    <CodeAppPackageUri>/CanvasApps/soap_fieldvisit_44432_CodeAppPackages/assets/verkada_logo-CI-EpdKf.png_ContentType_image/png</CodeAppPackageUri>
+    <CodeAppPackageUri>/CanvasApps/soap_fieldvisit_44432_CodeAppPackages/assets/xerox_logo-DzQHKD1f.png_ContentType_image/png</CodeAppPackageUri>
+  </CodeAppPackageUris>
+</CanvasApp>

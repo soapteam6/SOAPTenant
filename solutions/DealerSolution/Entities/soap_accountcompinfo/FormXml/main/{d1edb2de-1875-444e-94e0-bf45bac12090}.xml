@@ -184,7 +184,7 @@
                         <labels>
                           <label description="Offerings" languagecode="1033" />
                         </labels>
-                        <control id="soap_offerings" classid="{F9A8A302-114E-466A-B582-6771B2AE0D92}" datafieldname="soap_offerings" disabled="false" uniqueid="{fb907954-053a-402a-9ccb-d1a6501002a6}" />
+                        <control id="soap_offerings" classid="{4273EDBD-AC1D-40D3-9FB2-095C621B552D}" datafieldname="soap_offerings" disabled="false" />
                       </cell>
                     </row>
                     <row>
@@ -248,7 +248,7 @@
                         <labels>
                           <label description="Offerings" languagecode="1033" />
                         </labels>
-                        <control id="soap_offerings" classid="{F9A8A302-114E-466A-B582-6771B2AE0D92}" datafieldname="soap_offerings" disabled="false" uniqueid="{15ac0b59-2d21-44e3-9855-437533ee463c}" />
+                        <control id="soap_offerings" classid="{4273EDBD-AC1D-40D3-9FB2-095C621B552D}" datafieldname="soap_offerings" disabled="false" />
                       </cell>
                     </row>
                     <row>
@@ -328,7 +328,7 @@
                         <labels>
                           <label description="Offerings" languagecode="1033" />
                         </labels>
-                        <control id="soap_offerings" classid="{F9A8A302-114E-466A-B582-6771B2AE0D92}" datafieldname="soap_offerings" disabled="false" uniqueid="{8047f5dc-1c10-43e2-a428-608c945f7577}" />
+                        <control id="soap_offerings" classid="{4273EDBD-AC1D-40D3-9FB2-095C621B552D}" datafieldname="soap_offerings" disabled="false" />
                       </cell>
                     </row>
                     <row>
@@ -408,7 +408,7 @@
                         <labels>
                           <label description="Offerings" languagecode="1033" />
                         </labels>
-                        <control id="soap_offerings" classid="{F9A8A302-114E-466A-B582-6771B2AE0D92}" datafieldname="soap_offerings" disabled="false" uniqueid="{1a9051e8-e30c-431f-83d6-cdc36e7cb4dc}" />
+                        <control id="soap_offerings" classid="{4273EDBD-AC1D-40D3-9FB2-095C621B552D}" datafieldname="soap_offerings" disabled="false" />
                       </cell>
                     </row>
                     <row>
@@ -567,288 +567,7 @@
           </Handlers>
         </event>
       </events>
-      <controlDescriptions>
-        <controlDescription forControl="{fb907954-053a-402a-9ccb-d1a6501002a6}">
-          <customControl id="{4273EDBD-AC1D-40D3-9FB2-095C621B552D}">
-            <parameters>
-              <datafieldname>soap_offerings</datafieldname>
-            </parameters>
-          </customControl>
-          <customControl formFactor="0" name="be_Controls.NNDropdown">
-            <parameters>
-              <primarycontrol type="SingleLine.Text">soap_offerings</primarycontrol>
-              <relationshipname type="SingleLine.Text" static="true">soap_offering_soap_accountcompinfo_soap_accountcompinfo</relationshipname>
-              <relationshipentityname type="SingleLine.Text" static="true">soap_offering_soap_accountcompinfo</relationshipentityname>
-              <targetentityname type="SingleLine.Text" static="true">soap_offering</targetentityname>
-              <primaryfieldname type="SingleLine.Text" static="true">soap_name</primaryfieldname>
-              <enableLogging type="SingleLine.Text" static="true">false</enableLogging>
-              <targetentityfilter type="Multiple" static="true">&lt;fetch version="1.0" output-format="xml-platform" mapping="logical" distinct="true"&gt;
-  &lt;entity name="soap_offering"&gt;
-    &lt;attribute name="soap_offeringid" /&gt;
-    &lt;attribute name="soap_name" /&gt;
-    &lt;order attribute="soap_name" descending="false" /&gt;
-    &lt;filter type="and"&gt;
-      &lt;condition attribute="statecode" operator="eq" value="0" /&gt;
-      &lt;condition attribute="soap_type" operator="eq" value="2" /&gt;
-    &lt;/filter&gt;
-  &lt;/entity&gt;
-&lt;/fetch&gt;</targetentityfilter>
-            </parameters>
-          </customControl>
-          <customControl formFactor="2" name="be_Controls.NNDropdown">
-            <parameters>
-              <primarycontrol type="SingleLine.Text">soap_offerings</primarycontrol>
-              <relationshipname type="SingleLine.Text" static="true">soap_offering_soap_accountcompinfo_soap_accountcompinfo</relationshipname>
-              <relationshipentityname type="SingleLine.Text" static="true">soap_offering_soap_accountcompinfo</relationshipentityname>
-              <targetentityname type="SingleLine.Text" static="true">soap_offering</targetentityname>
-              <primaryfieldname type="SingleLine.Text" static="true">soap_name</primaryfieldname>
-              <enableLogging type="SingleLine.Text" static="true">false</enableLogging>
-              <targetentityfilter type="Multiple" static="true">&lt;fetch version="1.0" output-format="xml-platform" mapping="logical" distinct="true"&gt;
-  &lt;entity name="soap_offering"&gt;
-    &lt;attribute name="soap_offeringid" /&gt;
-    &lt;attribute name="soap_name" /&gt;
-    &lt;order attribute="soap_name" descending="false" /&gt;
-    &lt;filter type="and"&gt;
-      &lt;condition attribute="statecode" operator="eq" value="0" /&gt;
-      &lt;condition attribute="soap_type" operator="eq" value="2" /&gt;
-    &lt;/filter&gt;
-  &lt;/entity&gt;
-&lt;/fetch&gt;</targetentityfilter>
-            </parameters>
-          </customControl>
-          <customControl formFactor="1" name="be_Controls.NNDropdown">
-            <parameters>
-              <primarycontrol type="SingleLine.Text">soap_offerings</primarycontrol>
-              <relationshipname type="SingleLine.Text" static="true">soap_offering_soap_accountcompinfo_soap_accountcompinfo</relationshipname>
-              <relationshipentityname type="SingleLine.Text" static="true">soap_offering_soap_accountcompinfo</relationshipentityname>
-              <targetentityname type="SingleLine.Text" static="true">soap_offering</targetentityname>
-              <primaryfieldname type="SingleLine.Text" static="true">soap_name</primaryfieldname>
-              <enableLogging type="SingleLine.Text" static="true">false</enableLogging>
-              <targetentityfilter type="Multiple" static="true">&lt;fetch version="1.0" output-format="xml-platform" mapping="logical" distinct="true"&gt;
-  &lt;entity name="soap_offering"&gt;
-    &lt;attribute name="soap_offeringid" /&gt;
-    &lt;attribute name="soap_name" /&gt;
-    &lt;order attribute="soap_name" descending="false" /&gt;
-    &lt;filter type="and"&gt;
-      &lt;condition attribute="statecode" operator="eq" value="0" /&gt;
-      &lt;condition attribute="soap_type" operator="eq" value="2" /&gt;
-    &lt;/filter&gt;
-  &lt;/entity&gt;
-&lt;/fetch&gt;</targetentityfilter>
-            </parameters>
-          </customControl>
-        </controlDescription>
-        <controlDescription forControl="{15ac0b59-2d21-44e3-9855-437533ee463c}">
-          <customControl id="{4273EDBD-AC1D-40D3-9FB2-095C621B552D}">
-            <parameters>
-              <datafieldname>soap_offerings</datafieldname>
-            </parameters>
-          </customControl>
-          <customControl formFactor="0" name="be_Controls.NNDropdown">
-            <parameters>
-              <primarycontrol type="SingleLine.Text">soap_offerings</primarycontrol>
-              <relationshipname type="SingleLine.Text" static="true">soap_offering_soap_accountcompinfo_soap_accountcompinfo</relationshipname>
-              <relationshipentityname type="SingleLine.Text" static="true">soap_offering_soap_accountcompinfo</relationshipentityname>
-              <targetentityname type="SingleLine.Text" static="true">soap_offering</targetentityname>
-              <primaryfieldname type="SingleLine.Text" static="true">soap_name</primaryfieldname>
-              <enableLogging type="SingleLine.Text" static="true">false</enableLogging>
-              <targetentityfilter type="Multiple" static="true">&lt;fetch version="1.0" output-format="xml-platform" mapping="logical" distinct="true"&gt;
-  &lt;entity name="soap_offering"&gt;
-    &lt;attribute name="soap_offeringid" /&gt;
-    &lt;attribute name="soap_name" /&gt;
-    &lt;order attribute="soap_name" descending="false" /&gt;
-    &lt;filter type="and"&gt;
-      &lt;condition attribute="statecode" operator="eq" value="0" /&gt;
-      &lt;condition attribute="soap_type" operator="eq" value="3" /&gt;
-    &lt;/filter&gt;
-  &lt;/entity&gt;
-&lt;/fetch&gt;</targetentityfilter>
-            </parameters>
-          </customControl>
-          <customControl formFactor="2" name="be_Controls.NNDropdown">
-            <parameters>
-              <primarycontrol type="SingleLine.Text">soap_offerings</primarycontrol>
-              <relationshipname type="SingleLine.Text" static="true">soap_offering_soap_accountcompinfo_soap_accountcompinfo</relationshipname>
-              <relationshipentityname type="SingleLine.Text" static="true">soap_offering_soap_accountcompinfo</relationshipentityname>
-              <targetentityname type="SingleLine.Text" static="true">soap_offering</targetentityname>
-              <primaryfieldname type="SingleLine.Text" static="true">soap_name</primaryfieldname>
-              <enableLogging type="SingleLine.Text" static="true">false</enableLogging>
-              <targetentityfilter type="Multiple" static="true">&lt;fetch version="1.0" output-format="xml-platform" mapping="logical" distinct="true"&gt;
-  &lt;entity name="soap_offering"&gt;
-    &lt;attribute name="soap_offeringid" /&gt;
-    &lt;attribute name="soap_name" /&gt;
-    &lt;order attribute="soap_name" descending="false" /&gt;
-    &lt;filter type="and"&gt;
-      &lt;condition attribute="statecode" operator="eq" value="0" /&gt;
-      &lt;condition attribute="soap_type" operator="eq" value="3" /&gt;
-    &lt;/filter&gt;
-  &lt;/entity&gt;
-&lt;/fetch&gt;</targetentityfilter>
-            </parameters>
-          </customControl>
-          <customControl formFactor="1" name="be_Controls.NNDropdown">
-            <parameters>
-              <primarycontrol type="SingleLine.Text">soap_offerings</primarycontrol>
-              <relationshipname type="SingleLine.Text" static="true">soap_offering_soap_accountcompinfo_soap_accountcompinfo</relationshipname>
-              <relationshipentityname type="SingleLine.Text" static="true">soap_offering_soap_accountcompinfo</relationshipentityname>
-              <targetentityname type="SingleLine.Text" static="true">soap_offering</targetentityname>
-              <primaryfieldname type="SingleLine.Text" static="true">soap_name</primaryfieldname>
-              <enableLogging type="SingleLine.Text" static="true">false</enableLogging>
-              <targetentityfilter type="Multiple" static="true">&lt;fetch version="1.0" output-format="xml-platform" mapping="logical" distinct="true"&gt;
-  &lt;entity name="soap_offering"&gt;
-    &lt;attribute name="soap_offeringid" /&gt;
-    &lt;attribute name="soap_name" /&gt;
-    &lt;order attribute="soap_name" descending="false" /&gt;
-    &lt;filter type="and"&gt;
-      &lt;condition attribute="statecode" operator="eq" value="0" /&gt;
-      &lt;condition attribute="soap_type" operator="eq" value="3" /&gt;
-    &lt;/filter&gt;
-  &lt;/entity&gt;
-&lt;/fetch&gt;</targetentityfilter>
-            </parameters>
-          </customControl>
-        </controlDescription>
-        <controlDescription forControl="{8047f5dc-1c10-43e2-a428-608c945f7577}">
-          <customControl id="{4273EDBD-AC1D-40D3-9FB2-095C621B552D}">
-            <parameters>
-              <datafieldname>soap_offerings</datafieldname>
-            </parameters>
-          </customControl>
-          <customControl formFactor="0" name="be_Controls.NNDropdown">
-            <parameters>
-              <primarycontrol type="SingleLine.Text">soap_offerings</primarycontrol>
-              <relationshipname type="SingleLine.Text" static="true">soap_offering_soap_accountcompinfo_soap_accountcompinfo</relationshipname>
-              <relationshipentityname type="SingleLine.Text" static="true">soap_offering_soap_accountcompinfo</relationshipentityname>
-              <targetentityname type="SingleLine.Text" static="true">soap_offering</targetentityname>
-              <primaryfieldname type="SingleLine.Text" static="true">soap_name</primaryfieldname>
-              <enableLogging type="SingleLine.Text" static="true">false</enableLogging>
-              <targetentityfilter type="Multiple" static="true">&lt;fetch version="1.0" output-format="xml-platform" mapping="logical" distinct="true"&gt;
-  &lt;entity name="soap_offering"&gt;
-    &lt;attribute name="soap_offeringid" /&gt;
-    &lt;attribute name="soap_name" /&gt;
-    &lt;order attribute="soap_name" descending="false" /&gt;
-    &lt;filter type="and"&gt;
-      &lt;condition attribute="statecode" operator="eq" value="0" /&gt;
-      &lt;condition attribute="soap_type" operator="eq" value="4" /&gt;
-    &lt;/filter&gt;
-  &lt;/entity&gt;
-&lt;/fetch&gt;</targetentityfilter>
-            </parameters>
-          </customControl>
-          <customControl formFactor="2" name="be_Controls.NNDropdown">
-            <parameters>
-              <primarycontrol type="SingleLine.Text">soap_offerings</primarycontrol>
-              <relationshipname type="SingleLine.Text" static="true">soap_offering_soap_accountcompinfo_soap_accountcompinfo</relationshipname>
-              <relationshipentityname type="SingleLine.Text" static="true">soap_offering_soap_accountcompinfo</relationshipentityname>
-              <targetentityname type="SingleLine.Text" static="true">soap_offering</targetentityname>
-              <primaryfieldname type="SingleLine.Text" static="true">soap_name</primaryfieldname>
-              <enableLogging type="SingleLine.Text" static="true">false</enableLogging>
-              <targetentityfilter type="Multiple" static="true">&lt;fetch version="1.0" output-format="xml-platform" mapping="logical" distinct="true"&gt;
-  &lt;entity name="soap_offering"&gt;
-    &lt;attribute name="soap_offeringid" /&gt;
-    &lt;attribute name="soap_name" /&gt;
-    &lt;order attribute="soap_name" descending="false" /&gt;
-    &lt;filter type="and"&gt;
-      &lt;condition attribute="statecode" operator="eq" value="0" /&gt;
-      &lt;condition attribute="soap_type" operator="eq" value="4" /&gt;
-    &lt;/filter&gt;
-  &lt;/entity&gt;
-&lt;/fetch&gt;</targetentityfilter>
-            </parameters>
-          </customControl>
-          <customControl formFactor="1" name="be_Controls.NNDropdown">
-            <parameters>
-              <primarycontrol type="SingleLine.Text">soap_offerings</primarycontrol>
-              <relationshipname type="SingleLine.Text" static="true">soap_offering_soap_accountcompinfo_soap_accountcompinfo</relationshipname>
-              <relationshipentityname type="SingleLine.Text" static="true">soap_offering_soap_accountcompinfo</relationshipentityname>
-              <targetentityname type="SingleLine.Text" static="true">soap_offering</targetentityname>
-              <primaryfieldname type="SingleLine.Text" static="true">soap_name</primaryfieldname>
-              <enableLogging type="SingleLine.Text" static="true">false</enableLogging>
-              <targetentityfilter type="Multiple" static="true">&lt;fetch version="1.0" output-format="xml-platform" mapping="logical" distinct="true"&gt;
-  &lt;entity name="soap_offering"&gt;
-    &lt;attribute name="soap_offeringid" /&gt;
-    &lt;attribute name="soap_name" /&gt;
-    &lt;order attribute="soap_name" descending="false" /&gt;
-    &lt;filter type="and"&gt;
-      &lt;condition attribute="statecode" operator="eq" value="0" /&gt;
-      &lt;condition attribute="soap_type" operator="eq" value="4" /&gt;
-    &lt;/filter&gt;
-  &lt;/entity&gt;
-&lt;/fetch&gt;</targetentityfilter>
-            </parameters>
-          </customControl>
-        </controlDescription>
-        <controlDescription forControl="{1a9051e8-e30c-431f-83d6-cdc36e7cb4dc}">
-          <customControl id="{4273EDBD-AC1D-40D3-9FB2-095C621B552D}">
-            <parameters>
-              <datafieldname>soap_offerings</datafieldname>
-            </parameters>
-          </customControl>
-          <customControl formFactor="0" name="be_Controls.NNDropdown">
-            <parameters>
-              <primarycontrol type="SingleLine.Text">soap_offerings</primarycontrol>
-              <relationshipname type="SingleLine.Text" static="true">soap_offering_soap_accountcompinfo_soap_accountcompinfo</relationshipname>
-              <relationshipentityname type="SingleLine.Text" static="true">soap_offering_soap_accountcompinfo</relationshipentityname>
-              <targetentityname type="SingleLine.Text" static="true">soap_offering</targetentityname>
-              <primaryfieldname type="SingleLine.Text" static="true">soap_name</primaryfieldname>
-              <enableLogging type="SingleLine.Text" static="true">false</enableLogging>
-              <targetentityfilter type="Multiple" static="true">&lt;fetch version="1.0" output-format="xml-platform" mapping="logical" distinct="true"&gt;
-  &lt;entity name="soap_offering"&gt;
-    &lt;attribute name="soap_offeringid" /&gt;
-    &lt;attribute name="soap_name" /&gt;
-    &lt;order attribute="soap_name" descending="false" /&gt;
-    &lt;filter type="and"&gt;
-      &lt;condition attribute="statecode" operator="eq" value="0" /&gt;
-      &lt;condition attribute="soap_type" operator="eq" value="5" /&gt;
-    &lt;/filter&gt;
-  &lt;/entity&gt;
-&lt;/fetch&gt;</targetentityfilter>
-            </parameters>
-          </customControl>
-          <customControl formFactor="2" name="be_Controls.NNDropdown">
-            <parameters>
-              <primarycontrol type="SingleLine.Text">soap_offerings</primarycontrol>
-              <relationshipname type="SingleLine.Text" static="true">soap_offering_soap_accountcompinfo_soap_accountcompinfo</relationshipname>
-              <relationshipentityname type="SingleLine.Text" static="true">soap_offering_soap_accountcompinfo</relationshipentityname>
-              <targetentityname type="SingleLine.Text" static="true">soap_offering</targetentityname>
-              <primaryfieldname type="SingleLine.Text" static="true">soap_name</primaryfieldname>
-              <enableLogging type="SingleLine.Text" static="true">false</enableLogging>
-              <targetentityfilter type="Multiple" static="true">&lt;fetch version="1.0" output-format="xml-platform" mapping="logical" distinct="true"&gt;
-  &lt;entity name="soap_offering"&gt;
-    &lt;attribute name="soap_offeringid" /&gt;
-    &lt;attribute name="soap_name" /&gt;
-    &lt;order attribute="soap_name" descending="false" /&gt;
-    &lt;filter type="and"&gt;
-      &lt;condition attribute="statecode" operator="eq" value="0" /&gt;
-      &lt;condition attribute="soap_type" operator="eq" value="5" /&gt;
-    &lt;/filter&gt;
-  &lt;/entity&gt;
-&lt;/fetch&gt;</targetentityfilter>
-            </parameters>
-          </customControl>
-          <customControl formFactor="1" name="be_Controls.NNDropdown">
-            <parameters>
-              <primarycontrol type="SingleLine.Text">soap_offerings</primarycontrol>
-              <relationshipname type="SingleLine.Text" static="true">soap_offering_soap_accountcompinfo_soap_accountcompinfo</relationshipname>
-              <relationshipentityname type="SingleLine.Text" static="true">soap_offering_soap_accountcompinfo</relationshipentityname>
-              <targetentityname type="SingleLine.Text" static="true">soap_offering</targetentityname>
-              <primaryfieldname type="SingleLine.Text" static="true">soap_name</primaryfieldname>
-              <enableLogging type="SingleLine.Text" static="true">false</enableLogging>
-              <targetentityfilter type="Multiple" static="true">&lt;fetch version="1.0" output-format="xml-platform" mapping="logical" distinct="true"&gt;
-  &lt;entity name="soap_offering"&gt;
-    &lt;attribute name="soap_offeringid" /&gt;
-    &lt;attribute name="soap_name" /&gt;
-    &lt;order attribute="soap_name" descending="false" /&gt;
-    &lt;filter type="and"&gt;
-      &lt;condition attribute="statecode" operator="eq" value="0" /&gt;
-      &lt;condition attribute="soap_type" operator="eq" value="5" /&gt;
-    &lt;/filter&gt;
-  &lt;/entity&gt;
-&lt;/fetch&gt;</targetentityfilter>
-            </parameters>
-          </customControl>
-        </controlDescription>
-      </controlDescriptions>
+      <controlDescriptions />
     </form>
     <IsCustomizable>1</IsCustomizable>
     <CanBeDeleted>1</CanBeDeleted>

@@ -1,0 +1,30 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Workflow WorkflowId="{b7ca89d6-78de-f111-84ea-70a8a5b02195}" Name="SOAP - User managers from Entra (nightly)" Description="Every night at 02:00 Arizona time: for each active person in systemuser, reads their manager from Entra ID (Office 365 Users, Get manager (V2)) and sets the user's Manager (parentsystemuserid) to that person when it differs. Never clears it; no manager in Entra, a manager who isn't a user here, or a refused write leaves the user as they are. Built by order-manager scripts/flows/user-managers-flow.mjs." xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <JsonFileName>/Workflows/SOAP-UsermanagersfromEntranightly-B7CA89D6-78DE-F111-84EA-70A8A5B02195.json</JsonFileName>
+  <Type>1</Type>
+  <Subprocess>0</Subprocess>
+  <Category>5</Category>
+  <Mode>0</Mode>
+  <Scope>4</Scope>
+  <OnDemand>0</OnDemand>
+  <TriggerOnCreate>0</TriggerOnCreate>
+  <TriggerOnDelete>0</TriggerOnDelete>
+  <AsyncAutodelete>0</AsyncAutodelete>
+  <SyncWorkflowLogOnFailure>0</SyncWorkflowLogOnFailure>
+  <StateCode>1</StateCode>
+  <StatusCode>2</StatusCode>
+  <RunAs>1</RunAs>
+  <IsTransacted>1</IsTransacted>
+  <IntroducedVersion>1.0.0.55</IntroducedVersion>
+  <IsCustomizable>1</IsCustomizable>
+  <BusinessProcessType>0</BusinessProcessType>
+  <IsCustomProcessingStepAllowedForOtherPublishers>1</IsCustomProcessingStepAllowedForOtherPublishers>
+  <ModernFlowType>0</ModernFlowType>
+  <PrimaryEntity>none</PrimaryEntity>
+  <LocalizedNames>
+    <LocalizedName languagecode="1033" description="SOAP - User managers from Entra (nightly)" />
+  </LocalizedNames>
+  <Descriptions>
+    <Description languagecode="1033" description="Every night at 02:00 Arizona time: for each active person in systemuser, reads their manager from Entra ID (Office 365 Users, Get manager (V2)) and sets the user's Manager (parentsystemuserid) to that person when it differs. Never clears it; no manager in Entra, a manager who isn't a user here, or a refused write leaves the user as they are. Built by order-manager scripts/flows/user-managers-flow.mjs." />
+  </Descriptions>
+</Workflow>

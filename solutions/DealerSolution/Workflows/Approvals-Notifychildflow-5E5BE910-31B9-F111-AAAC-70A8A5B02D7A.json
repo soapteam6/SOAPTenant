@@ -267,7 +267,7 @@
                             "parameters": {
                               "emailMessage/To": "@join(body('Emails'), ';')",
                               "emailMessage/Subject": "Approval needed: @{outputs('Get_approval')?['body/soap_name']}",
-                              "emailMessage/Body": "<p><b>@{items('Each_step')?['soap_stagename']}</b> is waiting on you.</p>\n<p>@{outputs('Get_approval')?['body/soap_summary']}</p>\n<p>Requested by @{outputs('Get_approval')?['body/_createdby_value@OData.Community.Display.V1.FormattedValue']},\n   due @{formatDateTime(items('Each_step')?['soap_dueon'], 'ddd d MMM')}</p>\n<p>@{coalesce(outputs('Get_approval')?['body/soap_requestcomment'], '')}</p>\n<p><a href=\"@{outputs('Link')}\">Open in Approvals</a></p>\n<p style=\"color:#666\">Decide in the Approvals app. Replying to this email records nothing.</p>",
+                              "emailMessage/Body": "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n<meta name=\"color-scheme\" content=\"light\">\n<meta name=\"supported-color-schemes\" content=\"light\">\n<title>Approval needed: @{replace(replace(replace(replace(replace(coalesce(outputs('Get_approval')?['body/soap_name'], ''), '&', '&amp;'), '<', '&lt;'), '>', '&gt;'), '\"', '&quot;'), '''', '&#39;')}</title>\n</head>\n<body style=\"margin:0;padding:0;background:#f3f4f6;\" bgcolor=\"#f3f4f6\">\n<div style=\"display:none;max-height:0;overflow:hidden;mso-hide:all;font-size:1px;line-height:1px;color:#f3f4f6;\">@{replace(replace(replace(replace(replace(coalesce(items('Each_step')?['soap_stagename'], ''), '&', '&amp;'), '<', '&lt;'), '>', '&gt;'), '\"', '&quot;'), '''', '&#39;')} is waiting on you.&#8199;&#65279;&#847;&#8199;&#65279;&#847;</div>\n<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" bgcolor=\"#f3f4f6\" style=\"background:#f3f4f6;\"><tr><td align=\"center\" style=\"padding:24px 12px;\">\n<!--[if mso]><table role=\"presentation\" width=\"600\" align=\"center\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\"><tr><td width=\"600\" style=\"width:600px;\"><![endif]-->\n<table role=\"presentation\" width=\"100%\" align=\"center\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"width:100%;max-width:600px;margin:0 auto;border:1px solid #e5e7eb;border-radius:6px;\" bgcolor=\"#ffffff\">\n<tr><td bgcolor=\"#ffffff\" style=\"background:#ffffff;padding:16px 24px;border-bottom:1px solid #e5e7eb;border-radius:6px 6px 0 0;\">\n  <table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\"><tr><td width=\"20\" height=\"20\" align=\"center\" valign=\"middle\" bgcolor=\"#266df0\" style=\"width:20px;height:20px;background:#266df0;border-radius:4px;color:#ffffff;font-family:Inter,'Segoe UI',Helvetica,Arial,sans-serif;font-size:10px;font-weight:700;\">S</td><td width=\"8\" style=\"width:8px;\"></td><td style=\"font-family:Inter,'Segoe UI',Helvetica,Arial,sans-serif;font-size:13px;font-weight:600;color:#4b5563;\">SOAP Approvals</td></tr></table>\n</td></tr>\n<tr><td bgcolor=\"#ffffff\" style=\"background:#ffffff;padding:20px 24px 4px 24px;font-family:Inter,'Segoe UI',Helvetica,Arial,sans-serif;\">\n  <div style=\"font-size:18px;line-height:24px;font-weight:600;color:#111827;\">@{replace(replace(replace(replace(replace(coalesce(outputs('Get_approval')?['body/soap_name'], ''), '&', '&amp;'), '<', '&lt;'), '>', '&gt;'), '\"', '&quot;'), '''', '&#39;')}</div>\n  <div style=\"font-size:14px;line-height:21px;color:#111827;padding-top:8px;\">@{replace(replace(replace(replace(replace(coalesce(items('Each_step')?['soap_stagename'], ''), '&', '&amp;'), '<', '&lt;'), '>', '&gt;'), '\"', '&quot;'), '''', '&#39;')} is waiting on you.</div>\n</td></tr>\n<tr><td bgcolor=\"#ffffff\" style=\"background:#ffffff;padding:16px 24px 20px 24px;\">\n  <table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\"><tr><td bgcolor=\"#266df0\" style=\"background:#266df0;border-radius:6px;\">\n  <a href=\"@{replace(replace(replace(replace(replace(coalesce(outputs('Link'), ''), '&', '&amp;'), '<', '&lt;'), '>', '&gt;'), '\"', '&quot;'), '''', '&#39;')}\" style=\"display:inline-block;padding:9px 18px;font-family:Inter,'Segoe UI',Helvetica,Arial,sans-serif;font-size:14px;font-weight:600;color:#ffffff;text-decoration:none;border-radius:6px;\">Open in Approvals</a>\n  </td></tr></table>\n</td></tr>\n<tr><td bgcolor=\"#ffffff\" style=\"background:#ffffff;padding:0 24px 20px 24px;\">\n  <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"border:1px solid #e5e7eb;border-radius:6px;\"><tr><td style=\"padding:12px 16px;\">\n    <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"font-family:Inter,'Segoe UI',Helvetica,Arial,sans-serif;font-size:13px;line-height:20px;\">\n      <tr><td width=\"110\" valign=\"top\" style=\"width:110px;color:#4b5563;padding:2px 0;\">Change</td><td style=\"color:#111827;padding:2px 0;\">@{replace(replace(replace(replace(replace(coalesce(outputs('Get_approval')?['body/soap_summary'], ''), '&', '&amp;'), '<', '&lt;'), '>', '&gt;'), '\"', '&quot;'), '''', '&#39;')}</td></tr><tr><td width=\"110\" valign=\"top\" style=\"width:110px;color:#4b5563;padding:2px 0;\">Requested by</td><td style=\"color:#111827;padding:2px 0;\">@{replace(replace(replace(replace(replace(coalesce(outputs('Get_approval')?['body/_createdby_value@OData.Community.Display.V1.FormattedValue'], ''), '&', '&amp;'), '<', '&lt;'), '>', '&gt;'), '\"', '&quot;'), '''', '&#39;')}</td></tr><tr><td width=\"110\" valign=\"top\" style=\"width:110px;color:#4b5563;padding:2px 0;\">Due</td><td style=\"color:#111827;padding:2px 0;\">@{replace(replace(replace(replace(replace(coalesce(formatDateTime(items('Each_step')?['soap_dueon'], 'ddd d MMM'), ''), '&', '&amp;'), '<', '&lt;'), '>', '&gt;'), '\"', '&quot;'), '''', '&#39;')}</td></tr>@{if(empty(trim(coalesce(outputs('Get_approval')?['body/soap_requestcomment'], ''))), '', concat('<tr><td width=\"110\" valign=\"top\" style=\"width:110px;color:#4b5563;padding:2px 0;\">Comment</td><td style=\"color:#111827;padding:2px 0;\">', replace(replace(replace(replace(replace(replace(coalesce(outputs('Get_approval')?['body/soap_requestcomment'], ''), '&', '&amp;'), '<', '&lt;'), '>', '&gt;'), '\"', '&quot;'), '''', '&#39;'), decodeUriComponent('%0A'), '<br>'), '</td></tr>'))}\n    </table>\n  </td></tr></table>\n</td></tr>\n</table>\n<table role=\"presentation\" width=\"100%\" align=\"center\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"width:100%;max-width:600px;margin:0 auto;\">\n<tr><td style=\"padding:16px 24px;font-family:Inter,'Segoe UI',Helvetica,Arial,sans-serif;font-size:12px;line-height:18px;color:#4b5563;\">\n  Decide in the Approvals app. Replying to this email records nothing.\n</td></tr>\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td></tr></table>\n</body>\n</html>",
                               "emailMessage/Importance": "Normal"
                             },
                             "authentication": {
@@ -373,6 +373,21 @@
                                   "value": "@json(decodeBase64(triggerOutputs().headers['X-MS-APIM-Tokens']))['$ConnectionKey']"
                                 }
                               }
+                            },
+                            "Card_done": {
+                              "runAfter": {
+                                "Post_card_in_a_chat_or_channel": [
+                                  "Succeeded",
+                                  "Failed",
+                                  "TimedOut",
+                                  "Skipped"
+                                ]
+                              },
+                              "metadata": {
+                                "operationMetadataId": "025c08f9-cc67-4f6d-92f9-45a2782efafb"
+                              },
+                              "type": "Compose",
+                              "inputs": "@{items('Each_recipient')}: @{actions('Post_card_in_a_chat_or_channel')?['status']}"
                             }
                           },
                           "runAfter": {
@@ -387,13 +402,13 @@
                         }
                       },
                       "runAfter": {
-                        "Email_on": [
+                        "Mark_notified": [
                           "Succeeded"
                         ]
                       },
                       "expression": {
                         "equals": [
-                          "@and(equals(outputs('Global')?['notify']?['teams'], true), greater(length(body('Emails')), 0))",
+                          "@and(equals(outputs('Global')?['notify']?['teams'], true), greater(length(body('Emails')), 0), not(and(not(startsWith(coalesce(outputs('Get_approval')?['body/soap_typekey'], ''), 'custom:')), not(contains(string(coalesce(items('Each_step')?['soap_fields'], '')), '\"required\":true')))))",
                           "@true"
                         ]
                       },
@@ -404,7 +419,7 @@
                     },
                     "Mark_notified": {
                       "runAfter": {
-                        "Teams_on": [
+                        "Email_on": [
                           "Succeeded"
                         ]
                       },
@@ -496,7 +511,7 @@
                         "parameters": {
                           "emailMessage/To": "@outputs('Get_requester')?['body/internalemailaddress']",
                           "emailMessage/Subject": "Your request was @{outputs('Ended_as')}: @{outputs('Get_approval')?['body/soap_name']}",
-                          "emailMessage/Body": "<p>Your request was <b>@{outputs('Ended_as')}</b>.</p>\n<p>@{outputs('Get_approval')?['body/soap_summary']}</p>\n<p><a href=\"@{outputs('Link')}\">Open in Approvals</a></p>\n",
+                          "emailMessage/Body": "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n<meta name=\"color-scheme\" content=\"light\">\n<meta name=\"supported-color-schemes\" content=\"light\">\n<title>Your request was @{replace(replace(replace(replace(replace(coalesce(outputs('Ended_as'), ''), '&', '&amp;'), '<', '&lt;'), '>', '&gt;'), '\"', '&quot;'), '''', '&#39;')}: @{replace(replace(replace(replace(replace(coalesce(outputs('Get_approval')?['body/soap_name'], ''), '&', '&amp;'), '<', '&lt;'), '>', '&gt;'), '\"', '&quot;'), '''', '&#39;')}</title>\n</head>\n<body style=\"margin:0;padding:0;background:#f3f4f6;\" bgcolor=\"#f3f4f6\">\n<div style=\"display:none;max-height:0;overflow:hidden;mso-hide:all;font-size:1px;line-height:1px;color:#f3f4f6;\">Your request was @{replace(replace(replace(replace(replace(coalesce(outputs('Ended_as'), ''), '&', '&amp;'), '<', '&lt;'), '>', '&gt;'), '\"', '&quot;'), '''', '&#39;')}.&#8199;&#65279;&#847;&#8199;&#65279;&#847;</div>\n<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" bgcolor=\"#f3f4f6\" style=\"background:#f3f4f6;\"><tr><td align=\"center\" style=\"padding:24px 12px;\">\n<!--[if mso]><table role=\"presentation\" width=\"600\" align=\"center\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\"><tr><td width=\"600\" style=\"width:600px;\"><![endif]-->\n<table role=\"presentation\" width=\"100%\" align=\"center\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"width:100%;max-width:600px;margin:0 auto;border:1px solid #e5e7eb;border-radius:6px;\" bgcolor=\"#ffffff\">\n<tr><td bgcolor=\"#ffffff\" style=\"background:#ffffff;padding:16px 24px;border-bottom:1px solid #e5e7eb;border-radius:6px 6px 0 0;\">\n  <table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\"><tr><td width=\"20\" height=\"20\" align=\"center\" valign=\"middle\" bgcolor=\"#266df0\" style=\"width:20px;height:20px;background:#266df0;border-radius:4px;color:#ffffff;font-family:Inter,'Segoe UI',Helvetica,Arial,sans-serif;font-size:10px;font-weight:700;\">S</td><td width=\"8\" style=\"width:8px;\"></td><td style=\"font-family:Inter,'Segoe UI',Helvetica,Arial,sans-serif;font-size:13px;font-weight:600;color:#4b5563;\">SOAP Approvals</td></tr></table>\n</td></tr>\n<tr><td bgcolor=\"#ffffff\" style=\"background:#ffffff;padding:20px 24px 4px 24px;font-family:Inter,'Segoe UI',Helvetica,Arial,sans-serif;\">\n  <div style=\"font-size:18px;line-height:24px;font-weight:600;color:#111827;\">@{replace(replace(replace(replace(replace(coalesce(outputs('Get_approval')?['body/soap_name'], ''), '&', '&amp;'), '<', '&lt;'), '>', '&gt;'), '\"', '&quot;'), '''', '&#39;')}</div>\n  <div style=\"font-size:14px;line-height:21px;color:#111827;padding-top:8px;\">Your request was @{replace(replace(replace(replace(replace(coalesce(outputs('Ended_as'), ''), '&', '&amp;'), '<', '&lt;'), '>', '&gt;'), '\"', '&quot;'), '''', '&#39;')}.</div>\n</td></tr>\n<tr><td bgcolor=\"#ffffff\" style=\"background:#ffffff;padding:16px 24px 20px 24px;\">\n  <table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\"><tr><td bgcolor=\"#266df0\" style=\"background:#266df0;border-radius:6px;\">\n  <a href=\"@{replace(replace(replace(replace(replace(coalesce(outputs('Link'), ''), '&', '&amp;'), '<', '&lt;'), '>', '&gt;'), '\"', '&quot;'), '''', '&#39;')}\" style=\"display:inline-block;padding:9px 18px;font-family:Inter,'Segoe UI',Helvetica,Arial,sans-serif;font-size:14px;font-weight:600;color:#ffffff;text-decoration:none;border-radius:6px;\">Open in Approvals</a>\n  </td></tr></table>\n</td></tr>\n<tr><td bgcolor=\"#ffffff\" style=\"background:#ffffff;padding:0 24px 20px 24px;\">\n  <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"border:1px solid #e5e7eb;border-radius:6px;\"><tr><td style=\"padding:12px 16px;\">\n    <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"font-family:Inter,'Segoe UI',Helvetica,Arial,sans-serif;font-size:13px;line-height:20px;\">\n      <tr><td width=\"110\" valign=\"top\" style=\"width:110px;color:#4b5563;padding:2px 0;\">Change</td><td style=\"color:#111827;padding:2px 0;\">@{replace(replace(replace(replace(replace(coalesce(outputs('Get_approval')?['body/soap_summary'], ''), '&', '&amp;'), '<', '&lt;'), '>', '&gt;'), '\"', '&quot;'), '''', '&#39;')}</td></tr>\n    </table>\n  </td></tr></table>\n</td></tr>\n</table>\n<table role=\"presentation\" width=\"100%\" align=\"center\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"width:100%;max-width:600px;margin:0 auto;\">\n<tr><td style=\"padding:16px 24px;font-family:Inter,'Segoe UI',Helvetica,Arial,sans-serif;font-size:12px;line-height:18px;color:#4b5563;\">\n  You get this because you asked for this approval.\n</td></tr>\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td></tr></table>\n</body>\n</html>",
                           "emailMessage/Importance": "Normal"
                         },
                         "authentication": {
@@ -594,6 +609,21 @@
                           "value": "@json(decodeBase64(triggerOutputs().headers['X-MS-APIM-Tokens']))['$ConnectionKey']"
                         }
                       }
+                    },
+                    "Requester_card_done": {
+                      "runAfter": {
+                        "Post_card_in_a_chat_or_channel_2": [
+                          "Succeeded",
+                          "Failed",
+                          "TimedOut",
+                          "Skipped"
+                        ]
+                      },
+                      "metadata": {
+                        "operationMetadataId": "57f45f69-b99d-41ad-9df1-60cf0dfa96c6"
+                      },
+                      "type": "Compose",
+                      "inputs": "@{actions('Post_card_in_a_chat_or_channel_2')?['status']}"
                     }
                   },
                   "runAfter": {

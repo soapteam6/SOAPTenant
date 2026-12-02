@@ -58,6 +58,26 @@
         }
         return decoded; // raw guid
       }
+      // A mention email's link names one comment: data=opportunityId=<id>&comment=<noteId>.
+      // Forwarded as `comment`, so the code app opens the deal on that comment.
+      function readCommentId() {
+        var direct = qs("comment");
+        if (direct) return direct;
+        var data = qs("data");
+        if (!data) return null;
+        var decoded = decodeURIComponent(data);
+        return decoded.indexOf("=") !== -1 ? qs("comment", decoded) : null;
+      }
+      // A request's link names a tab: data=opportunityId=<id>&section=requests.
+      // Forwarded as `section`, so the code app opens the deal on that tab.
+      function readSection() {
+        var direct = qs("section");
+        if (direct) return direct;
+        var data = qs("data");
+        if (!data) return null;
+        var decoded = decodeURIComponent(data);
+        return decoded.indexOf("=") !== -1 ? qs("section", decoded) : null;
+      }
 
       // ---- resolve THIS environment's App ID from the canvasapps table ------
       // App ID == canvasappid. Filter by the stable unique name; fall back to
@@ -108,6 +128,10 @@
         var params = [];
         var oppId = readOpportunityId();
         if (oppId) params.push("opportunityId=" + encodeURIComponent(oppId));
+        var commentId = readCommentId();
+        if (oppId && commentId) params.push("comment=" + encodeURIComponent(commentId));
+        var section = readSection();
+        if (oppId && section) params.push("section=" + encodeURIComponent(section));
         // Forward the hosting app id + org so the code app's record/quote links
         // open in THIS model-driven app in any environment.
         if (hostAppId) params.push("hostAppId=" + encodeURIComponent(hostAppId));
@@ -116,6 +140,23 @@
 
         document.getElementById("app-frame").src = url;
       });
+
+      // ---- the approvals count on the CRM's left menu -------------------------------
+      // Adds soap_approvalsbadge.js (soap-design-system/webresources/) to the CRM page
+      // once per tab; it keeps running there after you leave this app. Several apps'
+      // pages in one tab add it once. Not inside the CRM, or anything unexpected,
+      // and nothing changes. Copied from soap-design-system/webresources/
+      // approvalsbadge-loader.js, which test/approvalsBadge.test.mjs runs; change it there.
+      try {
+        var soapCrm = window.top;
+        var soapCrmDoc = soapCrm && soapCrm !== window ? soapCrm.document : null;
+        if (soapCrmDoc && soapCrm.Xrm && !soapCrm.__soapApprovalsBadge && !soapCrmDoc.getElementById("soap-approvals-badge-script")) {
+          var soapBadgeScript = soapCrmDoc.createElement("script");
+          soapBadgeScript.id = "soap-approvals-badge-script";
+          soapBadgeScript.src = "/WebResources/soap_approvalsbadge.js?v=" + Date.now();
+          soapCrmDoc.head.appendChild(soapBadgeScript);
+        }
+      } catch (e) { /* another origin, or no CRM page: no count */ }
     })();
   </script>
 </body>

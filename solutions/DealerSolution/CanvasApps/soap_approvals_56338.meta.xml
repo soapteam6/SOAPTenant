@@ -1,0 +1,54 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<CanvasApp xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <Name>soap_approvals_56338</Name>
+  <AppVersion>2026-12-02T03:17:58Z</AppVersion>
+  <Status>Ready</Status>
+  <CreatedByClientVersion>0.0.0.0</CreatedByClientVersion>
+  <MinClientVersion>0.0.0.0</MinClientVersion>
+  <Tags>{}</Tags>
+  <IsCdsUpgraded>0</IsCdsUpgraded>
+  <GalleryItemId xsi:nil="true"></GalleryItemId>
+  <BackgroundColor>RGBA(255,255,255,1)</BackgroundColor>
+  <DisplayName>Approvals</DisplayName>
+  <Description>Approval requests: inbox, stages and decisions</Description>
+  <CommitMessage xsi:nil="true"></CommitMessage>
+  <Publisher xsi:nil="true"></Publisher>
+  <AuthorizationReferences>[]</AuthorizationReferences>
+  <ConnectionReferences>{"ab1879c6-e84a-4cbe-9a18-0add902aa599":{"id":"/providers/Microsoft.PowerApps/apis/shared_office365users","displayName":"Office 365 Users","iconUri":"https://static.powerapps.com/resource/ppcr/releases/v1.0.1818/1.0.1818.4788/office365users/icon.png","dataSources":["office365users"],"isOnPremiseConnection":false,"bypassConsent":false,"dataSets":{},"apiTier":"Standard"},"5c5bdd38-bcf3-42ce-b358-859d2898f174":{"id":"/providers/Microsoft.PowerApps/apis/shared_sharepointonline","displayName":"SharePoint","iconUri":"https://static.powerapps.com/resource/ppcr/releases/v1.0.1834/1.0.1834.5089/sharepointonline/icon.png","dataSources":["documents"],"isOnPremiseConnection":false,"bypassConsent":false,"dataSets":{"https://soapsolutionsnet.sharepoint.com/sites/SOAP":{"dataSources":{"documents":{"tableName":"8166a093-0718-4b7e-b575-e2d5e2394a83"}}}},"apiTier":"Standard"}}</ConnectionReferences>
+  <DatabaseReferences>{"default.cds":{"databaseDetails":{"referenceType":"Environmental","environmentName":"default.cds","overrideValues":{"status":"NotSpecified","environmentVariableName":""}},"dataSources":{"approvals":{"entitySetName":"soap_approvals","logicalName":"soap_approval"},"approvalsteps":{"entitySetName":"soap_approvalsteps","logicalName":"soap_approvalstep"},"users":{"entitySetName":"systemusers","logicalName":"systemuser"},"systemuserroles":{"entitySetName":"systemuserrolescollection","logicalName":"systemuserroles"},"appsettings":{"entitySetName":"soap_appsettingses","logicalName":"soap_appsettings"},"dealnotes":{"entitySetName":"soap_dealnotes","logicalName":"soap_dealnote"},"dealnoteattachments":{"entitySetName":"soap_dealnoteattachments","logicalName":"soap_dealnoteattachment"},"teammembership":{"entitySetName":"teammemberships","logicalName":"teammembership"},"requestmessages":{"entitySetName":"soap_approvalmessages","logicalName":"soap_approvalmessage"},"requestreads":{"entitySetName":"soap_approvalreads","logicalName":"soap_approvalread"}}}}</DatabaseReferences>
+  <AppComponents>[]</AppComponents>
+  <AppComponentDependencies>[]</AppComponentDependencies>
+  <CanConsumeAppPass>1</CanConsumeAppPass>
+  <CanvasAppType>4</CanvasAppType>
+  <BypassConsent>0</BypassConsent>
+  <AdminControlBypassConsent>0</AdminControlBypassConsent>
+  <EmbeddedApp xsi:nil="true"></EmbeddedApp>
+  <IntroducedVersion>1.0</IntroducedVersion>
+  <CdsDependencies>{"cdsdependencies":[{"logicalname":"soap_approval","componenttype":1},{"logicalname":"soap_approvalstep","componenttype":1},{"logicalname":"systemuser","componenttype":1},{"logicalname":"systemuserroles","componenttype":1},{"logicalname":"soap_appsettings","componenttype":1},{"logicalname":"soap_dealnote","componenttype":1},{"logicalname":"soap_dealnoteattachment","componenttype":1},{"logicalname":"teammembership","componenttype":1},{"logicalname":"soap_approvalmessage","componenttype":1},{"logicalname":"soap_approvalread","componenttype":1}]}</CdsDependencies>
+  <IsCustomizable>1</IsCustomizable>
+  <CodeAppPackageUris>
+    <CodeAppPackageUri>/CanvasApps/soap_approvals_56338_CodeAppPackages/index.html_ContentType_text/html</CodeAppPackageUri>
+    <CodeAppPackageUri>/CanvasApps/soap_approvals_56338_CodeAppPackages/assets/Office365UsersService-CH4H4OFD.js_ContentType_application/javascript</CodeAppPackageUri>
+    <CodeAppPackageUri>/CanvasApps/soap_approvals_56338_CodeAppPackages/assets/brother_logo-C3TZdmgl.png_ContentType_image/png</CodeAppPackageUri>
+    <CodeAppPackageUri>/CanvasApps/soap_approvals_56338_CodeAppPackages/assets/canon_logo-MmvHaoku.png_ContentType_image/png</CodeAppPackageUri>
+    <CodeAppPackageUri>/CanvasApps/soap_approvals_56338_CodeAppPackages/assets/hp_logo-zYF6RGOI.png_ContentType_image/png</CodeAppPackageUri>
+    <CodeAppPackageUri>/CanvasApps/soap_approvals_56338_CodeAppPackages/assets/html2canvas.esm-DXEQVQnt.js_ContentType_application/javascript</CodeAppPackageUri>
+    <CodeAppPackageUri>/CanvasApps/soap_approvals_56338_CodeAppPackages/assets/index-C3lxVrAH.css_ContentType_text/css</CodeAppPackageUri>
+    <CodeAppPackageUri>/CanvasApps/soap_approvals_56338_CodeAppPackages/assets/index-CLdW5_o4.js_ContentType_application/javascript</CodeAppPackageUri>
+    <CodeAppPackageUri>/CanvasApps/soap_approvals_56338_CodeAppPackages/assets/index-CP25-cJb.js_ContentType_application/javascript</CodeAppPackageUri>
+    <CodeAppPackageUri>/CanvasApps/soap_approvals_56338_CodeAppPackages/assets/index.es-DG96MfSd.js_ContentType_application/javascript</CodeAppPackageUri>
+    <CodeAppPackageUri>/CanvasApps/soap_approvals_56338_CodeAppPackages/assets/inter-latin-ext-wght-italic-0pjOp8NU.woff2_ContentType_font/woff2</CodeAppPackageUri>
+    <CodeAppPackageUri>/CanvasApps/soap_approvals_56338_CodeAppPackages/assets/inter-latin-ext-wght-normal-DO1Apj_S.woff2_ContentType_font/woff2</CodeAppPackageUri>
+    <CodeAppPackageUri>/CanvasApps/soap_approvals_56338_CodeAppPackages/assets/inter-latin-wght-italic-DpCbqKDY.woff2_ContentType_font/woff2</CodeAppPackageUri>
+    <CodeAppPackageUri>/CanvasApps/soap_approvals_56338_CodeAppPackages/assets/inter-latin-wght-normal-Dx4kXJAl.woff2_ContentType_font/woff2</CodeAppPackageUri>
+    <CodeAppPackageUri>/CanvasApps/soap_approvals_56338_CodeAppPackages/assets/jspdf.es.min-DPlgqC73.js_ContentType_application/javascript</CodeAppPackageUri>
+    <CodeAppPackageUri>/CanvasApps/soap_approvals_56338_CodeAppPackages/assets/kip_logo-RlDgi_qf.png_ContentType_image/png</CodeAppPackageUri>
+    <CodeAppPackageUri>/CanvasApps/soap_approvals_56338_CodeAppPackages/assets/konica_logo-CzSojrQA.png_ContentType_image/png</CodeAppPackageUri>
+    <CodeAppPackageUri>/CanvasApps/soap_approvals_56338_CodeAppPackages/assets/kyocera_logo-YIzAq3yS.png_ContentType_image/png</CodeAppPackageUri>
+    <CodeAppPackageUri>/CanvasApps/soap_approvals_56338_CodeAppPackages/assets/lexmark_logo-PzHCr4Cj.png_ContentType_image/png</CodeAppPackageUri>
+    <CodeAppPackageUri>/CanvasApps/soap_approvals_56338_CodeAppPackages/assets/purify.es-DlXLPG5w.js_ContentType_application/javascript</CodeAppPackageUri>
+    <CodeAppPackageUri>/CanvasApps/soap_approvals_56338_CodeAppPackages/assets/ricoh_logo-DXh4XF2U.png_ContentType_image/png</CodeAppPackageUri>
+    <CodeAppPackageUri>/CanvasApps/soap_approvals_56338_CodeAppPackages/assets/verkada_logo-CI-EpdKf.png_ContentType_image/png</CodeAppPackageUri>
+    <CodeAppPackageUri>/CanvasApps/soap_approvals_56338_CodeAppPackages/assets/xerox_logo-DzQHKD1f.png_ContentType_image/png</CodeAppPackageUri>
+  </CodeAppPackageUris>
+</CanvasApp>

@@ -1,0 +1,1 @@
+import{g as r,d as s}from"./powerAppsData-D6idOnHZ.js";import"./PluginBridge-DBr3XZ2o.js";class a{static dataSourceName="aiprompt";static client=r(s);static async Run(t){const e={...{input:t},"api-version":"2015-02-01-preview"};return await a.client.executeAsync({connectorOperation:{tableName:a.dataSourceName,operationName:"Run",parameters:e}})}}export{a as AIPromptService};

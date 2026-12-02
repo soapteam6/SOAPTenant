@@ -6,6 +6,7 @@
   <PrimaryEntity>account</PrimaryEntity>
   <AsyncAutoDelete>0</AsyncAutoDelete>
   <FilteringAttributes>address1_postalcode,parentaccountid,soap_isnamed,soap_territoryid</FilteringAttributes>
+  <ImpersonatingUserIdName></ImpersonatingUserIdName>
   <InvocationSource>1</InvocationSource>
   <Mode>0</Mode>
   <Rank>1</Rank>

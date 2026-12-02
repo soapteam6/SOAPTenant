@@ -4,6 +4,8 @@
   <IsAutoAssigned>0</IsAutoAssigned>
   <RolePrivileges>
     <RolePrivilege name="prvAppendsoap_accountcompinfo" level="Basic" />
+    <RolePrivilege name="prvAppendsoap_approvalmessage" level="Global" />
+    <RolePrivilege name="prvAppendsoap_approvalread" level="Basic" />
     <RolePrivilege name="prvAppendsoap_associatedcontact" level="Basic" />
     <RolePrivilege name="prvAppendsoap_Brand" level="Global" />
     <RolePrivilege name="prvAppendsoap_competitor" level="Global" />
@@ -20,6 +22,9 @@
     <RolePrivilege name="prvAppendsoap_leasingcompany" level="Global" />
     <RolePrivilege name="prvAppendsoap_offering" level="Global" />
     <RolePrivilege name="prvAppendsoap_opportunity" level="Basic" />
+    <RolePrivilege name="prvAppendsoap_orderlinelocation" level="Basic" />
+    <RolePrivilege name="prvAppendsoap_orderlocation" level="Basic" />
+    <RolePrivilege name="prvAppendsoap_ordernotification" level="Basic" />
     <RolePrivilege name="prvAppendsoap_Pillar" level="Global" />
     <RolePrivilege name="prvAppendsoap_pricelist" level="Global" />
     <RolePrivilege name="prvAppendsoap_pricelistitem" level="Global" />
@@ -43,6 +48,7 @@
     <RolePrivilege name="prvAppendsoap_territory" level="Global" />
     <RolePrivilege name="prvAppendsoap_zipcode" level="Global" />
     <RolePrivilege name="prvAppendTosoap_accountcompinfo" level="Basic" />
+    <RolePrivilege name="prvAppendTosoap_Approval" level="Global" />
     <RolePrivilege name="prvAppendTosoap_associatedcontact" level="Basic" />
     <RolePrivilege name="prvAppendTosoap_Brand" level="Global" />
     <RolePrivilege name="prvAppendTosoap_competitor" level="Global" />
@@ -53,13 +59,17 @@
     <RolePrivilege name="prvAppendTosoap_dealsource" level="Global" />
     <RolePrivilege name="prvAppendTosoap_dealtag" level="Global" />
     <RolePrivilege name="prvAppendTosoap_discountpromotion" level="Global" />
+    <RolePrivilege name="prvAppendTosoap_fieldvisittype" level="Global" />
     <RolePrivilege name="prvAppendTosoap_lead" level="Basic" />
     <RolePrivilege name="prvAppendTosoap_leaserate" level="Global" />
     <RolePrivilege name="prvAppendTosoap_leasetype" level="Global" />
     <RolePrivilege name="prvAppendTosoap_leasingcompany" level="Global" />
     <RolePrivilege name="prvAppendTosoap_offering" level="Global" />
     <RolePrivilege name="prvAppendTosoap_opportunity" level="Basic" />
+    <RolePrivilege name="prvAppendTosoap_orderlinelocation" level="Basic" />
+    <RolePrivilege name="prvAppendTosoap_orderlocation" level="Basic" />
     <RolePrivilege name="prvAppendTosoap_Pillar" level="Global" />
+    <RolePrivilege name="prvAppendTosoap_placementtype" level="Global" />
     <RolePrivilege name="prvAppendTosoap_pricelist" level="Global" />
     <RolePrivilege name="prvAppendTosoap_pricelistitem" level="Global" />
     <RolePrivilege name="prvAppendTosoap_product" level="Global" />
@@ -75,12 +85,16 @@
     <RolePrivilege name="prvAppendTosoap_quote" level="Basic" />
     <RolePrivilege name="prvAppendTosoap_quotedetail" level="Basic" />
     <RolePrivilege name="prvAppendTosoap_quoteproductline" level="Basic" />
-    <RolePrivilege name="prvAppendTosoap_salesorder" level="Basic" />
+    <RolePrivilege name="prvAppendTosoap_referraltype" level="Global" />
+    <RolePrivilege name="prvAppendTosoap_salesorder" level="Local" />
     <RolePrivilege name="prvAppendTosoap_salesorderdetail" level="Basic" />
     <RolePrivilege name="prvAppendTosoap_salesorderproductline" level="Basic" />
     <RolePrivilege name="prvAppendTosoap_salesstage" level="Basic" />
+    <RolePrivilege name="prvAppendTosoap_specialbin" level="Global" />
+    <RolePrivilege name="prvAppendTosoap_specialitem" level="Global" />
     <RolePrivilege name="prvAppendTosoap_territory" level="Global" />
     <RolePrivilege name="prvAppendTosoap_zipcode" level="Global" />
+    <RolePrivilege name="prvAppendToUser" level="Global" />
     <RolePrivilege name="prvAssignsoap_accountcompinfo" level="Basic" />
     <RolePrivilege name="prvAssignsoap_associatedcontact" level="Basic" />
     <RolePrivilege name="prvAssignsoap_dealgroup" level="Basic" />
@@ -88,6 +102,8 @@
     <RolePrivilege name="prvAssignsoap_DealNoteAttachment" level="Basic" />
     <RolePrivilege name="prvAssignsoap_lead" level="Basic" />
     <RolePrivilege name="prvAssignsoap_opportunity" level="Basic" />
+    <RolePrivilege name="prvAssignsoap_orderlinelocation" level="Basic" />
+    <RolePrivilege name="prvAssignsoap_orderlocation" level="Basic" />
     <RolePrivilege name="prvAssignsoap_quote" level="Basic" />
     <RolePrivilege name="prvAssignsoap_quotedetail" level="Basic" />
     <RolePrivilege name="prvAssignsoap_quoteproductline" level="Basic" />
@@ -97,12 +113,19 @@
     <RolePrivilege name="prvAssignsoap_salesstage" level="Basic" />
     <RolePrivilege name="prvCreateSharePointData" level="Global" />
     <RolePrivilege name="prvCreatesoap_accountcompinfo" level="Basic" />
+    <RolePrivilege name="prvCreatesoap_Approval" level="Basic" />
+    <RolePrivilege name="prvCreatesoap_approvalmessage" level="Global" />
+    <RolePrivilege name="prvCreatesoap_approvalread" level="Basic" />
     <RolePrivilege name="prvCreatesoap_associatedcontact" level="Basic" />
+    <RolePrivilege name="prvCreatesoap_competitor" level="Global" />
     <RolePrivilege name="prvCreatesoap_dealgroup" level="Basic" />
     <RolePrivilege name="prvCreatesoap_DealNote" level="Basic" />
     <RolePrivilege name="prvCreatesoap_DealNoteAttachment" level="Basic" />
     <RolePrivilege name="prvCreatesoap_lead" level="Basic" />
     <RolePrivilege name="prvCreatesoap_opportunity" level="Basic" />
+    <RolePrivilege name="prvCreatesoap_orderlinelocation" level="Basic" />
+    <RolePrivilege name="prvCreatesoap_orderlocation" level="Basic" />
+    <RolePrivilege name="prvCreatesoap_ordernotification" level="Basic" />
     <RolePrivilege name="prvCreatesoap_quote" level="Basic" />
     <RolePrivilege name="prvCreatesoap_quotedetail" level="Basic" />
     <RolePrivilege name="prvCreatesoap_quoteproductline" level="Basic" />
@@ -117,6 +140,8 @@
     <RolePrivilege name="prvDeletesoap_DealNoteAttachment" level="Basic" />
     <RolePrivilege name="prvDeletesoap_lead" level="Basic" />
     <RolePrivilege name="prvDeletesoap_opportunity" level="Basic" />
+    <RolePrivilege name="prvDeletesoap_orderlinelocation" level="Basic" />
+    <RolePrivilege name="prvDeletesoap_orderlocation" level="Basic" />
     <RolePrivilege name="prvDeletesoap_quote" level="Basic" />
     <RolePrivilege name="prvDeletesoap_quotedetail" level="Basic" />
     <RolePrivilege name="prvDeletesoap_quoteproductline" level="Basic" />
@@ -124,8 +149,10 @@
     <RolePrivilege name="prvDeletesoap_salesorderdetail" level="Basic" />
     <RolePrivilege name="prvDeletesoap_salesorderproductline" level="Basic" />
     <RolePrivilege name="prvDeletesoap_salesstage" level="Basic" />
+    <RolePrivilege name="prvReadAuditSummary" level="Global" />
     <RolePrivilege name="prvReadPluginAssembly" level="Global" />
     <RolePrivilege name="prvReadPluginType" level="Global" />
+    <RolePrivilege name="prvReadRecordAuditHistory" level="Global" />
     <RolePrivilege name="prvReadSdkMessage" level="Global" />
     <RolePrivilege name="prvReadSdkMessageProcessingStep" level="Global" />
     <RolePrivilege name="prvReadSdkMessageProcessingStepImage" level="Global" />
@@ -133,6 +160,11 @@
     <RolePrivilege name="prvReadSharePointDocument" level="Global" />
     <RolePrivilege name="prvReadsoap_accessory" level="Basic" />
     <RolePrivilege name="prvReadsoap_accountcompinfo" level="Basic" />
+    <RolePrivilege name="prvReadsoap_Approval" level="Global" />
+    <RolePrivilege name="prvReadsoap_approvalmessage" level="Global" />
+    <RolePrivilege name="prvReadsoap_approvalread" level="Basic" />
+    <RolePrivilege name="prvReadsoap_ApprovalStep" level="Global" />
+    <RolePrivilege name="prvReadsoap_AppSettings" level="Global" />
     <RolePrivilege name="prvReadsoap_associatedcontact" level="Basic" />
     <RolePrivilege name="prvReadsoap_Brand" level="Global" />
     <RolePrivilege name="prvReadsoap_competitor" level="Global" />
@@ -145,7 +177,10 @@
     <RolePrivilege name="prvReadsoap_dealsource" level="Global" />
     <RolePrivilege name="prvReadsoap_dealtag" level="Global" />
     <RolePrivilege name="prvReadsoap_discountpromotion" level="Global" />
+    <RolePrivilege name="prvReadsoap_DocumentTemplate" level="Global" />
     <RolePrivilege name="prvReadsoap_equipment" level="Basic" />
+    <RolePrivilege name="prvReadsoap_fieldvisittype" level="Global" />
+    <RolePrivilege name="prvReadsoap_Identity" level="Global" />
     <RolePrivilege name="prvReadsoap_lead" level="Basic" />
     <RolePrivilege name="prvReadsoap_leaseagreement" level="Basic" />
     <RolePrivilege name="prvReadsoap_leaserate" level="Global" />
@@ -154,8 +189,12 @@
     <RolePrivilege name="prvReadsoap_meterreading" level="Basic" />
     <RolePrivilege name="prvReadsoap_offering" level="Global" />
     <RolePrivilege name="prvReadsoap_opportunity" level="Basic" />
+    <RolePrivilege name="prvReadsoap_orderlinelocation" level="Basic" />
+    <RolePrivilege name="prvReadsoap_orderlocation" level="Basic" />
+    <RolePrivilege name="prvReadsoap_ordernotification" level="Basic" />
     <RolePrivilege name="prvReadsoap_overlay" level="Global" />
     <RolePrivilege name="prvReadsoap_Pillar" level="Global" />
+    <RolePrivilege name="prvReadsoap_placementtype" level="Global" />
     <RolePrivilege name="prvReadsoap_pricelist" level="Global" />
     <RolePrivilege name="prvReadsoap_pricelistitem" level="Global" />
     <RolePrivilege name="prvReadsoap_product" level="Global" />
@@ -171,6 +210,7 @@
     <RolePrivilege name="prvReadsoap_quote" level="Basic" />
     <RolePrivilege name="prvReadsoap_quotedetail" level="Basic" />
     <RolePrivilege name="prvReadsoap_quoteproductline" level="Basic" />
+    <RolePrivilege name="prvReadsoap_referraltype" level="Global" />
     <RolePrivilege name="prvReadsoap_salesorder" level="Basic" />
     <RolePrivilege name="prvReadsoap_salesorderdetail" level="Basic" />
     <RolePrivilege name="prvReadsoap_salesorderproductline" level="Basic" />
@@ -178,8 +218,11 @@
     <RolePrivilege name="prvReadsoap_serviceagreement" level="Basic" />
     <RolePrivilege name="prvReadsoap_servicecall" level="Basic" />
     <RolePrivilege name="prvReadsoap_servicecontract" level="Basic" />
+    <RolePrivilege name="prvReadsoap_specialbin" level="Global" />
+    <RolePrivilege name="prvReadsoap_specialitem" level="Global" />
     <RolePrivilege name="prvReadsoap_territory" level="Global" />
     <RolePrivilege name="prvReadsoap_zipcode" level="Global" />
+    <RolePrivilege name="prvReadTeam" level="Global" />
     <RolePrivilege name="prvSharesoap_accountcompinfo" level="Basic" />
     <RolePrivilege name="prvSharesoap_associatedcontact" level="Basic" />
     <RolePrivilege name="prvSharesoap_dealgroup" level="Basic" />
@@ -187,6 +230,8 @@
     <RolePrivilege name="prvSharesoap_DealNoteAttachment" level="Basic" />
     <RolePrivilege name="prvSharesoap_lead" level="Basic" />
     <RolePrivilege name="prvSharesoap_opportunity" level="Basic" />
+    <RolePrivilege name="prvSharesoap_orderlinelocation" level="Basic" />
+    <RolePrivilege name="prvSharesoap_orderlocation" level="Basic" />
     <RolePrivilege name="prvSharesoap_quote" level="Basic" />
     <RolePrivilege name="prvSharesoap_quotedetail" level="Basic" />
     <RolePrivilege name="prvSharesoap_quoteproductline" level="Basic" />
@@ -196,12 +241,17 @@
     <RolePrivilege name="prvSharesoap_salesstage" level="Basic" />
     <RolePrivilege name="prvWriteSharePointData" level="Global" />
     <RolePrivilege name="prvWritesoap_accountcompinfo" level="Basic" />
+    <RolePrivilege name="prvWritesoap_Approval" level="Basic" />
+    <RolePrivilege name="prvWritesoap_approvalread" level="Basic" />
+    <RolePrivilege name="prvWritesoap_ApprovalStep" level="Global" />
     <RolePrivilege name="prvWritesoap_associatedcontact" level="Basic" />
     <RolePrivilege name="prvWritesoap_dealgroup" level="Basic" />
     <RolePrivilege name="prvWritesoap_DealNote" level="Basic" />
     <RolePrivilege name="prvWritesoap_DealNoteAttachment" level="Basic" />
     <RolePrivilege name="prvWritesoap_lead" level="Basic" />
     <RolePrivilege name="prvWritesoap_opportunity" level="Basic" />
+    <RolePrivilege name="prvWritesoap_orderlinelocation" level="Basic" />
+    <RolePrivilege name="prvWritesoap_orderlocation" level="Basic" />
     <RolePrivilege name="prvWritesoap_quote" level="Basic" />
     <RolePrivilege name="prvWritesoap_quotedetail" level="Basic" />
     <RolePrivilege name="prvWritesoap_quoteproductline" level="Basic" />
