@@ -526,6 +526,67 @@
             <Description description="A brand the price list offers. Products of other brands are not offered on it." languagecode="1033" />
           </Descriptions>
         </attribute>
+        <attribute PhysicalName="soap_exclude">
+          <Type>bit</Type>
+          <Name>soap_exclude</Name>
+          <LogicalName>soap_exclude</LogicalName>
+          <RequiredLevel>none</RequiredLevel>
+          <DisplayMask>ValidForAdvancedFind|ValidForForm|ValidForGrid</DisplayMask>
+          <ImeMode>auto</ImeMode>
+          <ValidForUpdateApi>1</ValidForUpdateApi>
+          <ValidForReadApi>1</ValidForReadApi>
+          <ValidForCreateApi>1</ValidForCreateApi>
+          <IsCustomField>1</IsCustomField>
+          <IsAuditEnabled>1</IsAuditEnabled>
+          <IsSecured>0</IsSecured>
+          <IntroducedVersion>1.0.0.80</IntroducedVersion>
+          <IsCustomizable>1</IsCustomizable>
+          <IsRenameable>1</IsRenameable>
+          <CanModifySearchSettings>1</CanModifySearchSettings>
+          <CanModifyRequirementLevelSettings>1</CanModifyRequirementLevelSettings>
+          <CanModifyAdditionalSettings>1</CanModifyAdditionalSettings>
+          <SourceType>0</SourceType>
+          <IsGlobalFilterEnabled>0</IsGlobalFilterEnabled>
+          <IsSortableEnabled>0</IsSortableEnabled>
+          <CanModifyGlobalFilterSettings>1</CanModifyGlobalFilterSettings>
+          <CanModifyIsSortableSettings>1</CanModifyIsSortableSettings>
+          <IsDataSourceSecret>0</IsDataSourceSecret>
+          <AutoNumberFormat></AutoNumberFormat>
+          <IsSearchable>0</IsSearchable>
+          <IsFilterable>0</IsFilterable>
+          <IsRetrievable>0</IsRetrievable>
+          <IsLocalizable>0</IsLocalizable>
+          <AppDefaultValue>0</AppDefaultValue>
+          <optionset Name="soap_pricelistbrand_soap_exclude">
+            <OptionSetType>bit</OptionSetType>
+            <IntroducedVersion>1.0.0.80</IntroducedVersion>
+            <IsCustomizable>1</IsCustomizable>
+            <displaynames>
+              <displayname description="Exclude" languagecode="1033" />
+            </displaynames>
+            <Descriptions>
+              <Description description="Yes: this price list is NOT offered for this row's brand (or to this row's team). No: the row lists it, as before." languagecode="1033" />
+            </Descriptions>
+            <options>
+              <option value="1" ExternalValue="" IsHidden="0">
+                <labels>
+                  <label description="Yes" languagecode="1033" />
+                </labels>
+              </option>
+              <option value="0" ExternalValue="" IsHidden="0">
+                <labels>
+                  <label description="No" languagecode="1033" />
+                </labels>
+              </option>
+            </options>
+          </optionset>
+          <displaynames>
+            <displayname description="Exclude" languagecode="1033" />
+          </displaynames>
+          <Descriptions>
+            <Description description="Yes: this price list is NOT offered for this row's brand (or to this row's team). No: the row lists it, as before." languagecode="1033" />
+          </Descriptions>
+        </attribute>
         <attribute PhysicalName="soap_name">
           <Type>nvarchar</Type>
           <Name>soap_name</Name>

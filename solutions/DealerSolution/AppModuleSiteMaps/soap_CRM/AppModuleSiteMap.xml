@@ -16,7 +16,7 @@
         </Titles>
         <SubArea Id="subarea_219737b4" ResourceId="SitemapDesigner.NewSubArea" VectorIcon="/WebResources/soap_soap_nav_approvals" Icon="/WebResources/soap_soap_nav_approvals" Url="$webresource:soap_approvals_html" Client="All,Outlook,OutlookLaptopClient,OutlookWorkstationClient,Web" AvailableOffline="true" PassParams="false" Sku="All,OnPremise,Live,SPLA">
           <Titles>
-            <Title LCID="1033" Title="Approvals" />
+            <Title LCID="1033" Title="Request" />
           </Titles>
         </SubArea>
         <SubArea Id="subarea_7b589485" ResourceId="SitemapDesigner.NewSubArea" VectorIcon="/WebResources/soap_soap_nav_reporthub" Icon="/WebResources/soap_soap_nav_reporthub" Url="$webresource:soap_report_hub_html" Client="All,Outlook,OutlookLaptopClient,OutlookWorkstationClient,Web" AvailableOffline="true" PassParams="false" Sku="All,OnPremise,Live,SPLA">
@@ -98,12 +98,12 @@
         </Titles>
         <SubArea Id="subarea_d9db8039" ResourceId="SitemapDesigner.NewSubArea" VectorIcon="/WebResources/soap_ProductCatalog" Icon="/WebResources/soap_ProductCatalog" Url="$webresource:soap_product_manager_html" Client="All,Outlook,OutlookLaptopClient,OutlookWorkstationClient,Web" AvailableOffline="true" PassParams="false" Sku="All,OnPremise,Live,SPLA">
           <Titles>
-            <Title LCID="1033" Title="Products" />
+            <Title LCID="1033" Title="Product Setup" />
           </Titles>
         </SubArea>
         <SubArea Id="subarea_9e5f42ef" ResourceId="SitemapDesigner.NewSubArea" VectorIcon="/WebResources/soap_Work" Icon="/WebResources/soap_Work" Url="$webresource:soap_deal_manager_html" Client="All,Outlook,OutlookLaptopClient,OutlookWorkstationClient,Web" AvailableOffline="true" PassParams="false" Sku="All,OnPremise,Live,SPLA">
           <Titles>
-            <Title LCID="1033" Title="Deal Manager" />
+            <Title LCID="1033" Title="Deal Setup" />
           </Titles>
         </SubArea>
         <SubArea Id="subarea_43c4bb71" ResourceId="SitemapDesigner.NewSubArea" VectorIcon="/WebResources/mspp_settings.svg" Icon="/WebResources/mspp_settings.svg" Url="$webresource:soap_document_manager_html" Client="All,Outlook,OutlookLaptopClient,OutlookWorkstationClient,Web" AvailableOffline="true" PassParams="false" Sku="All,OnPremise,Live,SPLA">
@@ -111,16 +111,6 @@
             <Title LCID="1033" Title="Settings" />
           </Titles>
         </SubArea>
-      </Group>
-      <Group Id="group_423b3fd9" ResourceId="SitemapDesigner.NewGroup" DescriptionResourceId="SitemapDesigner.NewGroup" IntroducedVersion="7.0.0.0" IsProfile="false" ToolTipResourseId="SitemapDesigner.Unknown">
-        <Titles>
-          <Title LCID="1033" Title="Product Setting" />
-        </Titles>
-        <SubArea Id="subarea_6719c44b" Icon="/_imgs/imagestrips/transparent_spacer.gif" Entity="soap_product" Client="All,Outlook,OutlookLaptopClient,OutlookWorkstationClient,Web" AvailableOffline="true" PassParams="false" Sku="All,OnPremise,Live,SPLA" />
-        <SubArea Id="subarea_ccf89eb2" Icon="/_imgs/imagestrips/transparent_spacer.gif" Entity="soap_productaccessorygroup" Client="All,Outlook,OutlookLaptopClient,OutlookWorkstationClient,Web" AvailableOffline="true" PassParams="false" Sku="All,OnPremise,Live,SPLA" />
-        <SubArea Id="subarea_6fb5e6f5" Icon="/_imgs/imagestrips/transparent_spacer.gif" Entity="soap_productbundle" Client="All,Outlook,OutlookLaptopClient,OutlookWorkstationClient,Web" AvailableOffline="true" PassParams="false" Sku="All,OnPremise,Live,SPLA" />
-        <SubArea Id="subarea_a0e7aea4" Icon="/_imgs/imagestrips/transparent_spacer.gif" Entity="soap_productconstraint" Client="All,Outlook,OutlookLaptopClient,OutlookWorkstationClient,Web" AvailableOffline="true" PassParams="false" Sku="All,OnPremise,Live,SPLA" />
-        <SubArea Id="subarea_6025cfba" Icon="/_imgs/imagestrips/transparent_spacer.gif" Entity="soap_pricelist" Client="All,Outlook,OutlookLaptopClient,OutlookWorkstationClient,Web" AvailableOffline="true" PassParams="false" Sku="All,OnPremise,Live,SPLA" />
       </Group>
       <Group Id="group_751a1003" ResourceId="SitemapDesigner.NewGroup" DescriptionResourceId="SitemapDesigner.NewGroup" IntroducedVersion="7.0.0.0" IsProfile="false" ToolTipResourseId="SitemapDesigner.Unknown">
         <Titles>
@@ -130,9 +120,19 @@
         <SubArea Id="subarea_bd18cbf7" Icon="/_imgs/imagestrips/transparent_spacer.gif" Entity="soap_zipcode" Client="All,Outlook,OutlookLaptopClient,OutlookWorkstationClient,Web" AvailableOffline="true" PassParams="false" Sku="All,OnPremise,Live,SPLA" />
         <SubArea Id="subarea_f2147682" Icon="/_imgs/imagestrips/transparent_spacer.gif" Entity="soap_overlay" Client="All,Outlook,OutlookLaptopClient,OutlookWorkstationClient,Web" AvailableOffline="true" PassParams="false" Sku="All,OnPremise,Live,SPLA" />
       </Group>
+      <Group Id="group_423b3fd9" ResourceId="SitemapDesigner.NewGroup" DescriptionResourceId="SitemapDesigner.NewGroup" IntroducedVersion="7.0.0.0" IsProfile="false" ToolTipResourseId="SitemapDesigner.Unknown">
+        <Titles>
+          <Title LCID="1033" Title="Product Tables" />
+        </Titles>
+        <SubArea Id="subarea_6719c44b" Icon="/_imgs/imagestrips/transparent_spacer.gif" Entity="soap_product" Client="All,Outlook,OutlookLaptopClient,OutlookWorkstationClient,Web" AvailableOffline="true" PassParams="false" Sku="All,OnPremise,Live,SPLA" />
+        <SubArea Id="subarea_ccf89eb2" Icon="/_imgs/imagestrips/transparent_spacer.gif" Entity="soap_productaccessorygroup" Client="All,Outlook,OutlookLaptopClient,OutlookWorkstationClient,Web" AvailableOffline="true" PassParams="false" Sku="All,OnPremise,Live,SPLA" />
+        <SubArea Id="subarea_6fb5e6f5" Icon="/_imgs/imagestrips/transparent_spacer.gif" Entity="soap_productbundle" Client="All,Outlook,OutlookLaptopClient,OutlookWorkstationClient,Web" AvailableOffline="true" PassParams="false" Sku="All,OnPremise,Live,SPLA" />
+        <SubArea Id="subarea_a0e7aea4" Icon="/_imgs/imagestrips/transparent_spacer.gif" Entity="soap_productconstraint" Client="All,Outlook,OutlookLaptopClient,OutlookWorkstationClient,Web" AvailableOffline="true" PassParams="false" Sku="All,OnPremise,Live,SPLA" />
+        <SubArea Id="subarea_6025cfba" Icon="/_imgs/imagestrips/transparent_spacer.gif" Entity="soap_pricelist" Client="All,Outlook,OutlookLaptopClient,OutlookWorkstationClient,Web" AvailableOffline="true" PassParams="false" Sku="All,OnPremise,Live,SPLA" />
+      </Group>
       <Group Id="group_5507c819" ResourceId="SitemapDesigner.NewGroup" DescriptionResourceId="SitemapDesigner.NewGroup" IntroducedVersion="7.0.0.0" IsProfile="false" ToolTipResourseId="SitemapDesigner.Unknown">
         <Titles>
-          <Title LCID="1033" Title="Options" />
+          <Title LCID="1033" Title="Sales Tables" />
         </Titles>
         <SubArea Id="subarea_8bdc0b32" Icon="/_imgs/imagestrips/transparent_spacer.gif" Entity="soap_offering" Client="All,Outlook,OutlookLaptopClient,OutlookWorkstationClient,Web" AvailableOffline="true" PassParams="false" Sku="All,OnPremise,Live,SPLA" />
         <SubArea Id="subarea_de841dc1" Icon="/_imgs/imagestrips/transparent_spacer.gif" Entity="soap_dealsource" Client="All,Outlook,OutlookLaptopClient,OutlookWorkstationClient,Web" AvailableOffline="true" PassParams="false" Sku="All,OnPremise,Live,SPLA" />

@@ -95,9 +95,12 @@
           var d = dataFragment();
           return d && d.indexOf("=") !== -1 ? qs(name, d) : null;
         }
+        // A Dynamics form that hosts this page (the order's "Order (app)" form, so
+        // the header search and every order link open here) passes the record as
+        // id={GUID}, braced; the app wants the bare GUID.
         function readOrderId() {
           var direct = qs("orderId") || qs("id");
-          if (direct) return direct;
+          if (direct) return direct.replace(/[{}]/g, "");
           var d = dataFragment();
           if (!d) return null;
           if (d.indexOf("=") !== -1) return qs("orderId", d) || qs("id", d) || null;

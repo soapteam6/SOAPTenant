@@ -1,0 +1,94 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<forms xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <systemform>
+    <formid>{fef78626-43ee-f111-84e9-70a8a5b02d7a}</formid>
+    <IntroducedVersion>1.0.0.76</IntroducedVersion>
+    <FormPresentation>0</FormPresentation>
+    <FormActivationState>1</FormActivationState>
+    <form shownavigationbar="false">
+      <tabs>
+        <tab name="tab_app" id="{a4daaffc-e093-433c-ad16-cdfcf4f1b754}" IsUserDefined="1" showlabel="false" expanded="true" verticallayout="true">
+          <labels>
+            <label description="Order" languagecode="1033" />
+          </labels>
+          <columns>
+            <column width="100%">
+              <sections>
+                <section name="section_app" id="{4e703123-8ed0-4ca5-b2c2-0f1a3a04b2f4}" IsUserDefined="1" showlabel="false" showbar="false" columns="1">
+                  <labels>
+                    <label description="Order" languagecode="1033" />
+                  </labels>
+                  <rows>
+                    <row>
+                      <cell id="{8c514a72-a8b5-4268-8c17-de56c64bae1d}" showlabel="false" colspan="1" rowspan="20" auto="true">
+                        <labels>
+                          <label description="Order Manager" languagecode="1033" />
+                        </labels>
+                        <control id="WebResource_order_manager" classid="{9FDF5F91-88B1-47f4-AD53-C11EFC01A01D}">
+                          <parameters>
+                            <Url>soap_order_manager_html</Url>
+                            <PassParameters>true</PassParameters>
+                            <Security>false</Security>
+                            <Scrolling>no</Scrolling>
+                            <Border>false</Border>
+                            <ShowOnMobileClient>true</ShowOnMobileClient>
+                            <WebResourceId>{de8de5d3-45d4-f111-a05b-70a8a5b02c62}</WebResourceId>
+                          </parameters>
+                        </control>
+                      </cell>
+                    </row>
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                  </rows>
+                </section>
+              </sections>
+            </column>
+          </columns>
+        </tab>
+      </tabs>
+      <header id="{e688f182-bda9-41ee-a7a1-9f475563172b}" celllabelposition="Top" columns="111" labelwidth="115" celllabelalignment="Left">
+        <rows>
+          <row />
+        </rows>
+      </header>
+      <DisplayConditions Order="0" FallbackForm="false">
+        <Everyone />
+      </DisplayConditions>
+      <formLibraries>
+        <Library name="soap_record_to_app.js" libraryUniqueId="{744698e9-b8c1-4049-bdb8-cf1bdceb8ec6}" />
+      </formLibraries>
+      <events>
+        <event name="onload" application="false" active="true">
+          <Handlers>
+            <Handler functionName="SoapRecordToApp.onLoad" libraryName="soap_record_to_app.js" handlerUniqueId="{9c7c2586-9024-45be-bf0e-dacdd8f3198e}" enabled="true" parameters="'soap_order_manager_html'" passExecutionContext="true" />
+          </Handlers>
+        </event>
+      </events>
+    </form>
+    <IsCustomizable>1</IsCustomizable>
+    <CanBeDeleted>1</CanBeDeleted>
+    <LocalizedNames>
+      <LocalizedName description="Order (app)" languagecode="1033" />
+    </LocalizedNames>
+    <Descriptions>
+      <Description description="Order Manager inside the order form, so the header search and every order link open the app." languagecode="1033" />
+    </Descriptions>
+  </systemform>
+</forms>

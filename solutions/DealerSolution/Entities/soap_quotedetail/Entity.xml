@@ -684,7 +684,7 @@
           <IsLocalizable>0</IsLocalizable>
           <MinValue>-922337203685477</MinValue>
           <MaxValue>922337203685477</MaxValue>
-          <Accuracy>2</Accuracy>
+          <Accuracy>4</Accuracy>
           <AccuracySource>0</AccuracySource>
           <displaynames>
             <displayname description="Cost" languagecode="1033" />
@@ -725,7 +725,7 @@
           <IsLocalizable>0</IsLocalizable>
           <MinValue>-922337203685477</MinValue>
           <MaxValue>922337203685477</MaxValue>
-          <Accuracy>2</Accuracy>
+          <Accuracy>4</Accuracy>
           <AccuracySource>0</AccuracySource>
           <CalculationOf>soap_cost</CalculationOf>
           <displaynames>
@@ -1539,7 +1539,7 @@
           <IsLocalizable>0</IsLocalizable>
           <MinValue>-922337203685477</MinValue>
           <MaxValue>922337203685477</MaxValue>
-          <Accuracy>2</Accuracy>
+          <Accuracy>4</Accuracy>
           <AccuracySource>0</AccuracySource>
           <displaynames>
             <displayname description="Price Per Unit" languagecode="1033" />
@@ -1580,7 +1580,7 @@
           <IsLocalizable>0</IsLocalizable>
           <MinValue>-922337203685477</MinValue>
           <MaxValue>922337203685477</MaxValue>
-          <Accuracy>2</Accuracy>
+          <Accuracy>4</Accuracy>
           <AccuracySource>0</AccuracySource>
           <CalculationOf>soap_priceperunit</CalculationOf>
           <displaynames>

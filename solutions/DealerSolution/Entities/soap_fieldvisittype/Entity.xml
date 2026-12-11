@@ -566,6 +566,11 @@
                   <label description="Meeting" languagecode="1033" />
                 </labels>
               </option>
+              <option value="210560004" IsHidden="0">
+                <labels>
+                  <label description="Task" languagecode="1033" />
+                </labels>
+              </option>
             </options>
           </optionset>
           <displaynames>
@@ -679,6 +684,76 @@
           </displaynames>
           <Descriptions>
             <Description description="Days, weeks or months" languagecode="1033" />
+          </Descriptions>
+        </attribute>
+        <attribute PhysicalName="soap_kinds">
+          <Type>multiselectpicklist</Type>
+          <Name>soap_kinds</Name>
+          <LogicalName>soap_kinds</LogicalName>
+          <RequiredLevel>none</RequiredLevel>
+          <DisplayMask>ValidForAdvancedFind|ValidForForm|ValidForGrid</DisplayMask>
+          <ImeMode>auto</ImeMode>
+          <ValidForUpdateApi>1</ValidForUpdateApi>
+          <ValidForReadApi>1</ValidForReadApi>
+          <ValidForCreateApi>1</ValidForCreateApi>
+          <IsCustomField>1</IsCustomField>
+          <IsAuditEnabled>1</IsAuditEnabled>
+          <IsSecured>0</IsSecured>
+          <IntroducedVersion>1.0.0.82</IntroducedVersion>
+          <IsCustomizable>1</IsCustomizable>
+          <IsRenameable>1</IsRenameable>
+          <CanModifySearchSettings>1</CanModifySearchSettings>
+          <CanModifyRequirementLevelSettings>1</CanModifyRequirementLevelSettings>
+          <CanModifyAdditionalSettings>1</CanModifyAdditionalSettings>
+          <SourceType>0</SourceType>
+          <IsGlobalFilterEnabled>0</IsGlobalFilterEnabled>
+          <IsSortableEnabled>0</IsSortableEnabled>
+          <CanModifyGlobalFilterSettings>1</CanModifyGlobalFilterSettings>
+          <CanModifyIsSortableSettings>1</CanModifyIsSortableSettings>
+          <IsDataSourceSecret>0</IsDataSourceSecret>
+          <AutoNumberFormat></AutoNumberFormat>
+          <IsSearchable>0</IsSearchable>
+          <IsFilterable>0</IsFilterable>
+          <IsRetrievable>0</IsRetrievable>
+          <IsLocalizable>0</IsLocalizable>
+          <optionset Name="soap_fieldvisittype_soap_kinds">
+            <OptionSetType>picklist</OptionSetType>
+            <IntroducedVersion>1.0.0.82</IntroducedVersion>
+            <IsCustomizable>1</IsCustomizable>
+            <displaynames>
+              <displayname description="Kinds" languagecode="1033" />
+            </displaynames>
+            <Descriptions>
+              <Description description="Which activities offer this type" languagecode="1033" />
+            </Descriptions>
+            <options>
+              <option value="210560000" ExternalValue="" IsHidden="0">
+                <labels>
+                  <label description="Call" languagecode="1033" />
+                </labels>
+              </option>
+              <option value="210560001" ExternalValue="" IsHidden="0">
+                <labels>
+                  <label description="Visit" languagecode="1033" />
+                </labels>
+              </option>
+              <option value="210560002" ExternalValue="" IsHidden="0">
+                <labels>
+                  <label description="Meeting" languagecode="1033" />
+                </labels>
+              </option>
+              <option value="210560003" ExternalValue="" IsHidden="0">
+                <labels>
+                  <label description="Task" languagecode="1033" />
+                </labels>
+              </option>
+            </options>
+          </optionset>
+          <displaynames>
+            <displayname description="Kinds" languagecode="1033" />
+          </displaynames>
+          <Descriptions>
+            <Description description="Which activities offer this type" languagecode="1033" />
           </Descriptions>
         </attribute>
         <attribute PhysicalName="soap_meaningfulrequired">
@@ -819,6 +894,67 @@
           </displaynames>
           <Descriptions>
             <Description description="What the debrief asks for: its placeholder" languagecode="1033" />
+          </Descriptions>
+        </attribute>
+        <attribute PhysicalName="soap_review">
+          <Type>bit</Type>
+          <Name>soap_review</Name>
+          <LogicalName>soap_review</LogicalName>
+          <RequiredLevel>none</RequiredLevel>
+          <DisplayMask>ValidForAdvancedFind|ValidForForm|ValidForGrid</DisplayMask>
+          <ImeMode>auto</ImeMode>
+          <ValidForUpdateApi>1</ValidForUpdateApi>
+          <ValidForReadApi>1</ValidForReadApi>
+          <ValidForCreateApi>1</ValidForCreateApi>
+          <IsCustomField>1</IsCustomField>
+          <IsAuditEnabled>1</IsAuditEnabled>
+          <IsSecured>0</IsSecured>
+          <IntroducedVersion>1.0.0.82</IntroducedVersion>
+          <IsCustomizable>1</IsCustomizable>
+          <IsRenameable>1</IsRenameable>
+          <CanModifySearchSettings>1</CanModifySearchSettings>
+          <CanModifyRequirementLevelSettings>1</CanModifyRequirementLevelSettings>
+          <CanModifyAdditionalSettings>1</CanModifyAdditionalSettings>
+          <SourceType>0</SourceType>
+          <IsGlobalFilterEnabled>0</IsGlobalFilterEnabled>
+          <IsSortableEnabled>0</IsSortableEnabled>
+          <CanModifyGlobalFilterSettings>1</CanModifyGlobalFilterSettings>
+          <CanModifyIsSortableSettings>1</CanModifyIsSortableSettings>
+          <IsDataSourceSecret>0</IsDataSourceSecret>
+          <AutoNumberFormat></AutoNumberFormat>
+          <IsSearchable>0</IsSearchable>
+          <IsFilterable>0</IsFilterable>
+          <IsRetrievable>0</IsRetrievable>
+          <IsLocalizable>0</IsLocalizable>
+          <AppDefaultValue>0</AppDefaultValue>
+          <optionset Name="soap_fieldvisittype_soap_review">
+            <OptionSetType>bit</OptionSetType>
+            <IntroducedVersion>1.0.0.82</IntroducedVersion>
+            <IsCustomizable>1</IsCustomizable>
+            <displaynames>
+              <displayname description="Counts As A Review" languagecode="1033" />
+            </displaynames>
+            <Descriptions>
+              <Description description="Logging it counts as the account's business review" languagecode="1033" />
+            </Descriptions>
+            <options>
+              <option value="1" ExternalValue="" IsHidden="0">
+                <labels>
+                  <label description="Yes" languagecode="1033" />
+                </labels>
+              </option>
+              <option value="0" ExternalValue="" IsHidden="0">
+                <labels>
+                  <label description="No" languagecode="1033" />
+                </labels>
+              </option>
+            </options>
+          </optionset>
+          <displaynames>
+            <displayname description="Counts As A Review" languagecode="1033" />
+          </displaynames>
+          <Descriptions>
+            <Description description="Logging it counts as the account's business review" languagecode="1033" />
           </Descriptions>
         </attribute>
         <attribute PhysicalName="soap_sequence">

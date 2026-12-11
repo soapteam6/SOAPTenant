@@ -16,9 +16,12 @@
  * What it counts, in the signed-in person's own browser, as them: the
  * Approvals app's "Needs you" (soap-design-system/requestThread `needsMe`):
  *   1. requests in progress I filed whose turn is the requester's;
- *   2. requests in progress someone else filed, on the assignee's turn (none
- *      stored is the assignee's), with an active step that's mine by name or
- *      through a security role I hold.
+ *   2. requests in progress on the assignee's turn (none stored is the
+ *      assignee's), with an active step that's mine by name or through a
+ *      security role I hold: someone else's, or my own when I hold an
+ *      `adminRoles` role (the approvals settings row), since only an admin may
+ *      act on a request they filed (2026-12-06, the user: "the chip alert js
+ *      should show for all currently assigned to me").
  * Act on all and Read all never count (they'd light every request in the
  * org), nor a request still routing, nor the steps of someone away I decide
  * for (the Assigned view shows those, "Needs you" doesn't).
@@ -50,13 +53,21 @@
   /** requestThread.ts' TURN_VALUE. */
   var TURN_REQUESTER = 0;
   var TURN_ASSIGNEE = 1;
-  /** The menu item's label (the CRM sitemap's subarea_219737b4, "Approvals"); the first one found wins. */
-  var LABELS = ["Approvals"];
+  /**
+   * The menu item: the CRM sitemap's SubArea subarea_219737b4 (the Approvals app's web resource), found
+   * by that id first, which survives a rename and travels with the solution (UCI draws it as
+   * li#sitemap-entity-subarea_219737b4). Failing that, by its label; the first one found wins. The
+   * item was renamed "Approvals" → "Request" on 2026-12-03, and matching only the old label drew no chip.
+   */
+  var SUBAREA_ID = "subarea_219737b4";
+  var LABELS = ["Request", "Requests", "Approvals"];
   var POLL_MS = 30000;
   /** The least time between two counts, however many messages come. */
   var MIN_GAP_MS = 2000;
   /** What an app posts to window.top when what waits on the user may have changed. */
   var APPROVALS_CHANGED = "soap-approvals-changed";
+  /** soap_appsettings.soap_key of the approvals row (approvals.ts' APPROVALS_KEY), which holds `adminRoles`. */
+  var APPROVALS_KEY = "approvals";
   /** Request ids per read of the requests behind my steps (keeps the URL short). */
   var CHUNK = 40;
   var LOG = "[approvals badge]";
@@ -72,10 +83,29 @@
   }
 
   /**
+   * Whether I hold an `adminRoles` role (approvalEngine's isAdmin), read from
+   * the approvals settings row's JSON. No row, a row that doesn't parse, or a
+   * failed read: not an admin, which shows less, never more.
+   */
+  async function isAdminOf(query, roles) {
+    if (!roles.length) return false;
+    try {
+      var rows = await query("settings", { select: ["soap_configuration"], filter: "soap_key eq '" + APPROVALS_KEY + "' and statecode eq 0" });
+      var raw = rows && rows[0] && rows[0].soap_configuration;
+      var cfg = typeof raw === "string" ? JSON.parse(raw) : raw;
+      var admins = cfg && Array.isArray(cfg.adminRoles) ? cfg.adminRoles.map(guidOrNull).filter(Boolean) : [];
+      return roles.some(function (r) { return admins.indexOf(r) >= 0; });
+    } catch (e) {
+      return false;
+    }
+  }
+
+  /**
    * How many requests wait on me. `query(table, options)` returns every row:
-   * table "requests" (soap_approval) or "steps" (soap_approvalstep), options
-   * { select, filter }. `roleIds` are the security roles I hold. Returns
-   * { count, ids }: the requests, filed and assigned, each once.
+   * table "requests" (soap_approval), "steps" (soap_approvalstep) or
+   * "settings" (soap_appsettings), options { select, filter }. `roleIds` are
+   * the security roles I hold. Returns { count, ids }: the requests, filed and
+   * assigned, each once.
    */
   async function countWaiting(query, userId, roleIds) {
     var me = guidOrNull(userId);
@@ -92,7 +122,8 @@
       filter: "_createdby_value eq " + me + " and soap_status eq " + IN_PROGRESS + " and soap_turn eq " + TURN_REQUESTER,
     });
 
-    // 2. Someone else's, with an active step of mine, on the assignee's turn.
+    // 2. With an active step of mine, on the assignee's turn: someone else's, or (an admin) my own too.
+    var admin = await isAdminOf(query, roles);
     var who = ["_soap_assignee_value eq " + me].concat(roles.map(function (r) { return "soap_assigneeroleid eq '" + r + "'"; }));
     var steps = await query("steps", {
       select: ["_soap_approval_value"],
@@ -111,7 +142,7 @@
         filter:
           "soap_status eq " + IN_PROGRESS +
           " and (soap_turn eq " + TURN_ASSIGNEE + " or soap_turn eq null)" +
-          " and _createdby_value ne " + me +
+          (admin ? "" : " and _createdby_value ne " + me) +
           " and (" + some.join(" or ") + ")",
       });
       assigned = assigned.concat(rows);
@@ -141,7 +172,7 @@
 
   // ---- in the CRM ---------------------------------------------------------------
 
-  var TABLES = { requests: "soap_approval", steps: "soap_approvalstep" };
+  var TABLES = { requests: "soap_approval", steps: "soap_approvalstep", settings: "soap_appsettings" };
 
   /** Xrm.WebApi as countWaiting's query, following the pages. */
   function xrmQuery(xrm) {
@@ -162,9 +193,17 @@
     return (el.getAttribute("aria-label") || el.getAttribute("title") || el.textContent || "").replace(/\s+/g, " ").trim();
   }
 
-  /** The left menu's items, and the one that's Approvals. */
+  function idOf(el) {
+    return String(el.id || el.getAttribute("id") || el.getAttribute("data-id") || "").toLowerCase();
+  }
+
+  /** The left menu's items, and the one that's Approvals: by its SubArea id, else by label. */
   function findItem(doc) {
     var items = Array.prototype.slice.call(doc.querySelectorAll('[role="treeitem"], li[id^="sitemap-entity"]'));
+    for (var k = 0; k < items.length; k++) {
+      var id = idOf(items[k]);
+      if (id === SUBAREA_ID || id.slice(-(SUBAREA_ID.length + 1)) === "-" + SUBAREA_ID) return { item: items[k], items: items };
+    }
     for (var l = 0; l < LABELS.length; l++) {
       for (var i = 0; i < items.length; i++) {
         if (labelOf(items[i]).toLowerCase() === LABELS[l].toLowerCase()) return { item: items[i], items: items };

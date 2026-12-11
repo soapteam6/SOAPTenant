@@ -339,32 +339,92 @@
                     "body": [
                       {
                         "type": "TextBlock",
-                        "text": "@{if(empty(items('Each_person')?['for']), 'Waiting on you', concat('For ', first(split(items('Each_person')?['for'], ' '))))}",
+                        "text": "@{if(empty(items('Each_person')?['for']), 'WAITING ON YOU', toUpper(concat('For ', first(split(items('Each_person')?['for'], ' ')))))}",
+                        "wrap": true,
                         "weight": "Bolder",
-                        "color": "Warning",
-                        "size": "Small"
+                        "size": "Small",
+                        "color": "Warning"
                       },
                       {
                         "type": "TextBlock",
                         "text": "@{outputs('Get_request')?['body/soap_name']}",
+                        "wrap": true,
                         "weight": "Bolder",
-                        "size": "Medium",
-                        "wrap": true
+                        "size": "Large",
+                        "spacing": "None"
                       },
                       {
-                        "type": "FactSet",
-                        "facts": [
+                        "type": "TextBlock",
+                        "text": "@{if(empty(items('Each_person')?['for']), concat(triggerOutputs()?['body/soap_stagename'], ' is waiting on you.'), concat(triggerOutputs()?['body/soap_stagename'], ' is waiting on ', first(split(items('Each_person')?['for'], ' ')), '.'))}",
+                        "wrap": true,
+                        "spacing": "Small"
+                      },
+                      {
+                        "type": "ColumnSet",
+                        "spacing": "Medium",
+                        "columns": [
                           {
-                            "title": "Change",
-                            "value": "@{outputs('Get_request')?['body/soap_summary']}"
+                            "type": "Column",
+                            "width": "stretch",
+                            "items": [
+                              {
+                                "type": "TextBlock",
+                                "text": "Change",
+                                "wrap": true,
+                                "isSubtle": true,
+                                "size": "Small"
+                              },
+                              {
+                                "type": "TextBlock",
+                                "text": "@{outputs('Get_request')?['body/soap_summary']}",
+                                "wrap": true,
+                                "spacing": "None"
+                              }
+                            ]
                           },
                           {
-                            "title": "Stage",
-                            "value": "@{triggerOutputs()?['body/soap_stagename']}"
-                          },
+                            "type": "Column",
+                            "width": "stretch",
+                            "items": [
+                              {
+                                "type": "TextBlock",
+                                "text": "Requested by",
+                                "wrap": true,
+                                "isSubtle": true,
+                                "size": "Small"
+                              },
+                              {
+                                "type": "TextBlock",
+                                "text": "@{outputs('Get_request')?['body/_createdby_value@OData.Community.Display.V1.FormattedValue']}",
+                                "wrap": true,
+                                "spacing": "None"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "type": "ColumnSet",
+                        "spacing": "Small",
+                        "columns": [
                           {
-                            "title": "Due",
-                            "value": "@{if(empty(string(coalesce(triggerOutputs()?['body/soap_dueon'], ''))), '', formatDateTime(convertTimeZone(triggerOutputs()?['body/soap_dueon'], 'UTC', outputs('Zone')), 'ddd d MMM, h:mm tt'))}"
+                            "type": "Column",
+                            "width": "stretch",
+                            "items": [
+                              {
+                                "type": "TextBlock",
+                                "text": "Due",
+                                "wrap": true,
+                                "isSubtle": true,
+                                "size": "Small"
+                              },
+                              {
+                                "type": "TextBlock",
+                                "text": "@{if(empty(string(coalesce(triggerOutputs()?['body/soap_dueon'], ''))), '', formatDateTime(convertTimeZone(triggerOutputs()?['body/soap_dueon'], 'UTC', outputs('Zone')), 'ddd d MMM, h:mm tt'))}",
+                                "wrap": true,
+                                "spacing": "None"
+                              }
+                            ]
                           }
                         ]
                       },
@@ -373,7 +433,8 @@
                         "text": "@{if(empty(items('Each_person')?['for']), 'You can decide here because you''re the approver at this stage.', concat('You can decide this for ', items('Each_person')?['for'], ' while they''re away. They can too; the first answer counts.'))}",
                         "wrap": true,
                         "isSubtle": true,
-                        "size": "Small"
+                        "size": "Small",
+                        "spacing": "Medium"
                       }
                     ],
                     "actions": [
@@ -382,7 +443,8 @@
                         "title": "Approve",
                         "data": {
                           "action": "approve"
-                        }
+                        },
+                        "style": "positive"
                       },
                       {
                         "type": "Action.ShowCard",
@@ -406,7 +468,8 @@
                               "title": "Send and reject",
                               "data": {
                                 "action": "reject"
-                              }
+                              },
+                              "style": "destructive"
                             }
                           ]
                         }

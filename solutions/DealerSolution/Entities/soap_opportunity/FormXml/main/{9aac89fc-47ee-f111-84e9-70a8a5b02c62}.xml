@@ -1,0 +1,94 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<forms xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <systemform>
+    <formid>{9aac89fc-47ee-f111-84e9-70a8a5b02c62}</formid>
+    <IntroducedVersion>1.0.0.76</IntroducedVersion>
+    <FormPresentation>0</FormPresentation>
+    <FormActivationState>1</FormActivationState>
+    <form shownavigationbar="false">
+      <tabs>
+        <tab name="tab_app" id="{a5925044-eb17-4e4e-b73a-8fe9662232da}" IsUserDefined="1" showlabel="false" expanded="true" verticallayout="true">
+          <labels>
+            <label description="Deal" languagecode="1033" />
+          </labels>
+          <columns>
+            <column width="100%">
+              <sections>
+                <section name="section_app" id="{4122ca48-5e0c-4df2-8888-1974081094b2}" IsUserDefined="1" showlabel="false" showbar="false" columns="1">
+                  <labels>
+                    <label description="Deal" languagecode="1033" />
+                  </labels>
+                  <rows>
+                    <row>
+                      <cell id="{8142251c-3655-4bc6-9c29-6c357b0b09dd}" showlabel="false" colspan="1" rowspan="20" auto="true">
+                        <labels>
+                          <label description="Opportunity View" languagecode="1033" />
+                        </labels>
+                        <control id="WebResource_app" classid="{9FDF5F91-88B1-47f4-AD53-C11EFC01A01D}">
+                          <parameters>
+                            <Url>soap_opportunity_view_html</Url>
+                            <PassParameters>true</PassParameters>
+                            <Security>false</Security>
+                            <Scrolling>no</Scrolling>
+                            <Border>false</Border>
+                            <ShowOnMobileClient>true</ShowOnMobileClient>
+                            <WebResourceId>{475b97f0-3483-f111-ab0f-6045bd05bb6f}</WebResourceId>
+                          </parameters>
+                        </control>
+                      </cell>
+                    </row>
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                  </rows>
+                </section>
+              </sections>
+            </column>
+          </columns>
+        </tab>
+      </tabs>
+      <header id="{ac8f9d49-57f1-448c-b0ff-3c9b4e13b606}" celllabelposition="Top" columns="111" labelwidth="115" celllabelalignment="Left">
+        <rows>
+          <row />
+        </rows>
+      </header>
+      <DisplayConditions Order="0" FallbackForm="false">
+        <Everyone />
+      </DisplayConditions>
+      <formLibraries>
+        <Library name="soap_record_to_app.js" libraryUniqueId="{624672be-a8d5-4fc9-b1c1-d1ada5e6554d}" />
+      </formLibraries>
+      <events>
+        <event name="onload" application="false" active="true">
+          <Handlers>
+            <Handler functionName="SoapRecordToApp.onLoad" libraryName="soap_record_to_app.js" handlerUniqueId="{a4bbc8ce-53c3-45f0-9cfc-c706df695880}" enabled="true" parameters="'soap_opportunity_view_html'" passExecutionContext="true" />
+          </Handlers>
+        </event>
+      </events>
+    </form>
+    <IsCustomizable>1</IsCustomizable>
+    <CanBeDeleted>1</CanBeDeleted>
+    <LocalizedNames>
+      <LocalizedName description="Deal (app)" languagecode="1033" />
+    </LocalizedNames>
+    <Descriptions>
+      <Description description="Opportunity View full page: the header search and every deal link open the app." languagecode="1033" />
+    </Descriptions>
+  </systemform>
+</forms>

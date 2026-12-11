@@ -1,12 +1,12 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<ImportExportXml version="9.2.26103.175" SolutionPackageVersion="9.2" languagecode="1033" generatedBy="CrmLive" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" OrganizationVersion="9.2.26103.175" OrganizationSchemaType="Standard" CRMServerServiceabilityVersion="9.2.26103.00175">
+<ImportExportXml version="9.2.26104.168" SolutionPackageVersion="9.2" languagecode="1033" generatedBy="CrmLive" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" OrganizationVersion="9.2.26104.168" OrganizationSchemaType="Standard" CRMServerServiceabilityVersion="9.2.26104.00168">
   <SolutionManifest>
     <UniqueName>DealerSolution</UniqueName>
     <LocalizedNames>
       <LocalizedName description="SoapSolution" languagecode="1033" />
     </LocalizedNames>
     <Descriptions />
-    <Version>1.0.0.76</Version>
+    <Version>1.0.0.83</Version>
     <Managed>0</Managed>
     <Publisher>
       <UniqueName>Soap</UniqueName>
@@ -85,6 +85,8 @@
       <RootComponent type="1" schemaName="phonecall" behavior="2" />
       <RootComponent type="1" schemaName="soap_accessory" behavior="0" />
       <RootComponent type="1" schemaName="soap_accountcompinfo" behavior="0" />
+      <RootComponent type="1" schemaName="soap_activityoutcome" behavior="0" />
+      <RootComponent type="1" schemaName="soap_activitysequence" behavior="0" />
       <RootComponent type="1" schemaName="soap_approval" behavior="0" />
       <RootComponent type="1" schemaName="soap_approvalact" behavior="0" />
       <RootComponent type="1" schemaName="soap_approvalmessage" behavior="0" />
@@ -94,6 +96,7 @@
       <RootComponent type="1" schemaName="soap_asset" behavior="0" />
       <RootComponent type="1" schemaName="soap_associatedcontact" behavior="0" />
       <RootComponent type="1" schemaName="soap_brand" behavior="0" />
+      <RootComponent type="1" schemaName="soap_commentlike" behavior="0" />
       <RootComponent type="1" schemaName="soap_competitor" behavior="0" />
       <RootComponent type="1" schemaName="soap_contact" behavior="0" />
       <RootComponent type="1" schemaName="soap_contactrole" behavior="0" />
@@ -107,6 +110,7 @@
       <RootComponent type="1" schemaName="soap_discountpromotion" behavior="0" />
       <RootComponent type="1" schemaName="soap_documenttemplate" behavior="0" />
       <RootComponent type="1" schemaName="soap_documenttype" behavior="0" />
+      <RootComponent type="1" schemaName="soap_emailtemplate" behavior="0" />
       <RootComponent type="1" schemaName="soap_equipment" behavior="0" />
       <RootComponent type="1" schemaName="soap_fieldvisit" behavior="0" />
       <RootComponent type="1" schemaName="soap_fieldvisittype" behavior="0" />
@@ -154,6 +158,7 @@
       <RootComponent type="1" schemaName="soap_productgrouptype" behavior="0" />
       <RootComponent type="1" schemaName="soap_productline" behavior="0" />
       <RootComponent type="1" schemaName="soap_productpropertytype" behavior="0" />
+      <RootComponent type="1" schemaName="soap_queuesnooze" behavior="0" />
       <RootComponent type="1" schemaName="soap_quote" behavior="0" />
       <RootComponent type="1" schemaName="soap_quotedetail" behavior="0" />
       <RootComponent type="1" schemaName="soap_quoteproductline" behavior="0" />
@@ -164,6 +169,9 @@
       <RootComponent type="1" schemaName="soap_salesorderdetail" behavior="0" />
       <RootComponent type="1" schemaName="soap_salesorderproductline" behavior="0" />
       <RootComponent type="1" schemaName="soap_salesstage" behavior="0" />
+      <RootComponent type="1" schemaName="soap_salesteam" behavior="0" />
+      <RootComponent type="1" schemaName="soap_salesteammember" behavior="0" />
+      <RootComponent type="1" schemaName="soap_sequencerun" behavior="0" />
       <RootComponent type="1" schemaName="soap_serviceagreement" behavior="0" />
       <RootComponent type="1" schemaName="soap_servicecall" behavior="0" />
       <RootComponent type="1" schemaName="soap_serviceclass" behavior="0" />
@@ -180,6 +188,7 @@
       <RootComponent type="1" schemaName="soap_specialbin" behavior="0" />
       <RootComponent type="1" schemaName="soap_specialitem" behavior="0" />
       <RootComponent type="1" schemaName="soap_territory" behavior="0" />
+      <RootComponent type="1" schemaName="soap_userappstate" behavior="0" />
       <RootComponent type="1" schemaName="soap_zipcode" behavior="0" />
       <RootComponent type="1" schemaName="systemuser" behavior="1" />
       <RootComponent type="1" schemaName="tag" behavior="1" />
@@ -208,6 +217,7 @@
       <RootComponent type="29" id="{7243dc80-62bb-f111-aaae-70a8a5b02c62}" behavior="0" />
       <RootComponent type="29" id="{7c34b2ed-cfd5-f111-a05d-70a8a5b02195}" behavior="0" />
       <RootComponent type="29" id="{82a93ee9-4f06-4df4-a58d-862221f2ee3a}" behavior="0" />
+      <RootComponent type="29" id="{8da2dbfe-70f1-f111-84eb-70a8a5b02c62}" behavior="0" />
       <RootComponent type="29" id="{a03e426a-6186-f111-ab0f-6045bd05bb6f}" behavior="0" />
       <RootComponent type="29" id="{a559d7c5-cfd5-f111-a05d-70a8a5b02c62}" behavior="0" />
       <RootComponent type="29" id="{ac794483-a781-f111-ab0e-00224806fd03}" behavior="0" />
@@ -218,6 +228,7 @@
       <RootComponent type="29" id="{d343da80-34b9-f111-aaac-70a8a5b02d7a}" behavior="0" />
       <RootComponent type="29" id="{d6234842-64bb-f111-aaae-70a8a5b02d7a}" behavior="0" />
       <RootComponent type="29" id="{dd6d80fd-35db-f111-84ea-70a8a5b02d7a}" behavior="0" />
+      <RootComponent type="29" id="{def3f99e-7bf3-f111-84eb-70a8a5b02195}" behavior="0" />
       <RootComponent type="29" id="{e291434b-b2ab-f111-aaac-70a8a5b02c62}" behavior="0" />
       <RootComponent type="29" id="{f1d0685a-67bb-f111-aaae-70a8a5b02c62}" behavior="0" />
       <RootComponent type="300" schemaName="cr0b4_configuratorcanvasapp_67512" behavior="0" />
@@ -236,6 +247,7 @@
       <RootComponent type="300" schemaName="soap_quoteviewcodeapp_02b73" behavior="0" />
       <RootComponent type="300" schemaName="soap_repforecastdashboard_516d8" behavior="0" />
       <RootComponent type="300" schemaName="soap_reporthubcodeapp_fbb98" behavior="0" />
+      <RootComponent type="372" id="{eeefb42a-45db-f111-84ea-70a8a5b02d7a}" schemaName="new_soap-20address-20suggestions" behavior="0" />
       <RootComponent type="401" id="{65c59f03-7379-4659-ad1d-b1a039a57e04}" behavior="0" />
       <RootComponent type="401" id="{7a8f8b48-bcc0-4e56-a957-b11e1d63fb81}" behavior="0" />
       <RootComponent type="431" schemaName="soap_brand soap_brandimage" behavior="0" />
@@ -250,6 +262,7 @@
       <RootComponent type="61" schemaName="soap_account.js" behavior="0" />
       <RootComponent type="61" schemaName="soap_accountcompinfo_icon.svg" behavior="0" />
       <RootComponent type="61" schemaName="soap_accountcompinfo.js" behavior="0" />
+      <RootComponent type="61" schemaName="soap_activity_manager_html" behavior="0" />
       <RootComponent type="61" schemaName="soap_AddIn" behavior="0" />
       <RootComponent type="61" schemaName="soap_approvals_html" behavior="0" />
       <RootComponent type="61" schemaName="soap_approvalsbadge.js" behavior="0" />
@@ -323,6 +336,7 @@
       <RootComponent type="61" schemaName="soap_quote.js" behavior="0" />
       <RootComponent type="61" schemaName="soap_quotedetail_icon.svg" behavior="0" />
       <RootComponent type="61" schemaName="soap_quoteproductline_icon.svg" behavior="0" />
+      <RootComponent type="61" schemaName="soap_record_to_app.js" behavior="0" />
       <RootComponent type="61" schemaName="soap_report_hub_html" behavior="0" />
       <RootComponent type="61" schemaName="soap_salesorder_icon.svg" behavior="0" />
       <RootComponent type="61" schemaName="soap_salesstage_icon.svg" behavior="0" />
@@ -407,30 +421,6 @@
         <Dependent type="1" schemaName="team" displayName="Team" />
       </MissingDependency>
       <MissingDependency>
-        <Required type="372" schemaName="new_soap-20address-20suggestions" displayName="SOAP Address Suggestions" solution="Active" id="{eeefb42a-45db-f111-84ea-70a8a5b02d7a}" />
-        <Dependent type="300" schemaName="soap_accountview_633c2" displayName="Account View" />
-      </MissingDependency>
-      <MissingDependency>
-        <Required type="372" schemaName="new_soap-20address-20suggestions" displayName="SOAP Address Suggestions" solution="Active" id="{eeefb42a-45db-f111-84ea-70a8a5b02d7a}" />
-        <Dependent type="300" schemaName="soap_fieldvisit_44432" displayName="Field Visit" />
-      </MissingDependency>
-      <MissingDependency>
-        <Required type="372" schemaName="new_soap-20address-20suggestions" displayName="SOAP Address Suggestions" solution="Active" id="{eeefb42a-45db-f111-84ea-70a8a5b02d7a}" />
-        <Dependent type="300" schemaName="soap_opportunityview_28fed" displayName="Opportunity View" />
-      </MissingDependency>
-      <MissingDependency>
-        <Required type="372" schemaName="new_soap-20address-20suggestions" displayName="SOAP Address Suggestions" solution="Active" id="{eeefb42a-45db-f111-84ea-70a8a5b02d7a}" />
-        <Dependent type="300" schemaName="soap_ordermanager_3642f" displayName="Order Manager" />
-      </MissingDependency>
-      <MissingDependency>
-        <Required type="372" schemaName="new_soap-20address-20suggestions" displayName="SOAP Address Suggestions" solution="Active" id="{eeefb42a-45db-f111-84ea-70a8a5b02d7a}" />
-        <Dependent type="300" schemaName="soap_quoteviewcodeapp_02b73" displayName="QuoteViewCodeApp" />
-      </MissingDependency>
-      <MissingDependency>
-        <Required type="372" schemaName="new_soap-20address-20suggestions" displayName="SOAP Address Suggestions" solution="Active" id="{eeefb42a-45db-f111-84ea-70a8a5b02d7a}" />
-        <Dependent type="connectionreference" displayName="soap_azuremapsaddress" id.connectionreferencelogicalname="soap_azuremapsaddress" />
-      </MissingDependency>
-      <MissingDependency>
         <Required type="60" displayName="account contact card" parentDisplayName="Contact" solution="msdynce_AppCommon (9.0.4.0066)" id="{29de27bc-a257-4f29-99cf-bab4a84e688f}">
           <package appName="msdynce_AppCommon" version="9.0.26092.10001">msdynce_AppCommonAnchor (9.0.26092.10001)</package>
         </Required>
@@ -461,62 +451,62 @@
         <Dependent type="60" displayName="Account (admin)" parentDisplayName="Account" id="{31a17e05-2dbe-f111-aaae-70a8a5b02c62}" />
       </MissingDependency>
       <MissingDependency>
-        <Required type="61" schemaName="mspp_settings.svg" displayName="mspp_settings.svg" solution="PowerPages_AppResources (1.0.2608.8)">
-          <package appName="Power Pages Core Package" version="1.1.2605.269">PowerPages_Core (1.1.2605.269)</package>
+        <Required type="61" schemaName="mspp_settings.svg" displayName="mspp_settings.svg" solution="PowerPages_AppResources (1.0.2610.0)">
+          <package appName="Power Pages Core Package" version="1.1.2610.280">PowerPages_Core (1.1.2610.280)</package>
         </Required>
         <Dependent type="62" schemaName="soap_CRM" />
       </MissingDependency>
       <MissingDependency>
-        <Required type="66" schemaName="MscrmControls.Canvas.CanvasControl" displayName="MscrmControls.Canvas.CanvasControl" solution="BaseCustomControlsCore (9.0.2610.3003)">
-          <package appName="Base Custom Controls" version="9.0.2610.3003">BaseCustomControlsCore (9.0.2610.3003)</package>
+        <Required type="66" schemaName="MscrmControls.Canvas.CanvasControl" displayName="MscrmControls.Canvas.CanvasControl" solution="BaseCustomControlsCore (9.0.2610.4004)">
+          <package appName="Base Custom Controls" version="9.0.2610.4004">BaseCustomControlsCore (9.0.2610.4004)</package>
         </Required>
         <Dependent type="60" displayName="Information" parentDisplayName="Quote" id="{4330b64a-d09c-4958-839d-1d63e26b6d2b}" />
       </MissingDependency>
       <MissingDependency>
-        <Required type="66" schemaName="MscrmControls.CardFeedContainer.CardFeedContainer" displayName="MscrmControls.CardFeedContainer.CardFeedContainer" solution="BaseCustomControlsCore (9.0.2610.3003)">
-          <package appName="Base Custom Controls" version="9.0.2610.3003">BaseCustomControlsCore (9.0.2610.3003)</package>
+        <Required type="66" schemaName="MscrmControls.CardFeedContainer.CardFeedContainer" displayName="MscrmControls.CardFeedContainer.CardFeedContainer" solution="BaseCustomControlsCore (9.0.2610.4004)">
+          <package appName="Base Custom Controls" version="9.0.2610.4004">BaseCustomControlsCore (9.0.2610.4004)</package>
         </Required>
         <Dependent type="60" displayName="Account (admin)" parentDisplayName="Account" id="{31a17e05-2dbe-f111-aaae-70a8a5b02c62}" />
       </MissingDependency>
       <MissingDependency>
-        <Required type="66" schemaName="MscrmControls.CardFeedContainer.CardFeedContainer" displayName="MscrmControls.CardFeedContainer.CardFeedContainer" solution="BaseCustomControlsCore (9.0.2610.3003)">
-          <package appName="Base Custom Controls" version="9.0.2610.3003">BaseCustomControlsCore (9.0.2610.3003)</package>
+        <Required type="66" schemaName="MscrmControls.CardFeedContainer.CardFeedContainer" displayName="MscrmControls.CardFeedContainer.CardFeedContainer" solution="BaseCustomControlsCore (9.0.2610.4004)">
+          <package appName="Base Custom Controls" version="9.0.2610.4004">BaseCustomControlsCore (9.0.2610.4004)</package>
         </Required>
         <Dependent type="60" displayName="Account" parentDisplayName="Account" id="{8448b78f-8f42-454e-8e2a-f8196b0419af}" />
       </MissingDependency>
       <MissingDependency>
-        <Required type="66" schemaName="MscrmControls.FieldControls.ToggleControl" displayName="MscrmControls.FieldControls.ToggleControl" solution="BaseCustomControlsCore (9.0.2610.3003)">
-          <package appName="Base Custom Controls" version="9.0.2610.3003">BaseCustomControlsCore (9.0.2610.3003)</package>
+        <Required type="66" schemaName="MscrmControls.FieldControls.ToggleControl" displayName="MscrmControls.FieldControls.ToggleControl" solution="BaseCustomControlsCore (9.0.2610.4004)">
+          <package appName="Base Custom Controls" version="9.0.2610.4004">BaseCustomControlsCore (9.0.2610.4004)</package>
         </Required>
         <Dependent type="60" displayName="Information" parentDisplayName="Sales Order" id="{10e9ec36-6add-4a66-99c4-749e2b2904c1}" />
       </MissingDependency>
       <MissingDependency>
-        <Required type="66" schemaName="MscrmControls.FieldControls.ToggleControl" displayName="MscrmControls.FieldControls.ToggleControl" solution="BaseCustomControlsCore (9.0.2610.3003)">
-          <package appName="Base Custom Controls" version="9.0.2610.3003">BaseCustomControlsCore (9.0.2610.3003)</package>
+        <Required type="66" schemaName="MscrmControls.FieldControls.ToggleControl" displayName="MscrmControls.FieldControls.ToggleControl" solution="BaseCustomControlsCore (9.0.2610.4004)">
+          <package appName="Base Custom Controls" version="9.0.2610.4004">BaseCustomControlsCore (9.0.2610.4004)</package>
         </Required>
         <Dependent type="60" displayName="Account (admin)" parentDisplayName="Account" id="{31a17e05-2dbe-f111-aaae-70a8a5b02c62}" />
       </MissingDependency>
       <MissingDependency>
-        <Required type="66" schemaName="MscrmControls.FieldControls.ToggleControl" displayName="MscrmControls.FieldControls.ToggleControl" solution="BaseCustomControlsCore (9.0.2610.3003)">
-          <package appName="Base Custom Controls" version="9.0.2610.3003">BaseCustomControlsCore (9.0.2610.3003)</package>
+        <Required type="66" schemaName="MscrmControls.FieldControls.ToggleControl" displayName="MscrmControls.FieldControls.ToggleControl" solution="BaseCustomControlsCore (9.0.2610.4004)">
+          <package appName="Base Custom Controls" version="9.0.2610.4004">BaseCustomControlsCore (9.0.2610.4004)</package>
         </Required>
         <Dependent type="60" displayName="Information" parentDisplayName="Quote" id="{4330b64a-d09c-4958-839d-1d63e26b6d2b}" />
       </MissingDependency>
       <MissingDependency>
-        <Required type="66" schemaName="MscrmControls.FieldControls.ToggleControl" displayName="MscrmControls.FieldControls.ToggleControl" solution="BaseCustomControlsCore (9.0.2610.3003)">
-          <package appName="Base Custom Controls" version="9.0.2610.3003">BaseCustomControlsCore (9.0.2610.3003)</package>
+        <Required type="66" schemaName="MscrmControls.FieldControls.ToggleControl" displayName="MscrmControls.FieldControls.ToggleControl" solution="BaseCustomControlsCore (9.0.2610.4004)">
+          <package appName="Base Custom Controls" version="9.0.2610.4004">BaseCustomControlsCore (9.0.2610.4004)</package>
         </Required>
         <Dependent type="60" displayName="Account" parentDisplayName="Account" id="{8448b78f-8f42-454e-8e2a-f8196b0419af}" />
       </MissingDependency>
       <MissingDependency>
-        <Required type="66" schemaName="MscrmControls.ModelForm.ModelFormControl" displayName="MscrmControls.ModelForm.ModelFormControl" solution="BaseCustomControlsCore (9.0.2610.3003)">
-          <package appName="Base Custom Controls" version="9.0.2610.3003">BaseCustomControlsCore (9.0.2610.3003)</package>
+        <Required type="66" schemaName="MscrmControls.ModelForm.ModelFormControl" displayName="MscrmControls.ModelForm.ModelFormControl" solution="BaseCustomControlsCore (9.0.2610.4004)">
+          <package appName="Base Custom Controls" version="9.0.2610.4004">BaseCustomControlsCore (9.0.2610.4004)</package>
         </Required>
         <Dependent type="60" displayName="Account (admin)" parentDisplayName="Account" id="{31a17e05-2dbe-f111-aaae-70a8a5b02c62}" />
       </MissingDependency>
       <MissingDependency>
-        <Required type="66" schemaName="MscrmControls.ModelForm.ModelFormControl" displayName="MscrmControls.ModelForm.ModelFormControl" solution="BaseCustomControlsCore (9.0.2610.3003)">
-          <package appName="Base Custom Controls" version="9.0.2610.3003">BaseCustomControlsCore (9.0.2610.3003)</package>
+        <Required type="66" schemaName="MscrmControls.ModelForm.ModelFormControl" displayName="MscrmControls.ModelForm.ModelFormControl" solution="BaseCustomControlsCore (9.0.2610.4004)">
+          <package appName="Base Custom Controls" version="9.0.2610.4004">BaseCustomControlsCore (9.0.2610.4004)</package>
         </Required>
         <Dependent type="60" displayName="Account" parentDisplayName="Account" id="{8448b78f-8f42-454e-8e2a-f8196b0419af}" />
       </MissingDependency>

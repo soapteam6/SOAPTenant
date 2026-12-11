@@ -1,0 +1,990 @@
+{
+  "properties": {
+    "connectionReferences": {
+      "shared_commondataserviceforapps": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "soap_sharedcommondataserviceforapps_080f2"
+        },
+        "api": {
+          "name": "shared_commondataserviceforapps"
+        }
+      },
+      "shared_office365": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "soap_sharedoffice365_bsrch"
+        },
+        "api": {
+          "name": "shared_office365"
+        }
+      }
+    },
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        },
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        }
+      },
+      "triggers": {
+        "Recurrence": {
+          "type": "Recurrence",
+          "recurrence": {
+            "frequency": "Hour",
+            "interval": 1
+          },
+          "runtimeConfiguration": {
+            "concurrency": {
+              "runs": 1
+            }
+          }
+        }
+      },
+      "actions": {
+        "Init_sent": {
+          "type": "InitializeVariable",
+          "inputs": {
+            "variables": [
+              {
+                "name": "Sent",
+                "type": "array",
+                "value": []
+              }
+            ]
+          },
+          "runAfter": {}
+        },
+        "Init_due_map": {
+          "type": "InitializeVariable",
+          "inputs": {
+            "variables": [
+              {
+                "name": "DueMap",
+                "type": "object",
+                "value": {}
+              }
+            ]
+          },
+          "runAfter": {
+            "Init_sent": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Now_ticks": {
+          "type": "Compose",
+          "inputs": "@ticks(utcNow())",
+          "runAfter": {
+            "Init_due_map": [
+              "Succeeded"
+            ]
+          }
+        },
+        "List_work_hours": {
+          "type": "OpenApiConnection",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_commondataserviceforapps",
+              "operationId": "ListRecords",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+            },
+            "parameters": {
+              "entityName": "soap_appsettingses",
+              "$filter": "soap_key eq 'work-hours' and statecode eq 0",
+              "$orderby": "createdon asc",
+              "$top": 1
+            },
+            "authentication": "@parameters('$authentication')"
+          },
+          "runAfter": {
+            "Now_ticks": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Zone": {
+          "type": "Compose",
+          "inputs": "@coalesce(json('{\"UTC\":\"UTC\",\"Etc_UTC\":\"UTC\",\"America_Los_Angeles\":\"Pacific Standard Time\",\"America_Phoenix\":\"US Mountain Standard Time\",\"America_Denver\":\"Mountain Standard Time\",\"America_Boise\":\"Mountain Standard Time\",\"America_Chicago\":\"Central Standard Time\",\"America_New_York\":\"Eastern Standard Time\",\"America_Detroit\":\"Eastern Standard Time\",\"America_Indiana_Indianapolis\":\"Eastern Standard Time\",\"America_Anchorage\":\"Alaskan Standard Time\",\"Pacific_Honolulu\":\"Hawaiian Standard Time\"}')?[replace(string(coalesce(json(coalesce(first(outputs('List_work_hours')?['body/value'])?['soap_configuration'], '{}'))?['timeZone'], '')), '/', '_')], 'UTC')",
+          "runAfter": {
+            "List_work_hours": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Today": {
+          "type": "Compose",
+          "inputs": "@formatDateTime(convertTimeZone(utcNow(), 'UTC', outputs('Zone')), 'yyyy-MM-dd')",
+          "runAfter": {
+            "Zone": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Local_now": {
+          "type": "Compose",
+          "inputs": "@convertTimeZone(utcNow(), 'UTC', outputs('Zone'))",
+          "runAfter": {
+            "Today": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Hour": {
+          "type": "Compose",
+          "inputs": "@formatDateTime(outputs('Local_now'), 'HH')",
+          "runAfter": {
+            "Local_now": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Weekday": {
+          "type": "Compose",
+          "inputs": "@dayOfWeek(outputs('Local_now'))",
+          "runAfter": {
+            "Hour": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Work_days": {
+          "type": "Compose",
+          "inputs": "@if(greater(length(coalesce(json(coalesce(first(outputs('List_work_hours')?['body/value'])?['soap_configuration'], '{}'))?['days'], json('[]'))), 0), json(coalesce(first(outputs('List_work_hours')?['body/value'])?['soap_configuration'], '{}'))?['days'], createArray(1, 2, 3, 4, 5))",
+          "runAfter": {
+            "Weekday": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Holiday": {
+          "type": "Compose",
+          "inputs": "@contains(string(coalesce(json(coalesce(first(outputs('List_work_hours')?['body/value'])?['soap_configuration'], '{}'))?['holidays'], json('[]'))), concat('\"', outputs('Today'), '\"'))",
+          "runAfter": {
+            "Work_days": [
+              "Succeeded"
+            ]
+          }
+        },
+        "List_notify": {
+          "type": "OpenApiConnection",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_commondataserviceforapps",
+              "operationId": "ListRecords",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+            },
+            "parameters": {
+              "entityName": "soap_appsettingses",
+              "$filter": "soap_key eq 'approval-notifications' and statecode eq 0",
+              "$orderby": "createdon asc",
+              "$top": 1
+            },
+            "authentication": "@parameters('$authentication')"
+          },
+          "runAfter": {
+            "Holiday": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Summary_rule": {
+          "type": "Compose",
+          "inputs": "@coalesce(json(coalesce(first(outputs('List_notify')?['body/value'])?['soap_configuration'], '{}'))?['summary'], json('{}'))",
+          "runAfter": {
+            "List_notify": [
+              "Succeeded"
+            ]
+          }
+        },
+        "List_global_settings": {
+          "type": "OpenApiConnection",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_commondataserviceforapps",
+              "operationId": "ListRecords",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+            },
+            "parameters": {
+              "entityName": "soap_appsettingses",
+              "$filter": "soap_key eq 'approvals' and statecode eq 0",
+              "$orderby": "createdon asc",
+              "$top": 1
+            },
+            "authentication": "@parameters('$authentication')"
+          },
+          "runAfter": {
+            "Summary_rule": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Global": {
+          "type": "Compose",
+          "inputs": "@json(coalesce(first(outputs('List_global_settings')?['body/value'])?['soap_configuration'], '{\"notify\":{\"email\":true,\"teams\":true},\"groups\":[]}'))",
+          "runAfter": {
+            "List_global_settings": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Time_for_summary": {
+          "type": "Compose",
+          "inputs": "@and(equals(outputs('Hour'), '08'), contains(outputs('Work_days'), outputs('Weekday')), not(outputs('Holiday')), equals(outputs('Summary_rule')?['on'], true), not(equals(outputs('Global')?['notify']?['email'], false)))",
+          "runAfter": {
+            "Global": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Send_summaries": {
+          "type": "If",
+          "expression": {
+            "equals": [
+              "@outputs('Time_for_summary')",
+              true
+            ]
+          },
+          "actions": {
+            "List_requests": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_commondataserviceforapps",
+                  "operationId": "ListRecords",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                },
+                "parameters": {
+                  "entityName": "soap_approvals",
+                  "$select": "soap_approvalid,soap_name,soap_turn,soap_typekey,soap_recordurl,createdon,_createdby_value",
+                  "$filter": "soap_status eq 1"
+                },
+                "authentication": "@parameters('$authentication')"
+              },
+              "runtimeConfiguration": {
+                "paginationPolicy": {
+                  "minimumItemCount": 100000
+                }
+              },
+              "runAfter": {}
+            },
+            "List_active_steps": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_commondataserviceforapps",
+                  "operationId": "ListRecords",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                },
+                "parameters": {
+                  "entityName": "soap_approvalsteps",
+                  "$select": "_soap_approval_value,_soap_assignee_value,soap_assigneeroleid,soap_dueon",
+                  "$filter": "soap_status eq 1"
+                },
+                "authentication": "@parameters('$authentication')"
+              },
+              "runtimeConfiguration": {
+                "paginationPolicy": {
+                  "minimumItemCount": 100000
+                }
+              },
+              "runAfter": {
+                "List_requests": [
+                  "Succeeded"
+                ]
+              }
+            },
+            "Any_url": {
+              "type": "Compose",
+              "inputs": "@string(coalesce(first(outputs('List_requests')?['body/value'])?['soap_recordurl'], ''))",
+              "runAfter": {
+                "List_active_steps": [
+                  "Succeeded"
+                ]
+              }
+            },
+            "Approvals_link": {
+              "type": "Compose",
+              "inputs": "@if(and(contains(outputs('Any_url'), '/main.aspx?'), contains(outputs('Any_url'), 'appid=')), concat(first(split(outputs('Any_url'), '/main.aspx')), '/main.aspx?appid=', first(split(last(split(outputs('Any_url'), 'appid=')), '&')), '&pagetype=webresource&webresourceName=soap_approvals_html'), 'https://apps.powerapps.com')",
+              "runAfter": {
+                "Any_url": [
+                  "Succeeded"
+                ]
+              }
+            },
+            "Rep_pairs": {
+              "type": "Select",
+              "inputs": {
+                "from": "@outputs('List_requests')?['body/value']",
+                "select": "@concat('\"', toLower(string(coalesce(item()?['soap_approvalid'], ''))), '\":\"', toLower(string(coalesce(item()?['_createdby_value'], ''))), '\"')"
+              },
+              "runAfter": {
+                "Approvals_link": [
+                  "Succeeded"
+                ]
+              }
+            },
+            "Rep_of": {
+              "type": "Compose",
+              "inputs": "@json(concat('{', join(body('Rep_pairs'), ','), '}'))",
+              "runAfter": {
+                "Rep_pairs": [
+                  "Succeeded"
+                ]
+              }
+            },
+            "Active_steps": {
+              "type": "Select",
+              "inputs": {
+                "from": "@outputs('List_active_steps')?['body/value']",
+                "select": {
+                  "approval": "@toLower(string(coalesce(item()?['_soap_approval_value'], '')))",
+                  "assignee": "@toLower(string(coalesce(item()?['_soap_assignee_value'], '')))",
+                  "role": "@toLower(string(coalesce(item()?['soap_assigneeroleid'], '')))",
+                  "rep": "@string(coalesce(outputs('Rep_of')?[toLower(string(coalesce(item()?['_soap_approval_value'], '')))], ''))",
+                  "dueKey": "@formatDateTime(coalesce(item()?['soap_dueon'], '9999-12-31T00:00:00Z'), 'yyyy-MM-ddTHH:mm:ssZ')"
+                }
+              },
+              "runAfter": {
+                "Rep_of": [
+                  "Succeeded"
+                ]
+              }
+            },
+            "Role_steps": {
+              "type": "Query",
+              "inputs": {
+                "from": "@body('Active_steps')",
+                "where": "@and(empty(item()?['assignee']), not(empty(item()?['role'])))"
+              },
+              "runAfter": {
+                "Active_steps": [
+                  "Succeeded"
+                ]
+              }
+            },
+            "Role_ids": {
+              "type": "Select",
+              "inputs": {
+                "from": "@body('Role_steps')",
+                "select": "@item()?['role']"
+              },
+              "runAfter": {
+                "Role_steps": [
+                  "Succeeded"
+                ]
+              }
+            },
+            "List_holders": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_commondataserviceforapps",
+                  "operationId": "ListRecords",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                },
+                "parameters": {
+                  "entityName": "systemusers",
+                  "fetchXml": "<fetch distinct=\"true\">\n  <entity name=\"systemuser\">\n    <attribute name=\"systemuserid\" />\n    <filter>\n      <condition attribute=\"isdisabled\" operator=\"eq\" value=\"0\" />\n      <condition attribute=\"accessmode\" operator=\"in\"><value>0</value><value>1</value><value>2</value></condition>\n      <condition attribute=\"applicationid\" operator=\"null\" />\n    </filter>\n    <link-entity name=\"systemuserroles\" from=\"systemuserid\" to=\"systemuserid\" intersect=\"true\">\n      <link-entity name=\"role\" from=\"roleid\" to=\"roleid\" alias=\"r\">\n        <attribute name=\"parentrootroleid\" />\n        <filter><condition attribute=\"parentrootroleid\" operator=\"in\">@{concat('<value>', join(union(body('Role_ids'), createArray('00000000-0000-0000-0000-000000000000')), '</value><value>'), '</value>')}</condition></filter>\n      </link-entity>\n    </link-entity>\n  </entity>\n</fetch>"
+                },
+                "authentication": "@parameters('$authentication')"
+              },
+              "runAfter": {
+                "Role_ids": [
+                  "Succeeded"
+                ]
+              }
+            },
+            "Holders": {
+              "type": "Select",
+              "inputs": {
+                "from": "@outputs('List_holders')?['body/value']",
+                "select": {
+                  "user": "@toLower(string(coalesce(item()?['systemuserid'], '')))",
+                  "role": "@toLower(string(coalesce(item()?['r.parentrootroleid'], '')))"
+                }
+              },
+              "runAfter": {
+                "List_holders": [
+                  "Succeeded"
+                ]
+              }
+            },
+            "Requester_ids": {
+              "type": "Select",
+              "inputs": {
+                "from": "@outputs('List_requests')?['body/value']",
+                "select": "@toLower(string(coalesce(item()?['_createdby_value'], '')))"
+              },
+              "runAfter": {
+                "Holders": [
+                  "Succeeded"
+                ]
+              }
+            },
+            "List_requesters": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_commondataserviceforapps",
+                  "operationId": "ListRecords",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                },
+                "parameters": {
+                  "entityName": "systemusers",
+                  "fetchXml": "<fetch distinct=\"true\">\n  <entity name=\"systemuser\">\n    <attribute name=\"systemuserid\" />\n    <attribute name=\"fullname\" />\n    <attribute name=\"internalemailaddress\" />\n    <filter>\n      <condition attribute=\"systemuserid\" operator=\"in\">@{concat('<value>', join(union(body('Requester_ids'), createArray('00000000-0000-0000-0000-000000000000')), '</value><value>'), '</value>')}</condition>\n    </filter>\n  </entity>\n</fetch>"
+                },
+                "authentication": "@parameters('$authentication')"
+              },
+              "runAfter": {
+                "Requester_ids": [
+                  "Succeeded"
+                ]
+              }
+            },
+            "Name_pairs": {
+              "type": "Select",
+              "inputs": {
+                "from": "@outputs('List_requesters')?['body/value']",
+                "select": "@concat('\"', toLower(string(item()?['systemuserid'])), '\":', substring(string(createArray(string(coalesce(item()?['fullname'], 'Someone')))), 1, sub(length(string(createArray(string(coalesce(item()?['fullname'], 'Someone'))))), 2)))"
+              },
+              "runAfter": {
+                "List_requesters": [
+                  "Succeeded"
+                ]
+              }
+            },
+            "Names": {
+              "type": "Compose",
+              "inputs": "@json(concat('{', join(body('Name_pairs'), ','), '}'))",
+              "runAfter": {
+                "Name_pairs": [
+                  "Succeeded"
+                ]
+              }
+            },
+            "Requests": {
+              "type": "Select",
+              "inputs": {
+                "from": "@outputs('List_requests')?['body/value']",
+                "select": {
+                  "id": "@toLower(string(coalesce(item()?['soap_approvalid'], '')))",
+                  "name": "@item()?['soap_name']",
+                  "rep": "@toLower(string(coalesce(item()?['_createdby_value'], '')))",
+                  "repName": "@string(coalesce(outputs('Names')?[toLower(string(coalesce(item()?['_createdby_value'], '')))], 'Someone'))",
+                  "turn": "@coalesce(item()?['soap_turn'], 1)",
+                  "request": "@startsWith(toLower(string(coalesce(item()?['soap_typekey'], ''))), 'custom:')",
+                  "filed": "@item()?['createdon']",
+                  "link": "@if(and(contains(string(coalesce(item()?['soap_recordurl'], outputs('Any_url'))), '/main.aspx?'), contains(string(coalesce(item()?['soap_recordurl'], outputs('Any_url'))), 'appid=')), concat(first(split(string(coalesce(item()?['soap_recordurl'], outputs('Any_url'))), '/main.aspx')), '/main.aspx?appid=', first(split(last(split(string(coalesce(item()?['soap_recordurl'], outputs('Any_url'))), 'appid=')), '&')), '&pagetype=webresource&webresourceName=soap_approvals_html&data=', toLower(string(coalesce(item()?['soap_approvalid'], '')))), 'https://apps.powerapps.com')"
+                }
+              },
+              "runAfter": {
+                "Names": [
+                  "Succeeded"
+                ]
+              }
+            },
+            "Answer_reqs": {
+              "type": "Query",
+              "inputs": {
+                "from": "@outputs('List_requests')?['body/value']",
+                "where": "@equals(item()?['soap_turn'], 0)"
+              },
+              "runAfter": {
+                "Requests": [
+                  "Succeeded"
+                ]
+              }
+            },
+            "Answer_ids": {
+              "type": "Select",
+              "inputs": {
+                "from": "@body('Answer_reqs')",
+                "select": "@toLower(string(coalesce(item()?['_createdby_value'], '')))"
+              },
+              "runAfter": {
+                "Answer_reqs": [
+                  "Succeeded"
+                ]
+              }
+            },
+            "Assignee_ids": {
+              "type": "Select",
+              "inputs": {
+                "from": "@body('Active_steps')",
+                "select": "@item()?['assignee']"
+              },
+              "runAfter": {
+                "Answer_ids": [
+                  "Succeeded"
+                ]
+              }
+            },
+            "Holder_ids": {
+              "type": "Select",
+              "inputs": {
+                "from": "@body('Holders')",
+                "select": "@item()?['user']"
+              },
+              "runAfter": {
+                "Assignee_ids": [
+                  "Succeeded"
+                ]
+              }
+            },
+            "People_ids": {
+              "type": "Query",
+              "inputs": {
+                "from": "@union(body('Assignee_ids'), body('Holder_ids'), body('Answer_ids'))",
+                "where": "@not(empty(item()))"
+              },
+              "runAfter": {
+                "Holder_ids": [
+                  "Succeeded"
+                ]
+              }
+            },
+            "List_people": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_commondataserviceforapps",
+                  "operationId": "ListRecords",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                },
+                "parameters": {
+                  "entityName": "systemusers",
+                  "fetchXml": "<fetch distinct=\"true\">\n  <entity name=\"systemuser\">\n    <attribute name=\"systemuserid\" />\n    <attribute name=\"fullname\" />\n    <attribute name=\"internalemailaddress\" />\n    <filter>\n      <condition attribute=\"isdisabled\" operator=\"eq\" value=\"0\" />\n      <condition attribute=\"accessmode\" operator=\"in\"><value>0</value><value>1</value><value>2</value></condition>\n      <condition attribute=\"applicationid\" operator=\"null\" />\n      <condition attribute=\"systemuserid\" operator=\"in\">@{concat('<value>', join(union(body('People_ids'), createArray('00000000-0000-0000-0000-000000000000')), '</value><value>'), '</value>')}</condition>\n    </filter>\n  </entity>\n</fetch>"
+                },
+                "authentication": "@parameters('$authentication')"
+              },
+              "runAfter": {
+                "People_ids": [
+                  "Succeeded"
+                ]
+              }
+            },
+            "People": {
+              "type": "Select",
+              "inputs": {
+                "from": "@outputs('List_people')?['body/value']",
+                "select": {
+                  "id": "@toLower(string(coalesce(item()?['systemuserid'], '')))",
+                  "email": "@item()?['internalemailaddress']"
+                }
+              },
+              "runAfter": {
+                "List_people": [
+                  "Succeeded"
+                ]
+              }
+            },
+            "With_email": {
+              "type": "Query",
+              "inputs": {
+                "from": "@body('People')",
+                "where": "@not(empty(string(coalesce(item()?['email'], ''))))"
+              },
+              "runAfter": {
+                "People": [
+                  "Succeeded"
+                ]
+              }
+            },
+            "Row_looks": {
+              "type": "Compose",
+              "inputs": {
+                "late": "<tr><td valign=\"top\" style=\"border-bottom:1px solid #e0e0e0;padding:12px 12px 12px 0;font-family:'Segoe UI','Segoe UI Web (West European)',-apple-system,BlinkMacSystemFont,Roboto,'Helvetica Neue',Arial,sans-serif;font-size:13px;line-height:18px;\"><span style=\"display:inline-block;background:#fef3f2;color:#b42318;font-size:11px;line-height:18px;font-weight:700;padding:0 7px;border-radius:9px;\">ZZROWTAGZZ</span><br><span style=\"font-weight:600;color:#242424;font-size:14px;\">ZZROWTEXTZZ</span><br><span style=\"color:#616161;\">ZZROWDETAILZZ</span></td><td align=\"right\" valign=\"top\" width=\"120\" style=\"border-bottom:1px solid #e0e0e0;width:120px;padding:12px 0;font-family:'Segoe UI','Segoe UI Web (West European)',-apple-system,BlinkMacSystemFont,Roboto,'Helvetica Neue',Arial,sans-serif;font-size:13px;line-height:18px;text-align:right;\"><span style=\"color:#b42318;font-weight:600;\">ZZROWDUEZZ</span><br><a href=\"https://zzrowlinkzz.invalid/\" style=\"color:#1f57c3;font-weight:600;text-decoration:none;\">Open&nbsp;&#8250;</a></td></tr>",
+                "today": "<tr><td valign=\"top\" style=\"border-bottom:1px solid #e0e0e0;padding:12px 12px 12px 0;font-family:'Segoe UI','Segoe UI Web (West European)',-apple-system,BlinkMacSystemFont,Roboto,'Helvetica Neue',Arial,sans-serif;font-size:13px;line-height:18px;\"><span style=\"display:inline-block;background:#fff6e8;color:#a6480a;font-size:11px;line-height:18px;font-weight:700;padding:0 7px;border-radius:9px;\">ZZROWTAGZZ</span><br><span style=\"font-weight:600;color:#242424;font-size:14px;\">ZZROWTEXTZZ</span><br><span style=\"color:#616161;\">ZZROWDETAILZZ</span></td><td align=\"right\" valign=\"top\" width=\"120\" style=\"border-bottom:1px solid #e0e0e0;width:120px;padding:12px 0;font-family:'Segoe UI','Segoe UI Web (West European)',-apple-system,BlinkMacSystemFont,Roboto,'Helvetica Neue',Arial,sans-serif;font-size:13px;line-height:18px;text-align:right;\"><span style=\"color:#a6480a;font-weight:600;\">ZZROWDUEZZ</span><br><a href=\"https://zzrowlinkzz.invalid/\" style=\"color:#1f57c3;font-weight:600;text-decoration:none;\">Open&nbsp;&#8250;</a></td></tr>",
+                "later": "<tr><td valign=\"top\" style=\"border-bottom:1px solid #e0e0e0;padding:12px 12px 12px 0;font-family:'Segoe UI','Segoe UI Web (West European)',-apple-system,BlinkMacSystemFont,Roboto,'Helvetica Neue',Arial,sans-serif;font-size:13px;line-height:18px;\"><span style=\"display:inline-block;background:#fff6e8;color:#a6480a;font-size:11px;line-height:18px;font-weight:700;padding:0 7px;border-radius:9px;\">ZZROWTAGZZ</span><br><span style=\"font-weight:600;color:#242424;font-size:14px;\">ZZROWTEXTZZ</span><br><span style=\"color:#616161;\">ZZROWDETAILZZ</span></td><td align=\"right\" valign=\"top\" width=\"120\" style=\"border-bottom:1px solid #e0e0e0;width:120px;padding:12px 0;font-family:'Segoe UI','Segoe UI Web (West European)',-apple-system,BlinkMacSystemFont,Roboto,'Helvetica Neue',Arial,sans-serif;font-size:13px;line-height:18px;text-align:right;\"><span style=\"color:#616161;font-weight:600;\">ZZROWDUEZZ</span><br><a href=\"https://zzrowlinkzz.invalid/\" style=\"color:#1f57c3;font-weight:600;text-decoration:none;\">Open&nbsp;&#8250;</a></td></tr>",
+                "none": "<tr><td valign=\"top\" style=\"border-bottom:1px solid #e0e0e0;padding:12px 12px 12px 0;font-family:'Segoe UI','Segoe UI Web (West European)',-apple-system,BlinkMacSystemFont,Roboto,'Helvetica Neue',Arial,sans-serif;font-size:13px;line-height:18px;\"><span style=\"display:inline-block;background:#fff6e8;color:#a6480a;font-size:11px;line-height:18px;font-weight:700;padding:0 7px;border-radius:9px;\">ZZROWTAGZZ</span><br><span style=\"font-weight:600;color:#242424;font-size:14px;\">ZZROWTEXTZZ</span><br><span style=\"color:#616161;\">ZZROWDETAILZZ</span></td><td align=\"right\" valign=\"top\" width=\"120\" style=\"border-bottom:1px solid #e0e0e0;width:120px;padding:12px 0;font-family:'Segoe UI','Segoe UI Web (West European)',-apple-system,BlinkMacSystemFont,Roboto,'Helvetica Neue',Arial,sans-serif;font-size:13px;line-height:18px;text-align:right;\"><a href=\"https://zzrowlinkzz.invalid/\" style=\"color:#1f57c3;font-weight:600;text-decoration:none;\">Open&nbsp;&#8250;</a></td></tr>"
+              },
+              "runAfter": {
+                "With_email": [
+                  "Succeeded"
+                ]
+              }
+            },
+            "Kind_word": {
+              "type": "Compose",
+              "inputs": "@concat('Your morning · ', formatDateTime(convertTimeZone(utcNow(), 'UTC', outputs('Zone')), 'ddd, MMM d'))",
+              "runAfter": {
+                "Row_looks": [
+                  "Succeeded"
+                ]
+              }
+            },
+            "Each_person": {
+              "type": "Foreach",
+              "foreach": "@body('With_email')",
+              "actions": {
+                "My_holdings": {
+                  "type": "Query",
+                  "inputs": {
+                    "from": "@body('Holders')",
+                    "where": "@equals(item()?['user'], items('Each_person')?['id'])"
+                  },
+                  "runAfter": {}
+                },
+                "My_roles": {
+                  "type": "Select",
+                  "inputs": {
+                    "from": "@body('My_holdings')",
+                    "select": "@item()?['role']"
+                  },
+                  "runAfter": {
+                    "My_holdings": [
+                      "Succeeded"
+                    ]
+                  }
+                },
+                "Mine_steps": {
+                  "type": "Query",
+                  "inputs": {
+                    "from": "@body('Active_steps')",
+                    "where": "@or(equals(item()?['assignee'], items('Each_person')?['id']), and(empty(item()?['assignee']), not(empty(item()?['role'])), contains(body('My_roles'), item()?['role']), not(equals(item()?['rep'], items('Each_person')?['id']))))"
+                  },
+                  "runAfter": {
+                    "My_roles": [
+                      "Succeeded"
+                    ]
+                  }
+                },
+                "Mine_ids": {
+                  "type": "Select",
+                  "inputs": {
+                    "from": "@body('Mine_steps')",
+                    "select": "@item()?['approval']"
+                  },
+                  "runAfter": {
+                    "Mine_steps": [
+                      "Succeeded"
+                    ]
+                  }
+                },
+                "Due_reset": {
+                  "type": "SetVariable",
+                  "inputs": {
+                    "name": "DueMap",
+                    "value": {}
+                  },
+                  "runAfter": {
+                    "Mine_ids": [
+                      "Succeeded"
+                    ]
+                  }
+                },
+                "Each_due": {
+                  "type": "Foreach",
+                  "foreach": "@reverse(sort(body('Mine_steps'), 'dueKey'))",
+                  "actions": {
+                    "Next_due": {
+                      "type": "Compose",
+                      "inputs": "@setProperty(variables('DueMap'), items('Each_due')?['approval'], items('Each_due')?['dueKey'])",
+                      "runAfter": {}
+                    },
+                    "Set_due": {
+                      "type": "SetVariable",
+                      "inputs": {
+                        "name": "DueMap",
+                        "value": "@outputs('Next_due')"
+                      },
+                      "runAfter": {
+                        "Next_due": [
+                          "Succeeded"
+                        ]
+                      }
+                    }
+                  },
+                  "runtimeConfiguration": {
+                    "concurrency": {
+                      "repetitions": 1
+                    }
+                  },
+                  "runAfter": {
+                    "Due_reset": [
+                      "Succeeded"
+                    ]
+                  }
+                },
+                "Due_of": {
+                  "type": "Compose",
+                  "inputs": "@variables('DueMap')",
+                  "runAfter": {
+                    "Each_due": [
+                      "Succeeded"
+                    ]
+                  }
+                },
+                "Waiting": {
+                  "type": "Query",
+                  "inputs": {
+                    "from": "@body('Requests')",
+                    "where": "@and(not(equals(item()?['turn'], 0)), contains(body('Mine_ids'), item()?['id']))"
+                  },
+                  "runAfter": {
+                    "Due_of": [
+                      "Succeeded"
+                    ]
+                  }
+                },
+                "Answers": {
+                  "type": "Query",
+                  "inputs": {
+                    "from": "@body('Requests')",
+                    "where": "@and(equals(item()?['turn'], 0), equals(item()?['rep'], items('Each_person')?['id']))"
+                  },
+                  "runAfter": {
+                    "Waiting": [
+                      "Succeeded"
+                    ]
+                  }
+                },
+                "Waiting_items": {
+                  "type": "Select",
+                  "inputs": {
+                    "from": "@body('Waiting')",
+                    "select": {
+                      "name": "@item()?['name']",
+                      "request": "@item()?['request']",
+                      "link": "@item()?['link']",
+                      "due": "@string(coalesce(outputs('Due_of')?[item()?['id']], '9999-12-31T00:00:00Z'))",
+                      "late": "@less(ticks(string(coalesce(outputs('Due_of')?[item()?['id']], '9999-12-31T00:00:00Z'))), outputs('Now_ticks'))",
+                      "detail": "@concat(item()?['repName'], ' asked ', if(lessOrEquals(sub(0, div(sub(ticks(formatDateTime(convertTimeZone(item()?['filed'], 'UTC', outputs('Zone')), 'yyyy-MM-dd')), ticks(outputs('Today'))), mul(1440, 600000000))), 0), 'today', if(equals(sub(0, div(sub(ticks(formatDateTime(convertTimeZone(item()?['filed'], 'UTC', outputs('Zone')), 'yyyy-MM-dd')), ticks(outputs('Today'))), mul(1440, 600000000))), 1), 'yesterday', if(lessOrEquals(sub(0, div(sub(ticks(formatDateTime(convertTimeZone(item()?['filed'], 'UTC', outputs('Zone')), 'yyyy-MM-dd')), ticks(outputs('Today'))), mul(1440, 600000000))), 6), formatDateTime(convertTimeZone(item()?['filed'], 'UTC', outputs('Zone')), 'dddd'), formatDateTime(convertTimeZone(item()?['filed'], 'UTC', outputs('Zone')), 'MMM d')))))"
+                    }
+                  },
+                  "runAfter": {
+                    "Answers": [
+                      "Succeeded"
+                    ]
+                  }
+                },
+                "Answer_items": {
+                  "type": "Select",
+                  "inputs": {
+                    "from": "@body('Answers')",
+                    "select": {
+                      "name": "@item()?['name']",
+                      "request": "@item()?['request']",
+                      "link": "@item()?['link']",
+                      "due": "9999-12-31T00:00:00Z",
+                      "late": false,
+                      "detail": "Waiting on your answer"
+                    }
+                  },
+                  "runAfter": {
+                    "Waiting_items": [
+                      "Succeeded"
+                    ]
+                  }
+                },
+                "Items": {
+                  "type": "Select",
+                  "inputs": {
+                    "from": "@union(body('Waiting_items'), body('Answer_items'))",
+                    "select": {
+                      "key": "@concat(if(item()?['late'], '0', '1'), item()?['due'], '|', item()?['name'])",
+                      "name": "@item()?['name']",
+                      "request": "@item()?['request']",
+                      "late": "@item()?['late']",
+                      "link": "@item()?['link']",
+                      "detail": "@item()?['detail']",
+                      "tag": "@if(item()?['late'], 'Overdue', if(equals(item()?['detail'], 'Waiting on your answer'), 'Needs your answer', if(item()?['request'], 'Needs you', 'Needs your approval')))",
+                      "look": "@if(equals(item()?['due'], '9999-12-31T00:00:00Z'), 'none', if(item()?['late'], 'late', if(equals(div(sub(ticks(formatDateTime(convertTimeZone(item()?['due'], 'UTC', outputs('Zone')), 'yyyy-MM-dd')), ticks(outputs('Today'))), mul(1440, 600000000)), 0), 'today', 'later')))",
+                      "dueText": "@if(equals(item()?['due'], '9999-12-31T00:00:00Z'), '', if(less(ticks(item()?['due']), outputs('Now_ticks')), if(greaterOrEquals(div(sub(outputs('Now_ticks'), ticks(item()?['due'])), 600000000), 1440), concat('Late ', string(div(div(sub(outputs('Now_ticks'), ticks(item()?['due'])), 600000000), 1440)), ' d'), if(greaterOrEquals(div(sub(outputs('Now_ticks'), ticks(item()?['due'])), 600000000), 60), concat('Late ', string(div(div(sub(outputs('Now_ticks'), ticks(item()?['due'])), 600000000), 60)), ' h', if(equals(mod(div(sub(outputs('Now_ticks'), ticks(item()?['due'])), 600000000), 60), 0), '', concat(' ', string(mod(div(sub(outputs('Now_ticks'), ticks(item()?['due'])), 600000000), 60)), ' m'))), concat('Late ', string(max(div(sub(outputs('Now_ticks'), ticks(item()?['due'])), 600000000), 1)), ' m'))), if(equals(div(sub(ticks(formatDateTime(convertTimeZone(item()?['due'], 'UTC', outputs('Zone')), 'yyyy-MM-dd')), ticks(outputs('Today'))), mul(1440, 600000000)), 0), concat('Due ', formatDateTime(convertTimeZone(item()?['due'], 'UTC', outputs('Zone')), 'h:mm tt')), if(lessOrEquals(div(sub(ticks(formatDateTime(convertTimeZone(item()?['due'], 'UTC', outputs('Zone')), 'yyyy-MM-dd')), ticks(outputs('Today'))), mul(1440, 600000000)), 6), concat('Due ', formatDateTime(convertTimeZone(item()?['due'], 'UTC', outputs('Zone')), 'ddd')), concat('Due ', formatDateTime(convertTimeZone(item()?['due'], 'UTC', outputs('Zone')), 'MMM d'))))))"
+                    }
+                  },
+                  "runAfter": {
+                    "Answer_items": [
+                      "Succeeded"
+                    ]
+                  }
+                },
+                "Sorted": {
+                  "type": "Compose",
+                  "inputs": "@sort(body('Items'), 'key')",
+                  "runAfter": {
+                    "Items": [
+                      "Succeeded"
+                    ]
+                  }
+                },
+                "Count": {
+                  "type": "Compose",
+                  "inputs": "@length(outputs('Sorted'))",
+                  "runAfter": {
+                    "Sorted": [
+                      "Succeeded"
+                    ]
+                  }
+                },
+                "Anything": {
+                  "type": "If",
+                  "expression": {
+                    "equals": [
+                      "@greater(outputs('Count'), 0)",
+                      true
+                    ]
+                  },
+                  "actions": {
+                    "Rows": {
+                      "type": "Select",
+                      "inputs": {
+                        "from": "@outputs('Sorted')",
+                        "select": "@replace(replace(replace(replace(replace(outputs('Row_looks')?[item()?['look']], 'ZZROWTAGZZ', replace(replace(replace(replace(replace(replace(coalesce(item()?['tag'], ''), '&', '&amp;'), '<', '&lt;'), '>', '&gt;'), '\"', '&quot;'), '''', '&#39;'), decodeUriComponent('%0A'), '<br>')), 'ZZROWTEXTZZ', replace(replace(replace(replace(replace(replace(coalesce(item()?['name'], ''), '&', '&amp;'), '<', '&lt;'), '>', '&gt;'), '\"', '&quot;'), '''', '&#39;'), decodeUriComponent('%0A'), '<br>')), 'ZZROWDETAILZZ', replace(replace(replace(replace(replace(replace(coalesce(item()?['detail'], ''), '&', '&amp;'), '<', '&lt;'), '>', '&gt;'), '\"', '&quot;'), '''', '&#39;'), decodeUriComponent('%0A'), '<br>')), 'ZZROWDUEZZ', replace(replace(replace(replace(replace(replace(coalesce(item()?['dueText'], ''), '&', '&amp;'), '<', '&lt;'), '>', '&gt;'), '\"', '&quot;'), '''', '&#39;'), decodeUriComponent('%0A'), '<br>')), 'https://zzrowlinkzz.invalid/', replace(replace(replace(replace(replace(replace(coalesce(item()?['link'], ''), '&', '&amp;'), '<', '&lt;'), '>', '&gt;'), '\"', '&quot;'), '''', '&#39;'), decodeUriComponent('%0A'), '<br>'))"
+                      },
+                      "runAfter": {}
+                    },
+                    "Late_rows": {
+                      "type": "Query",
+                      "inputs": {
+                        "from": "@outputs('Sorted')",
+                        "where": "@item()?['late']"
+                      },
+                      "runAfter": {
+                        "Rows": [
+                          "Succeeded"
+                        ]
+                      }
+                    },
+                    "Request_rows": {
+                      "type": "Query",
+                      "inputs": {
+                        "from": "@outputs('Sorted')",
+                        "where": "@item()?['request']"
+                      },
+                      "runAfter": {
+                        "Late_rows": [
+                          "Succeeded"
+                        ]
+                      }
+                    },
+                    "Counts": {
+                      "type": "Compose",
+                      "inputs": "@json(concat('{\"late\":', string(length(body('Late_rows'))), ',\"requests\":', string(length(body('Request_rows'))), ',\"approvals\":', string(sub(outputs('Count'), length(body('Request_rows')))), '}'))",
+                      "runAfter": {
+                        "Request_rows": [
+                          "Succeeded"
+                        ]
+                      }
+                    },
+                    "Lead": {
+                      "type": "Compose",
+                      "inputs": "@concat(if(and(greater(outputs('Counts')?['requests'], 0), greater(outputs('Counts')?['approvals'], 0)), concat(if(equals(outputs('Counts')?['requests'], 1), 'A request', concat(string(outputs('Counts')?['requests']), ' requests')), ' and ', if(equals(outputs('Counts')?['approvals'], 1), 'an approval', concat(string(outputs('Counts')?['approvals']), ' approvals')), '.'), if(greater(outputs('Counts')?['requests'], 0), concat(if(equals(outputs('Counts')?['requests'], 1), 'A request', concat(string(outputs('Counts')?['requests']), ' requests')), '.'), concat(if(equals(outputs('Counts')?['approvals'], 1), 'An approval', concat(string(outputs('Counts')?['approvals']), ' approvals')), '.'))), if(equals(outputs('Counts')?['late'], 0), '', if(equals(outputs('Counts')?['late'], 1), ' The first is late.', concat(' The first ', string(outputs('Counts')?['late']), ' are late.'))))",
+                      "runAfter": {
+                        "Counts": [
+                          "Succeeded"
+                        ]
+                      }
+                    },
+                    "Title": {
+                      "type": "Compose",
+                      "inputs": "@if(equals(outputs('Count'), 1), '1 thing needs you', concat(string(outputs('Count')), ' things need you'))",
+                      "runAfter": {
+                        "Lead": [
+                          "Succeeded"
+                        ]
+                      }
+                    },
+                    "Subject": {
+                      "type": "Compose",
+                      "inputs": "@if(equals(outputs('Count'), 1), '1 thing needs you today', concat(string(outputs('Count')), ' things need you today'))",
+                      "runAfter": {
+                        "Title": [
+                          "Succeeded"
+                        ]
+                      }
+                    },
+                    "Send_summary": {
+                      "type": "OpenApiConnection",
+                      "inputs": {
+                        "host": {
+                          "connectionName": "shared_office365",
+                          "operationId": "SendEmailV2",
+                          "apiId": "/providers/Microsoft.PowerApps/apis/shared_office365"
+                        },
+                        "parameters": {
+                          "emailMessage/To": "@{items('Each_person')?['email']}",
+                          "emailMessage/Subject": "@{outputs('Subject')}",
+                          "emailMessage/Body": "<!doctype html>\n<html lang=\"en\" xmlns:v=\"urn:schemas-microsoft-com:vml\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n<meta name=\"color-scheme\" content=\"light\">\n<meta name=\"supported-color-schemes\" content=\"light\">\n<title>@{replace(replace(replace(replace(replace(replace(coalesce(outputs('Title'), ''), '&', '&amp;'), '<', '&lt;'), '>', '&gt;'), '\"', '&quot;'), '''', '&#39;'), decodeUriComponent('%0A'), '<br>')}</title>\n</head>\n<body style=\"margin:0;padding:0;background:#ffffff;\" bgcolor=\"#ffffff\">\n<div style=\"display:none;max-height:0;overflow:hidden;mso-hide:all;font-size:1px;line-height:1px;color:#ffffff;\">@{replace(replace(replace(replace(replace(replace(coalesce(outputs('Lead'), ''), '&', '&amp;'), '<', '&lt;'), '>', '&gt;'), '\"', '&quot;'), '''', '&#39;'), decodeUriComponent('%0A'), '<br>')}&#8199;&#65279;&#847;&#8199;&#65279;&#847;</div>\n<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" bgcolor=\"#ffffff\" style=\"background:#ffffff;\"><tr><td align=\"center\" style=\"padding:0;\">\n<!--[if mso]><table role=\"presentation\" width=\"600\" align=\"center\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\"><tr><td width=\"600\" style=\"width:600px;\"><![endif]-->\n<table role=\"presentation\" width=\"100%\" align=\"center\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"width:100%;max-width:600px;margin:0 auto;\" bgcolor=\"#ffffff\">\n<tr><td bgcolor=\"#ffffff\" style=\"background:#ffffff;padding:24px 32px 20px 32px;border-bottom:1px solid #e0e0e0;\"><table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\"><tr><td valign=\"middle\"><table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\"><tr><td valign=\"middle\"><img src=\"https://soapemail.blob.core.windows.net/email/soap-mark-v1.png\" width=\"28\" height=\"26\" alt=\"\" style=\"display:block;border:0;outline:none;text-decoration:none;width:28px;height:26px;font-family:'Segoe UI','Segoe UI Web (West European)',-apple-system,BlinkMacSystemFont,Roboto,'Helvetica Neue',Arial,sans-serif;font-size:13px;font-weight:700;color:#266df0;\"></td><td width=\"8\" style=\"width:8px;\"></td><td valign=\"middle\" style=\"font-family:'Segoe UI','Segoe UI Web (West European)',-apple-system,BlinkMacSystemFont,Roboto,'Helvetica Neue',Arial,sans-serif;font-size:18px;line-height:26px;font-weight:600;color:#242424;letter-spacing:0.01em;\">SOAP</td></tr></table></td></tr></table></td></tr>\n<tr><td bgcolor=\"#ffffff\" style=\"background:#ffffff;padding:32px 32px 0 32px;\"><div style=\"font-family:'Segoe UI','Segoe UI Web (West European)',-apple-system,BlinkMacSystemFont,Roboto,'Helvetica Neue',Arial,sans-serif;font-size:12px;line-height:16px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#1f57c3;padding-bottom:6px;\">@{replace(replace(replace(replace(replace(replace(coalesce(outputs('Kind_word'), ''), '&', '&amp;'), '<', '&lt;'), '>', '&gt;'), '\"', '&quot;'), '''', '&#39;'), decodeUriComponent('%0A'), '<br>')}</div>\n<div style=\"font-family:'Segoe UI','Segoe UI Web (West European)',-apple-system,BlinkMacSystemFont,Roboto,'Helvetica Neue',Arial,sans-serif;font-size:20px;line-height:28px;font-weight:600;color:#242424;\">@{replace(replace(replace(replace(replace(replace(coalesce(outputs('Title'), ''), '&', '&amp;'), '<', '&lt;'), '>', '&gt;'), '\"', '&quot;'), '''', '&#39;'), decodeUriComponent('%0A'), '<br>')}</div>\n<div style=\"font-family:'Segoe UI','Segoe UI Web (West European)',-apple-system,BlinkMacSystemFont,Roboto,'Helvetica Neue',Arial,sans-serif;font-size:14px;line-height:20px;color:#424242;padding-top:8px;\">@{replace(replace(replace(replace(replace(replace(coalesce(outputs('Lead'), ''), '&', '&amp;'), '<', '&lt;'), '>', '&gt;'), '\"', '&quot;'), '''', '&#39;'), decodeUriComponent('%0A'), '<br>')}</div></td></tr>\n<tr><td bgcolor=\"#ffffff\" style=\"background:#ffffff;padding:20px 32px 0 32px;\"><table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"border-top:1px solid #e0e0e0;\">@{join(body('Rows'), '')}</table></td></tr>\n<tr><td bgcolor=\"#ffffff\" style=\"background:#ffffff;padding:24px 32px 24px 32px;\"><div style=\"display:inline-block;vertical-align:middle;margin:0 16px 8px 0;\"><table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"border-collapse:collapse;\"><tr><td align=\"center\" valign=\"top\" bgcolor=\"#1f57c3\" style=\"background:#1f57c3;border:0;border-radius:2px;padding:0 5px;\"><!--[if mso]><v:roundrect xmlns:v=\"urn:schemas-microsoft-com:vml\" href=\"@{replace(replace(replace(replace(replace(replace(coalesce(outputs('Approvals_link'), ''), '&', '&amp;'), '<', '&lt;'), '>', '&gt;'), '\"', '&quot;'), '''', '&#39;'), decodeUriComponent('%0A'), '<br>')}\" style=\"height:32px;v-text-anchor:middle;width:121px;\" arcsize=\"6%\" stroke=\"f\" fillcolor=\"#1f57c3\"><center style=\"color:#ffffff;font-family:'Segoe UI',Arial,sans-serif;font-size:14px;font-weight:500;\">Open Inbox &gt;</center></v:roundrect><![endif]--><a href=\"@{replace(replace(replace(replace(replace(replace(coalesce(outputs('Approvals_link'), ''), '&', '&amp;'), '<', '&lt;'), '>', '&gt;'), '\"', '&quot;'), '''', '&#39;'), decodeUriComponent('%0A'), '<br>')}\" style=\"display:inline-block;padding:6px 11px;font-family:'Segoe UI','Segoe UI Web (West European)',-apple-system,BlinkMacSystemFont,Roboto,'Helvetica Neue',Arial,sans-serif;font-size:14px;line-height:20px;font-weight:500;color:#ffffff;text-decoration:none;border-radius:2px;mso-hide:all;white-space:nowrap;\">Open Inbox &gt;</a></td></tr></table></div></td></tr>\n<tr><td bgcolor=\"#f5f5f5\" style=\"background:#f5f5f5;padding:18px 32px;border-top:1px solid #e0e0e0;\"><div style=\"font-family:'Segoe UI','Segoe UI Web (West European)',-apple-system,BlinkMacSystemFont,Roboto,'Helvetica Neue',Arial,sans-serif;font-size:12px;line-height:18px;color:#616161;padding-top:0px;\">This email was sent from an address that isn&#39;t monitored. Please don&#39;t reply.</div><div style=\"font-family:'Segoe UI','Segoe UI Web (West European)',-apple-system,BlinkMacSystemFont,Roboto,'Helvetica Neue',Arial,sans-serif;font-size:12px;line-height:18px;color:#616161;padding-top:6px;\">You get this on work days at 8:00 AM when something needs you.</div></td></tr>\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td></tr></table>\n</body>\n</html>",
+                          "emailMessage/Importance": "Normal"
+                        },
+                        "authentication": "@parameters('$authentication')"
+                      },
+                      "runAfter": {
+                        "Subject": [
+                          "Succeeded"
+                        ]
+                      }
+                    },
+                    "Summary_sent": {
+                      "type": "AppendToArrayVariable",
+                      "inputs": {
+                        "name": "Sent",
+                        "value": {
+                          "to": "@items('Each_person')?['email']",
+                          "count": "@outputs('Count')"
+                        }
+                      },
+                      "runAfter": {
+                        "Send_summary": [
+                          "Succeeded"
+                        ]
+                      }
+                    }
+                  },
+                  "else": {
+                    "actions": {}
+                  },
+                  "runAfter": {
+                    "Count": [
+                      "Succeeded"
+                    ]
+                  }
+                }
+              },
+              "runtimeConfiguration": {
+                "concurrency": {
+                  "repetitions": 1
+                }
+              },
+              "runAfter": {
+                "Kind_word": [
+                  "Succeeded"
+                ]
+              }
+            }
+          },
+          "else": {
+            "actions": {}
+          },
+          "runAfter": {
+            "Time_for_summary": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Done": {
+          "type": "Compose",
+          "inputs": "@json(concat('{\"finishedAt\":\"', utcNow(), '\",\"sent\":', string(length(variables('Sent'))), '}'))",
+          "runAfter": {
+            "Send_summaries": [
+              "Succeeded",
+              "Failed",
+              "TimedOut",
+              "Skipped"
+            ]
+          }
+        }
+      }
+    },
+    "templateName": ""
+  },
+  "schemaVersion": "1.0.0.0"
+}

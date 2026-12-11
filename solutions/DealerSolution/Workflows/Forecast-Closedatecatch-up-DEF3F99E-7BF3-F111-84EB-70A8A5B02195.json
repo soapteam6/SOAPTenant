@@ -1,0 +1,1315 @@
+{
+  "properties": {
+    "connectionReferences": {
+      "shared_commondataserviceforapps": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "soap_sharedcommondataserviceforapps_080f2"
+        },
+        "api": {
+          "name": "shared_commondataserviceforapps"
+        }
+      }
+    },
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        },
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        }
+      },
+      "triggers": {
+        "Recurrence": {
+          "type": "Recurrence",
+          "recurrence": {
+            "frequency": "Day",
+            "interval": 1,
+            "schedule": {
+              "hours": [
+                "5"
+              ],
+              "minutes": [
+                0
+              ]
+            },
+            "timeZone": "Pacific Standard Time"
+          },
+          "runtimeConfiguration": {
+            "concurrency": {
+              "runs": 1
+            }
+          }
+        }
+      },
+      "actions": {
+        "Init_outcomes": {
+          "type": "InitializeVariable",
+          "inputs": {
+            "variables": [
+              {
+                "name": "Outcomes",
+                "type": "array",
+                "value": []
+              }
+            ]
+          },
+          "runAfter": {}
+        },
+        "Init_work_days": {
+          "type": "InitializeVariable",
+          "inputs": {
+            "variables": [
+              {
+                "name": "Work_days",
+                "type": "array",
+                "value": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5
+                ]
+              }
+            ]
+          },
+          "runAfter": {
+            "Init_outcomes": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Init_holidays": {
+          "type": "InitializeVariable",
+          "inputs": {
+            "variables": [
+              {
+                "name": "Holidays",
+                "type": "string",
+                "value": "[]"
+              }
+            ]
+          },
+          "runAfter": {
+            "Init_work_days": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Init_zone": {
+          "type": "InitializeVariable",
+          "inputs": {
+            "variables": [
+              {
+                "name": "Zone",
+                "type": "string",
+                "value": "Pacific Standard Time"
+              }
+            ]
+          },
+          "runAfter": {
+            "Init_holidays": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Init_chains": {
+          "type": "InitializeVariable",
+          "inputs": {
+            "variables": [
+              {
+                "name": "Chains",
+                "type": "array",
+                "value": []
+              }
+            ]
+          },
+          "runAfter": {
+            "Init_zone": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Init_members": {
+          "type": "InitializeVariable",
+          "inputs": {
+            "variables": [
+              {
+                "name": "Members",
+                "type": "array",
+                "value": []
+              }
+            ]
+          },
+          "runAfter": {
+            "Init_chains": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Init_runs": {
+          "type": "InitializeVariable",
+          "inputs": {
+            "variables": [
+              {
+                "name": "Runs",
+                "type": "array",
+                "value": []
+              }
+            ]
+          },
+          "runAfter": {
+            "Init_members": [
+              "Succeeded"
+            ]
+          }
+        },
+        "List_settings": {
+          "type": "OpenApiConnection",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_commondataserviceforapps",
+              "operationId": "ListRecords",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+            },
+            "parameters": {
+              "entityName": "soap_appsettingses",
+              "$select": "soap_appsettingsid,soap_configuration",
+              "$filter": "soap_key eq 'close-date-catchup' and statecode eq 0",
+              "$orderby": "createdon asc",
+              "$top": 1
+            },
+            "authentication": "@parameters('$authentication')"
+          },
+          "runAfter": {
+            "Init_runs": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Settings": {
+          "type": "Compose",
+          "inputs": "@json(if(startsWith(trim(string(coalesce(first(outputs('List_settings')?['body/value'])?['soap_configuration'], ''))), '{'), string(coalesce(first(outputs('List_settings')?['body/value'])?['soap_configuration'], '')), '{}'))",
+          "runAfter": {
+            "List_settings": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Is_off": {
+          "type": "If",
+          "expression": {
+            "equals": [
+              "@not(equals(outputs('Settings')?['on'], true))",
+              true
+            ]
+          },
+          "actions": {
+            "Off_why": {
+              "type": "Compose",
+              "inputs": "Off: the close date catch-up isn't on.",
+              "runAfter": {}
+            },
+            "Stop_Off": {
+              "type": "Terminate",
+              "inputs": {
+                "runStatus": "Succeeded"
+              },
+              "runAfter": {
+                "Off_why": [
+                  "Succeeded"
+                ]
+              }
+            }
+          },
+          "else": {
+            "actions": {}
+          },
+          "runAfter": {
+            "Settings": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Unreadable": {
+          "type": "Compose",
+          "inputs": "Off: the close-date-catchup row can't be read.",
+          "runAfter": {
+            "Settings": [
+              "Failed"
+            ]
+          }
+        },
+        "Stop_unreadable": {
+          "type": "Terminate",
+          "inputs": {
+            "runStatus": "Succeeded"
+          },
+          "runAfter": {
+            "Unreadable": [
+              "Succeeded"
+            ]
+          }
+        },
+        "List_work_hours": {
+          "type": "OpenApiConnection",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_commondataserviceforapps",
+              "operationId": "ListRecords",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+            },
+            "parameters": {
+              "entityName": "soap_appsettingses",
+              "$select": "soap_appsettingsid,soap_configuration",
+              "$filter": "soap_key eq 'work-hours' and statecode eq 0",
+              "$orderby": "createdon asc",
+              "$top": 1
+            },
+            "authentication": "@parameters('$authentication')"
+          },
+          "runAfter": {
+            "Is_off": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Work_hours": {
+          "type": "Compose",
+          "inputs": "@json(if(startsWith(trim(string(coalesce(first(outputs('List_work_hours')?['body/value'])?['soap_configuration'], ''))), '{'), string(coalesce(first(outputs('List_work_hours')?['body/value'])?['soap_configuration'], '')), '{}'))",
+          "runAfter": {
+            "List_work_hours": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Work_day_list": {
+          "type": "Query",
+          "inputs": {
+            "from": "@if(startsWith(string(coalesce(outputs('Work_hours')?['days'], '')), '['), outputs('Work_hours')?['days'], json('[]'))",
+            "where": "@and(not(equals(string(coalesce(item(), 0)), coalesce(item(), 0))), isInt(string(item())), greaterOrEquals(int(if(isInt(string(item())), string(item()), '-1')), 0), lessOrEquals(int(if(isInt(string(item())), string(item()), '-1')), 6))"
+          },
+          "runAfter": {
+            "Work_hours": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Set_work_days": {
+          "type": "SetVariable",
+          "inputs": {
+            "name": "Work_days",
+            "value": "@if(greater(length(body('Work_day_list')), 0), body('Work_day_list'), createArray(1, 2, 3, 4, 5))"
+          },
+          "runAfter": {
+            "Work_day_list": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Set_holidays": {
+          "type": "SetVariable",
+          "inputs": {
+            "name": "Holidays",
+            "value": "@{string(if(startsWith(string(coalesce(outputs('Work_hours')?['holidays'], '')), '['), outputs('Work_hours')?['holidays'], json('[]')))}"
+          },
+          "runAfter": {
+            "Set_work_days": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Set_zone": {
+          "type": "SetVariable",
+          "inputs": {
+            "name": "Zone",
+            "value": "@coalesce(json('{\"UTC\":\"UTC\",\"Etc_UTC\":\"UTC\",\"America_Los_Angeles\":\"Pacific Standard Time\",\"America_Phoenix\":\"US Mountain Standard Time\",\"America_Denver\":\"Mountain Standard Time\",\"America_Boise\":\"Mountain Standard Time\",\"America_Chicago\":\"Central Standard Time\",\"America_New_York\":\"Eastern Standard Time\",\"America_Detroit\":\"Eastern Standard Time\",\"America_Indiana_Indianapolis\":\"Eastern Standard Time\",\"America_Anchorage\":\"Alaskan Standard Time\",\"Pacific_Honolulu\":\"Hawaiian Standard Time\"}')?[replace(trim(string(coalesce(outputs('Work_hours')?['timeZone'], ''))), '/', '_')], 'Pacific Standard Time')"
+          },
+          "runAfter": {
+            "Set_holidays": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Today": {
+          "type": "Compose",
+          "inputs": "@formatDateTime(convertTimeZone(utcNow(), 'UTC', variables('Zone')), 'yyyy-MM-dd')",
+          "runAfter": {
+            "Set_zone": [
+              "Succeeded",
+              "Skipped"
+            ],
+            "List_work_hours": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Month_days": {
+          "type": "Select",
+          "inputs": {
+            "from": "@range(0, 31)",
+            "select": "@formatDateTime(addDays(concat(concat(substring(outputs('Today'), 0, 8), '01'), 'T00:00:00Z'), item()), 'yyyy-MM-dd')"
+          },
+          "runAfter": {
+            "Today": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Month_work_days": {
+          "type": "Query",
+          "inputs": {
+            "from": "@body('Month_days')",
+            "where": "@and(startsWith(item(), substring(outputs('Today'), 0, 8)), contains(variables('Work_days'), dayOfWeek(concat(item(), 'T00:00:00Z'))), not(contains(variables('Holidays'), concat('\"', item(), '\"'))))"
+          },
+          "runAfter": {
+            "Month_days": [
+              "Succeeded"
+            ]
+          }
+        },
+        "First_work_day": {
+          "type": "Compose",
+          "inputs": "@coalesce(first(body('Month_work_days')), concat(substring(outputs('Today'), 0, 8), '01'))",
+          "runAfter": {
+            "Month_work_days": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Month_end": {
+          "type": "Compose",
+          "inputs": "@formatDateTime(addDays(concat(concat(substring(formatDateTime(addDays(concat(concat(substring(outputs('Today'), 0, 8), '01'), 'T00:00:00Z'), 32), 'yyyy-MM-dd'), 0, 8), '01'), 'T00:00:00Z'), -1), 'yyyy-MM-dd')",
+          "runAfter": {
+            "First_work_day": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Next_month_end": {
+          "type": "Compose",
+          "inputs": "@formatDateTime(addDays(concat(concat(substring(formatDateTime(addDays(concat(concat(substring(concat(substring(formatDateTime(addDays(concat(concat(substring(outputs('Today'), 0, 8), '01'), 'T00:00:00Z'), 32), 'yyyy-MM-dd'), 0, 8), '01'), 0, 8), '01'), 'T00:00:00Z'), 32), 'yyyy-MM-dd'), 0, 8), '01'), 'T00:00:00Z'), -1), 'yyyy-MM-dd')",
+          "runAfter": {
+            "Month_end": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Rule": {
+          "type": "Compose",
+          "inputs": {
+            "every": "@if(equals(outputs('Settings')?['every'], 'week'), 'week', 'month')",
+            "day": "@if(contains(createArray('1', 'work1', '15', 'last'), outputs('Settings')?['day']), outputs('Settings')?['day'], '1')",
+            "weekday": "@if(and(greaterOrEquals(if(isFloat(trim(string(coalesce(outputs('Settings')?['weekday'], '')))), int(formatNumber(float(if(isFloat(trim(string(coalesce(outputs('Settings')?['weekday'], '')))), trim(string(coalesce(outputs('Settings')?['weekday'], ''))), '0')), '0', 'en-us')), -1), 0), lessOrEquals(if(isFloat(trim(string(coalesce(outputs('Settings')?['weekday'], '')))), int(formatNumber(float(if(isFloat(trim(string(coalesce(outputs('Settings')?['weekday'], '')))), trim(string(coalesce(outputs('Settings')?['weekday'], ''))), '0')), '0', 'en-us')), -1), 6)), if(isFloat(trim(string(coalesce(outputs('Settings')?['weekday'], '')))), int(formatNumber(float(if(isFloat(trim(string(coalesce(outputs('Settings')?['weekday'], '')))), trim(string(coalesce(outputs('Settings')?['weekday'], ''))), '0')), '0', 'en-us')), -1), 1)",
+            "moveTo": "@if(contains(createArray('monthEnd', 'nextMonthEnd', 'days'), outputs('Settings')?['moveTo']), outputs('Settings')?['moveTo'], 'monthEnd')",
+            "days": "@if(greaterOrEquals(if(isFloat(trim(string(coalesce(outputs('Settings')?['days'], '')))), int(formatNumber(float(if(isFloat(trim(string(coalesce(outputs('Settings')?['days'], '')))), trim(string(coalesce(outputs('Settings')?['days'], ''))), '0')), '0', 'en-us')), 0), 1), min(365, if(isFloat(trim(string(coalesce(outputs('Settings')?['days'], '')))), int(formatNumber(float(if(isFloat(trim(string(coalesce(outputs('Settings')?['days'], '')))), trim(string(coalesce(outputs('Settings')?['days'], ''))), '0')), '0', 'en-us')), 0)), 30)"
+          },
+          "runAfter": {
+            "Next_month_end": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Is_run_day": {
+          "type": "Compose",
+          "inputs": "@if(equals(outputs('Rule')?['every'], 'week'), equals(dayOfWeek(concat(outputs('Today'), 'T00:00:00Z')), outputs('Rule')?['weekday']), if(equals(outputs('Rule')?['day'], '1'), equals(substring(outputs('Today'), 8, 2), '01'), if(equals(outputs('Rule')?['day'], '15'), equals(substring(outputs('Today'), 8, 2), '15'), if(equals(outputs('Rule')?['day'], 'last'), equals(outputs('Today'), outputs('Month_end')), equals(outputs('Today'), outputs('First_work_day'))))))",
+          "runAfter": {
+            "Rule": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Not_run_day": {
+          "type": "If",
+          "expression": {
+            "equals": [
+              "@not(outputs('Is_run_day'))",
+              true
+            ]
+          },
+          "actions": {
+            "Not_run_day_why": {
+              "type": "Compose",
+              "inputs": "Not a run day.",
+              "runAfter": {}
+            },
+            "Stop_Not_run_day": {
+              "type": "Terminate",
+              "inputs": {
+                "runStatus": "Succeeded"
+              },
+              "runAfter": {
+                "Not_run_day_why": [
+                  "Succeeded"
+                ]
+              }
+            }
+          },
+          "else": {
+            "actions": {}
+          },
+          "runAfter": {
+            "Is_run_day": [
+              "Succeeded"
+            ]
+          }
+        },
+        "New_close": {
+          "type": "Compose",
+          "inputs": "@if(equals(outputs('Rule')?['moveTo'], 'days'), formatDateTime(addDays(concat(outputs('Today'), 'T00:00:00Z'), max(1, outputs('Rule')?['days'])), 'yyyy-MM-dd'), if(equals(outputs('Rule')?['moveTo'], 'nextMonthEnd'), outputs('Next_month_end'), outputs('Month_end')))",
+          "runAfter": {
+            "Not_run_day": [
+              "Succeeded"
+            ]
+          }
+        },
+        "List_runs": {
+          "type": "OpenApiConnection",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_commondataserviceforapps",
+              "operationId": "ListRecords",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+            },
+            "parameters": {
+              "entityName": "soap_appsettingses",
+              "$select": "soap_appsettingsid,soap_configuration",
+              "$filter": "soap_key eq 'close-date-catchup-runs' and statecode eq 0",
+              "$orderby": "createdon asc",
+              "$top": 1
+            },
+            "authentication": "@parameters('$authentication')"
+          },
+          "runAfter": {
+            "New_close": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Runs_row": {
+          "type": "Compose",
+          "inputs": "@json(if(startsWith(trim(string(coalesce(first(outputs('List_runs')?['body/value'])?['soap_configuration'], ''))), '{'), string(coalesce(first(outputs('List_runs')?['body/value'])?['soap_configuration'], '')), '{}'))",
+          "runAfter": {
+            "List_runs": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Run_objects": {
+          "type": "Query",
+          "inputs": {
+            "from": "@if(startsWith(string(coalesce(outputs('Runs_row')?['runs'], '')), '['), outputs('Runs_row')?['runs'], json('[]'))",
+            "where": "@startsWith(string(item()), '{')"
+          },
+          "runAfter": {
+            "Runs_row": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Runs_valid": {
+          "type": "Query",
+          "inputs": {
+            "from": "@body('Run_objects')",
+            "where": "@and(equals(string(coalesce(item()?['at'], 0)), coalesce(item()?['at'], 0)), and(equals(length(take(concat(string(coalesce(item()?['at'], '')), '          '), 10)), 10), equals(substring(take(concat(take(concat(string(coalesce(item()?['at'], '')), '          '), 10), '          '), 10), 4, 1), '-'), equals(substring(take(concat(take(concat(string(coalesce(item()?['at'], '')), '          '), 10), '          '), 10), 7, 1), '-'), equals(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(take(concat(take(concat(string(coalesce(item()?['at'], '')), '          '), 10), '          '), 10), '0', ''), '1', ''), '2', ''), '3', ''), '4', ''), '5', ''), '6', ''), '7', ''), '8', ''), '9', ''), '--')), equals(string(coalesce(item()?['day'], 0)), coalesce(item()?['day'], 0)), and(equals(length(string(coalesce(item()?['day'], ''))), 10), equals(substring(take(concat(string(coalesce(item()?['day'], '')), '          '), 10), 4, 1), '-'), equals(substring(take(concat(string(coalesce(item()?['day'], '')), '          '), 10), 7, 1), '-'), equals(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(take(concat(string(coalesce(item()?['day'], '')), '          '), 10), '0', ''), '1', ''), '2', ''), '3', ''), '4', ''), '5', ''), '6', ''), '7', ''), '8', ''), '9', ''), '--')))"
+          },
+          "runAfter": {
+            "Run_objects": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Runs_clean": {
+          "type": "Select",
+          "inputs": {
+            "from": "@body('Runs_valid')",
+            "select": {
+              "at": "@item()?['at']",
+              "day": "@item()?['day']",
+              "moved": "@max(0, if(isFloat(trim(string(coalesce(item()?['moved'], '')))), int(formatNumber(float(if(isFloat(trim(string(coalesce(item()?['moved'], '')))), trim(string(coalesce(item()?['moved'], ''))), '0')), '0', 'en-us')), 0))",
+              "left": "@max(0, if(isFloat(trim(string(coalesce(item()?['left'], '')))), int(formatNumber(float(if(isFloat(trim(string(coalesce(item()?['left'], '')))), trim(string(coalesce(item()?['left'], ''))), '0')), '0', 'en-us')), 0))",
+              "failed": "@max(0, if(isFloat(trim(string(coalesce(item()?['failed'], '')))), int(formatNumber(float(if(isFloat(trim(string(coalesce(item()?['failed'], '')))), trim(string(coalesce(item()?['failed'], ''))), '0')), '0', 'en-us')), 0))",
+              "by": "@if(equals(item()?['by'], 'now'), 'now', 'schedule')",
+              "who": "@if(equals(string(coalesce(item()?['who'], 0)), coalesce(item()?['who'], 0)), trim(string(coalesce(item()?['who'], ''))), '')"
+            }
+          },
+          "runAfter": {
+            "Runs_valid": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Runs_kept": {
+          "type": "Select",
+          "inputs": {
+            "from": "@body('Runs_clean')",
+            "select": "@if(empty(item()?['who']), removeProperty(item(), 'who'), item())"
+          },
+          "runAfter": {
+            "Runs_clean": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Set_runs": {
+          "type": "SetVariable",
+          "inputs": {
+            "name": "Runs",
+            "value": "@body('Runs_kept')"
+          },
+          "runAfter": {
+            "Runs_kept": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Ran_today": {
+          "type": "Query",
+          "inputs": {
+            "from": "@variables('Runs')",
+            "where": "@and(equals(item()?['by'], 'schedule'), equals(item()?['day'], outputs('Today')))"
+          },
+          "runAfter": {
+            "Set_runs": [
+              "Succeeded",
+              "Skipped"
+            ],
+            "List_runs": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Already_ran": {
+          "type": "If",
+          "expression": {
+            "equals": [
+              "@greater(length(body('Ran_today')), 0)",
+              true
+            ]
+          },
+          "actions": {
+            "Already_ran_why": {
+              "type": "Compose",
+              "inputs": "Already ran today.",
+              "runAfter": {}
+            },
+            "Stop_Already_ran": {
+              "type": "Terminate",
+              "inputs": {
+                "runStatus": "Succeeded"
+              },
+              "runAfter": {
+                "Already_ran_why": [
+                  "Succeeded"
+                ]
+              }
+            }
+          },
+          "else": {
+            "actions": {}
+          },
+          "runAfter": {
+            "Ran_today": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Chip_objects": {
+          "type": "Query",
+          "inputs": {
+            "from": "@if(startsWith(string(coalesce(outputs('Settings')?['skip'], '')), '['), outputs('Settings')?['skip'], json('[{\"kind\":\"category\",\"value\":\"4\"}]'))",
+            "where": "@startsWith(string(item()), '{')"
+          },
+          "runAfter": {
+            "Already_ran": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Chips": {
+          "type": "Select",
+          "inputs": {
+            "from": "@body('Chip_objects')",
+            "select": {
+              "kind": "@string(coalesce(item()?['kind'], ''))",
+              "stage": "@if(and(equals(item()?['kind'], 'stage'), equals(string(coalesce(item()?['value'], 0)), coalesce(item()?['value'], 0)), not(empty(trim(string(coalesce(item()?['value'], '')))))), toLower(take(trim(string(coalesce(item()?['value'], ''))), 100)), '')",
+              "under": "@if(and(equals(item()?['kind'], 'under'), greaterOrEquals(if(isFloat(trim(string(coalesce(item()?['value'], '')))), int(formatNumber(float(if(isFloat(trim(string(coalesce(item()?['value'], '')))), trim(string(coalesce(item()?['value'], ''))), '0')), '0', 'en-us')), 0), 1), lessOrEquals(if(isFloat(trim(string(coalesce(item()?['value'], '')))), int(formatNumber(float(if(isFloat(trim(string(coalesce(item()?['value'], '')))), trim(string(coalesce(item()?['value'], ''))), '0')), '0', 'en-us')), 0), 99)), if(isFloat(trim(string(coalesce(item()?['value'], '')))), int(formatNumber(float(if(isFloat(trim(string(coalesce(item()?['value'], '')))), trim(string(coalesce(item()?['value'], ''))), '0')), '0', 'en-us')), 0), 0)",
+              "category": "@if(and(equals(item()?['kind'], 'category'), greaterOrEquals(if(isFloat(trim(string(coalesce(item()?['value'], '')))), int(formatNumber(float(if(isFloat(trim(string(coalesce(item()?['value'], '')))), trim(string(coalesce(item()?['value'], ''))), '0')), '0', 'en-us')), 0), 1), lessOrEquals(if(isFloat(trim(string(coalesce(item()?['value'], '')))), int(formatNumber(float(if(isFloat(trim(string(coalesce(item()?['value'], '')))), trim(string(coalesce(item()?['value'], ''))), '0')), '0', 'en-us')), 0), 4)), if(isFloat(trim(string(coalesce(item()?['value'], '')))), int(formatNumber(float(if(isFloat(trim(string(coalesce(item()?['value'], '')))), trim(string(coalesce(item()?['value'], ''))), '0')), '0', 'en-us')), 0), 0)",
+              "team": "@if(and(equals(item()?['kind'], 'team'), equals(string(coalesce(item()?['value'], 0)), coalesce(item()?['value'], 0)), equals(length(toLower(trim(string(coalesce(item()?['value'], ''))))), 36), empty(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(toLower(trim(string(coalesce(item()?['value'], '')))), '0', ''), '1', ''), '2', ''), '3', ''), '4', ''), '5', ''), '6', ''), '7', ''), '8', ''), '9', ''), 'a', ''), 'b', ''), 'c', ''), 'd', ''), 'e', ''), 'f', ''), '-', ''))), toLower(trim(string(coalesce(item()?['value'], '')))), '')",
+              "key": "@if(or(equals(item()?['kind'], 'under'), equals(item()?['kind'], 'category')), string(if(isFloat(trim(string(coalesce(item()?['value'], '')))), int(formatNumber(float(if(isFloat(trim(string(coalesce(item()?['value'], '')))), trim(string(coalesce(item()?['value'], ''))), '0')), '0', 'en-us')), 0)), if(equals(item()?['kind'], 'team'), toLower(trim(string(coalesce(item()?['value'], '')))), toLower(take(trim(string(coalesce(item()?['value'], ''))), 100))))",
+              "words": "@if(equals(item()?['kind'], 'stage'), concat(take(trim(string(coalesce(item()?['value'], ''))), 100), ' stage'), if(equals(item()?['kind'], 'under'), concat('Under ', string(if(isFloat(trim(string(coalesce(item()?['value'], '')))), int(formatNumber(float(if(isFloat(trim(string(coalesce(item()?['value'], '')))), trim(string(coalesce(item()?['value'], ''))), '0')), '0', 'en-us')), 0)), '%'), if(equals(item()?['kind'], 'category'), concat(coalesce(json('{\"1\":\"Pipeline\",\"2\":\"Upside\",\"3\":\"Commit\",\"4\":\"Closed\"}')?[string(if(isFloat(trim(string(coalesce(item()?['value'], '')))), int(formatNumber(float(if(isFloat(trim(string(coalesce(item()?['value'], '')))), trim(string(coalesce(item()?['value'], ''))), '0')), '0', 'en-us')), 0))], 'A'), ' category'), if(empty(trim(string(coalesce(item()?['label'], '')))), 'A team', trim(string(coalesce(item()?['label'], '')))))))"
+            }
+          },
+          "runAfter": {
+            "Chip_objects": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Team_chips": {
+          "type": "Query",
+          "inputs": {
+            "from": "@body('Chips')",
+            "where": "@not(empty(item()?['team']))"
+          },
+          "runAfter": {
+            "Chips": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Read_teams": {
+          "type": "If",
+          "expression": {
+            "equals": [
+              "@greater(length(body('Team_chips')), 0)",
+              true
+            ]
+          },
+          "actions": {
+            "List_teams": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_commondataserviceforapps",
+                  "operationId": "ListRecords",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                },
+                "parameters": {
+                  "entityName": "soap_salesteams",
+                  "$select": "soap_salesteamid,_soap_parentteamid_value"
+                },
+                "authentication": "@parameters('$authentication')"
+              },
+              "runtimeConfiguration": {
+                "paginationPolicy": {
+                  "minimumItemCount": 100000
+                }
+              },
+              "runAfter": {}
+            },
+            "Team_ids": {
+              "type": "Select",
+              "inputs": {
+                "from": "@outputs('List_teams')?['body/value']",
+                "select": "@toLower(string(item()?['soap_salesteamid']))"
+              },
+              "runAfter": {
+                "List_teams": [
+                  "Succeeded"
+                ]
+              }
+            },
+            "Parented": {
+              "type": "Query",
+              "inputs": {
+                "from": "@outputs('List_teams')?['body/value']",
+                "where": "@and(contains(body('Team_ids'), toLower(string(coalesce(item()?['_soap_parentteamid_value'], '')))), not(equals(toLower(string(coalesce(item()?['_soap_parentteamid_value'], ''))), toLower(string(item()?['soap_salesteamid'])))))"
+              },
+              "runAfter": {
+                "Team_ids": [
+                  "Succeeded"
+                ]
+              }
+            },
+            "Parent_pairs": {
+              "type": "Select",
+              "inputs": {
+                "from": "@body('Parented')",
+                "select": "@concat('\"', toLower(string(item()?['soap_salesteamid'])), '\":\"', toLower(string(item()?['_soap_parentteamid_value'])), '\"')"
+              },
+              "runAfter": {
+                "Parented": [
+                  "Succeeded"
+                ]
+              }
+            },
+            "Parent_of": {
+              "type": "Compose",
+              "inputs": "@json(concat('{', join(body('Parent_pairs'), ','), '}'))",
+              "runAfter": {
+                "Parent_pairs": [
+                  "Succeeded"
+                ]
+              }
+            },
+            "Start_chains": {
+              "type": "Select",
+              "inputs": {
+                "from": "@body('Team_ids')",
+                "select": {
+                  "id": "@item()",
+                  "top": "@item()",
+                  "chain": "@concat(',', item(), ',')"
+                }
+              },
+              "runAfter": {
+                "Parent_of": [
+                  "Succeeded"
+                ]
+              }
+            },
+            "Set_chains": {
+              "type": "SetVariable",
+              "inputs": {
+                "name": "Chains",
+                "value": "@body('Start_chains')"
+              },
+              "runAfter": {
+                "Start_chains": [
+                  "Succeeded"
+                ]
+              }
+            },
+            "Climb": {
+              "type": "Foreach",
+              "foreach": "@body('Team_ids')",
+              "actions": {
+                "Climb_step": {
+                  "type": "Select",
+                  "inputs": {
+                    "from": "@variables('Chains')",
+                    "select": {
+                      "id": "@item()?['id']",
+                      "top": "@coalesce(outputs('Parent_of')?[item()?['top']], item()?['top'])",
+                      "chain": "@if(empty(string(coalesce(outputs('Parent_of')?[item()?['top']], ''))), item()?['chain'], concat(item()?['chain'], outputs('Parent_of')?[item()?['top']], ','))"
+                    }
+                  },
+                  "runAfter": {}
+                },
+                "Set_climb": {
+                  "type": "SetVariable",
+                  "inputs": {
+                    "name": "Chains",
+                    "value": "@body('Climb_step')"
+                  },
+                  "runAfter": {
+                    "Climb_step": [
+                      "Succeeded"
+                    ]
+                  }
+                }
+              },
+              "runtimeConfiguration": {
+                "concurrency": {
+                  "repetitions": 1
+                }
+              },
+              "runAfter": {
+                "Set_chains": [
+                  "Succeeded"
+                ]
+              }
+            },
+            "List_members": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_commondataserviceforapps",
+                  "operationId": "ListRecords",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                },
+                "parameters": {
+                  "entityName": "soap_salesteammembers",
+                  "$select": "_soap_salesteamid_value,_soap_userid_value"
+                },
+                "authentication": "@parameters('$authentication')"
+              },
+              "runtimeConfiguration": {
+                "paginationPolicy": {
+                  "minimumItemCount": 100000
+                }
+              },
+              "runAfter": {
+                "Climb": [
+                  "Succeeded"
+                ]
+              }
+            },
+            "Placed": {
+              "type": "Query",
+              "inputs": {
+                "from": "@outputs('List_members')?['body/value']",
+                "where": "@and(contains(body('Team_ids'), toLower(string(coalesce(item()?['_soap_salesteamid_value'], '')))), not(empty(string(coalesce(item()?['_soap_userid_value'], '')))))"
+              },
+              "runAfter": {
+                "List_members": [
+                  "Succeeded"
+                ]
+              }
+            },
+            "Member_pairs": {
+              "type": "Select",
+              "inputs": {
+                "from": "@body('Placed')",
+                "select": {
+                  "user": "@toLower(string(item()?['_soap_userid_value']))",
+                  "team": "@toLower(string(item()?['_soap_salesteamid_value']))"
+                }
+              },
+              "runAfter": {
+                "Placed": [
+                  "Succeeded"
+                ]
+              }
+            },
+            "Set_members": {
+              "type": "SetVariable",
+              "inputs": {
+                "name": "Members",
+                "value": "@body('Member_pairs')"
+              },
+              "runAfter": {
+                "Member_pairs": [
+                  "Succeeded"
+                ]
+              }
+            }
+          },
+          "else": {
+            "actions": {}
+          },
+          "runAfter": {
+            "Team_chips": [
+              "Succeeded"
+            ]
+          }
+        },
+        "List_deals": {
+          "type": "OpenApiConnection",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_commondataserviceforapps",
+              "operationId": "ListRecords",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+            },
+            "parameters": {
+              "entityName": "soap_opportunities",
+              "$select": "soap_opportunityid,soap_name,soap_estclosedate,soap_probability,_soap_salesstageid_value,_ownerid_value,_soap_accountid_value,soap_forecastcategory",
+              "$filter": "soap_dealstatus eq 1 and statecode eq 0 and soap_estclosedate ne null and soap_estclosedate lt @{outputs('Today')}"
+            },
+            "authentication": "@parameters('$authentication')"
+          },
+          "runtimeConfiguration": {
+            "paginationPolicy": {
+              "minimumItemCount": 100000
+            }
+          },
+          "runAfter": {
+            "Read_teams": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Each_deal": {
+          "type": "Foreach",
+          "foreach": "@outputs('List_deals')?['body/value']",
+          "actions": {
+            "From": {
+              "type": "Compose",
+              "inputs": "@take(string(items('Each_deal')?['soap_estclosedate']), 10)",
+              "runAfter": {}
+            },
+            "Owner": {
+              "type": "Compose",
+              "inputs": "@toLower(string(coalesce(items('Each_deal')?['_ownerid_value'], '')))",
+              "runAfter": {
+                "From": [
+                  "Succeeded"
+                ]
+              }
+            },
+            "Owner_team": {
+              "type": "Query",
+              "inputs": {
+                "from": "@variables('Members')",
+                "where": "@equals(item()?['user'], outputs('Owner'))"
+              },
+              "runAfter": {
+                "Owner": [
+                  "Succeeded"
+                ]
+              }
+            },
+            "Owner_chain": {
+              "type": "Query",
+              "inputs": {
+                "from": "@variables('Chains')",
+                "where": "@equals(item()?['id'], string(coalesce(first(body('Owner_team'))?['team'], '')))"
+              },
+              "runAfter": {
+                "Owner_team": [
+                  "Succeeded"
+                ]
+              }
+            },
+            "Matches": {
+              "type": "Query",
+              "inputs": {
+                "from": "@body('Chips')",
+                "where": "@or(and(not(empty(item()?['stage'])), equals(toLower(trim(string(coalesce(items('Each_deal')?['_soap_salesstageid_value@OData.Community.Display.V1.FormattedValue'], '')))), item()?['stage'])), and(greater(item()?['under'], 0), not(equals(items('Each_deal')?['soap_probability'], null)), less(coalesce(items('Each_deal')?['soap_probability'], 0), item()?['under'])), and(greater(item()?['category'], 0), equals(string(coalesce(items('Each_deal')?['soap_forecastcategory'], '')), string(item()?['category']))), and(not(empty(item()?['team'])), contains(string(coalesce(first(body('Owner_chain'))?['chain'], '')), concat(',', item()?['team'], ','))))"
+              },
+              "runAfter": {
+                "Owner_chain": [
+                  "Succeeded"
+                ]
+              }
+            },
+            "Skip": {
+              "type": "Compose",
+              "inputs": "@first(body('Matches'))",
+              "runAfter": {
+                "Matches": [
+                  "Succeeded"
+                ]
+              }
+            },
+            "Decide": {
+              "type": "If",
+              "expression": {
+                "equals": [
+                  "@equals(outputs('Skip'), null)",
+                  true
+                ]
+              },
+              "actions": {
+                "Move_deal": {
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "host": {
+                      "connectionName": "shared_commondataserviceforapps",
+                      "operationId": "UpdateOnlyRecord",
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                    },
+                    "parameters": {
+                      "entityName": "soap_opportunities",
+                      "recordId": "@items('Each_deal')?['soap_opportunityid']",
+                      "item/soap_estclosedate": "@outputs('New_close')"
+                    },
+                    "authentication": "@parameters('$authentication')"
+                  },
+                  "runAfter": {}
+                },
+                "Note": {
+                  "type": "If",
+                  "expression": {
+                    "equals": [
+                      "@empty(string(coalesce(items('Each_deal')?['_soap_accountid_value'], '')))",
+                      true
+                    ]
+                  },
+                  "actions": {
+                    "Write_note": {
+                      "type": "OpenApiConnection",
+                      "inputs": {
+                        "host": {
+                          "connectionName": "shared_commondataserviceforapps",
+                          "operationId": "CreateRecord",
+                          "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                        },
+                        "parameters": {
+                          "entityName": "soap_dealnotes",
+                          "item/soap_name": "@concat('Close date moved — ', formatDateTime(concat(outputs('New_close'), 'T00:00:00Z'), 'MMM d, yyyy'))",
+                          "item/soap_notetype": 11,
+                          "item/soap_context": "@concat('Est. close date: ', formatDateTime(concat(outputs('From'), 'T00:00:00Z'), 'MMM d, yyyy'), ' → ', formatDateTime(concat(outputs('New_close'), 'T00:00:00Z'), 'MMM d, yyyy'), ' · by the close date catch-up')",
+                          "item/soap_Opportunity@odata.bind": "soap_opportunities(@{items('Each_deal')?['soap_opportunityid']})"
+                        },
+                        "authentication": "@parameters('$authentication')"
+                      },
+                      "runAfter": {}
+                    }
+                  },
+                  "else": {
+                    "actions": {
+                      "Write_note_account": {
+                        "type": "OpenApiConnection",
+                        "inputs": {
+                          "host": {
+                            "connectionName": "shared_commondataserviceforapps",
+                            "operationId": "CreateRecord",
+                            "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                          },
+                          "parameters": {
+                            "entityName": "soap_dealnotes",
+                            "item/soap_name": "@concat('Close date moved — ', formatDateTime(concat(outputs('New_close'), 'T00:00:00Z'), 'MMM d, yyyy'))",
+                            "item/soap_notetype": 11,
+                            "item/soap_context": "@concat('Est. close date: ', formatDateTime(concat(outputs('From'), 'T00:00:00Z'), 'MMM d, yyyy'), ' → ', formatDateTime(concat(outputs('New_close'), 'T00:00:00Z'), 'MMM d, yyyy'), ' · by the close date catch-up')",
+                            "item/soap_Opportunity@odata.bind": "soap_opportunities(@{items('Each_deal')?['soap_opportunityid']})",
+                            "item/soap_Account@odata.bind": "accounts(@{items('Each_deal')?['_soap_accountid_value']})"
+                          },
+                          "authentication": "@parameters('$authentication')"
+                        },
+                        "runAfter": {}
+                      }
+                    }
+                  },
+                  "runAfter": {
+                    "Move_deal": [
+                      "Succeeded"
+                    ]
+                  }
+                },
+                "Log_moved": {
+                  "type": "AppendToArrayVariable",
+                  "inputs": {
+                    "name": "Outcomes",
+                    "value": {
+                      "outcome": "moved",
+                      "id": "@items('Each_deal')?['soap_opportunityid']",
+                      "name": "@items('Each_deal')?['soap_name']",
+                      "from": "@outputs('From')",
+                      "to": "@outputs('New_close')",
+                      "note": "written"
+                    }
+                  },
+                  "runAfter": {
+                    "Note": [
+                      "Succeeded"
+                    ]
+                  }
+                },
+                "Log_moved_note_failed": {
+                  "type": "AppendToArrayVariable",
+                  "inputs": {
+                    "name": "Outcomes",
+                    "value": {
+                      "outcome": "moved",
+                      "id": "@items('Each_deal')?['soap_opportunityid']",
+                      "name": "@items('Each_deal')?['soap_name']",
+                      "from": "@outputs('From')",
+                      "to": "@outputs('New_close')",
+                      "note": "failed"
+                    }
+                  },
+                  "runAfter": {
+                    "Note": [
+                      "Failed",
+                      "TimedOut"
+                    ]
+                  }
+                },
+                "Log_failed": {
+                  "type": "AppendToArrayVariable",
+                  "inputs": {
+                    "name": "Outcomes",
+                    "value": {
+                      "outcome": "failed",
+                      "id": "@items('Each_deal')?['soap_opportunityid']",
+                      "name": "@items('Each_deal')?['soap_name']",
+                      "from": "@outputs('From')",
+                      "to": "@outputs('New_close')",
+                      "error": "@{string(coalesce(outputs('Move_deal')?['body']?['error']?['message'], outputs('Move_deal')?['statusCode'], 'no answer'))}"
+                    }
+                  },
+                  "runAfter": {
+                    "Move_deal": [
+                      "Failed",
+                      "TimedOut"
+                    ]
+                  }
+                }
+              },
+              "else": {
+                "actions": {
+                  "Log_left": {
+                    "type": "AppendToArrayVariable",
+                    "inputs": {
+                      "name": "Outcomes",
+                      "value": {
+                        "outcome": "left",
+                        "id": "@items('Each_deal')?['soap_opportunityid']",
+                        "name": "@items('Each_deal')?['soap_name']",
+                        "from": "@outputs('From')",
+                        "chip": "@outputs('Skip')?['kind']",
+                        "key": "@outputs('Skip')?['key']",
+                        "words": "@outputs('Skip')?['words']"
+                      }
+                    },
+                    "runAfter": {}
+                  }
+                }
+              },
+              "runAfter": {
+                "Skip": [
+                  "Succeeded"
+                ]
+              }
+            }
+          },
+          "runtimeConfiguration": {
+            "concurrency": {
+              "repetitions": 5
+            }
+          },
+          "runAfter": {
+            "List_deals": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Only_moved": {
+          "type": "Query",
+          "inputs": {
+            "from": "@variables('Outcomes')",
+            "where": "@equals(item()?['outcome'], 'moved')"
+          },
+          "runAfter": {
+            "Each_deal": [
+              "Succeeded",
+              "Failed",
+              "TimedOut"
+            ]
+          }
+        },
+        "Only_left": {
+          "type": "Query",
+          "inputs": {
+            "from": "@variables('Outcomes')",
+            "where": "@equals(item()?['outcome'], 'left')"
+          },
+          "runAfter": {
+            "Only_moved": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Only_failed": {
+          "type": "Query",
+          "inputs": {
+            "from": "@variables('Outcomes')",
+            "where": "@equals(item()?['outcome'], 'failed')"
+          },
+          "runAfter": {
+            "Only_left": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Notes_failed": {
+          "type": "Query",
+          "inputs": {
+            "from": "@body('Only_moved')",
+            "where": "@equals(item()?['note'], 'failed')"
+          },
+          "runAfter": {
+            "Only_failed": [
+              "Succeeded"
+            ]
+          }
+        },
+        "New_run": {
+          "type": "Compose",
+          "inputs": {
+            "at": "@formatDateTime(utcNow(), 'yyyy-MM-ddTHH:mm:ss.fffZ')",
+            "day": "@outputs('Today')",
+            "moved": "@length(body('Only_moved'))",
+            "left": "@length(body('Only_left'))",
+            "failed": "@length(body('Only_failed'))",
+            "by": "schedule"
+          },
+          "runAfter": {
+            "Notes_failed": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Runs_config": {
+          "type": "Compose",
+          "inputs": {
+            "version": 1,
+            "runs": "@take(reverse(sort(union(createArray(outputs('New_run')), variables('Runs')), 'at')), 10)"
+          },
+          "runAfter": {
+            "New_run": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Write_runs": {
+          "type": "If",
+          "expression": {
+            "equals": [
+              "@empty(string(coalesce(first(outputs('List_runs')?['body/value'])?['soap_appsettingsid'], '')))",
+              true
+            ]
+          },
+          "actions": {
+            "Create_runs": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_commondataserviceforapps",
+                  "operationId": "CreateRecord",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                },
+                "parameters": {
+                  "entityName": "soap_appsettingses",
+                  "item/soap_key": "close-date-catchup-runs",
+                  "item/soap_configuration": "@{string(outputs('Runs_config'))}"
+                },
+                "authentication": "@parameters('$authentication')"
+              },
+              "runAfter": {}
+            }
+          },
+          "else": {
+            "actions": {
+              "Update_runs": {
+                "type": "OpenApiConnection",
+                "inputs": {
+                  "host": {
+                    "connectionName": "shared_commondataserviceforapps",
+                    "operationId": "UpdateOnlyRecord",
+                    "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                  },
+                  "parameters": {
+                    "entityName": "soap_appsettingses",
+                    "recordId": "@first(outputs('List_runs')?['body/value'])?['soap_appsettingsid']",
+                    "item/soap_configuration": "@{string(outputs('Runs_config'))}"
+                  },
+                  "authentication": "@parameters('$authentication')"
+                },
+                "runAfter": {}
+              }
+            }
+          },
+          "runAfter": {
+            "Runs_config": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Summary": {
+          "type": "Compose",
+          "inputs": {
+            "finishedAt": "@{utcNow()}",
+            "day": "@outputs('Today')",
+            "movedTo": "@outputs('New_close')",
+            "moved": "@length(body('Only_moved'))",
+            "left": "@length(body('Only_left'))",
+            "failed": "@length(body('Only_failed'))",
+            "notesFailed": "@length(body('Notes_failed'))",
+            "movedDeals": "@body('Only_moved')",
+            "leftDeals": "@body('Only_left')",
+            "failedDeals": "@body('Only_failed')"
+          },
+          "runAfter": {
+            "Write_runs": [
+              "Succeeded",
+              "Failed",
+              "TimedOut",
+              "Skipped"
+            ]
+          }
+        }
+      }
+    },
+    "templateName": ""
+  },
+  "schemaVersion": "1.0.0.0"
+}

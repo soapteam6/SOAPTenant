@@ -1,7 +1,7 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <CanvasApp xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
   <Name>soap_eciexplorercodeapp_d8bd3</Name>
-  <AppVersion>2026-11-16T08:57:02Z</AppVersion>
+  <AppVersion>2026-12-03T09:25:39Z</AppVersion>
   <Status>Ready</Status>
   <CreatedByClientVersion>0.0.0.0</CreatedByClientVersion>
   <MinClientVersion>0.0.0.0</MinClientVersion>
@@ -28,12 +28,12 @@
   <IsCustomizable>1</IsCustomizable>
   <CodeAppPackageUris>
     <CodeAppPackageUri>/CanvasApps/soap_eciexplorercodeapp_d8bd3_CodeAppPackages/index.html_ContentType_text/html</CodeAppPackageUri>
-    <CodeAppPackageUri>/CanvasApps/soap_eciexplorercodeapp_d8bd3_CodeAppPackages/assets/account-explorer-mark-C0HTlILN.svg_ContentType_image/svg+xml</CodeAppPackageUri>
+    <CodeAppPackageUri>/CanvasApps/soap_eciexplorercodeapp_d8bd3_CodeAppPackages/assets/account-explorer-mark-BJJ9yQz-.svg_ContentType_image/svg+xml</CodeAppPackageUri>
     <CodeAppPackageUri>/CanvasApps/soap_eciexplorercodeapp_d8bd3_CodeAppPackages/assets/brother_logo-C3TZdmgl.png_ContentType_image/png</CodeAppPackageUri>
     <CodeAppPackageUri>/CanvasApps/soap_eciexplorercodeapp_d8bd3_CodeAppPackages/assets/canon_logo-MmvHaoku.png_ContentType_image/png</CodeAppPackageUri>
     <CodeAppPackageUri>/CanvasApps/soap_eciexplorercodeapp_d8bd3_CodeAppPackages/assets/hp_logo-zYF6RGOI.png_ContentType_image/png</CodeAppPackageUri>
     <CodeAppPackageUri>/CanvasApps/soap_eciexplorercodeapp_d8bd3_CodeAppPackages/assets/index-AczkBGoF.css_ContentType_text/css</CodeAppPackageUri>
-    <CodeAppPackageUri>/CanvasApps/soap_eciexplorercodeapp_d8bd3_CodeAppPackages/assets/index-CHfMx68y.js_ContentType_application/javascript</CodeAppPackageUri>
+    <CodeAppPackageUri>/CanvasApps/soap_eciexplorercodeapp_d8bd3_CodeAppPackages/assets/index-CoqLMlx8.js_ContentType_application/javascript</CodeAppPackageUri>
     <CodeAppPackageUri>/CanvasApps/soap_eciexplorercodeapp_d8bd3_CodeAppPackages/assets/inter-latin-ext-wght-italic-0pjOp8NU.woff2_ContentType_font/woff2</CodeAppPackageUri>
     <CodeAppPackageUri>/CanvasApps/soap_eciexplorercodeapp_d8bd3_CodeAppPackages/assets/inter-latin-ext-wght-normal-DO1Apj_S.woff2_ContentType_font/woff2</CodeAppPackageUri>
     <CodeAppPackageUri>/CanvasApps/soap_eciexplorercodeapp_d8bd3_CodeAppPackages/assets/inter-latin-wght-italic-DpCbqKDY.woff2_ContentType_font/woff2</CodeAppPackageUri>
@@ -42,7 +42,7 @@
     <CodeAppPackageUri>/CanvasApps/soap_eciexplorercodeapp_d8bd3_CodeAppPackages/assets/konica_logo-CzSojrQA.png_ContentType_image/png</CodeAppPackageUri>
     <CodeAppPackageUri>/CanvasApps/soap_eciexplorercodeapp_d8bd3_CodeAppPackages/assets/kyocera_logo-YIzAq3yS.png_ContentType_image/png</CodeAppPackageUri>
     <CodeAppPackageUri>/CanvasApps/soap_eciexplorercodeapp_d8bd3_CodeAppPackages/assets/lexmark_logo-PzHCr4Cj.png_ContentType_image/png</CodeAppPackageUri>
-    <CodeAppPackageUri>/CanvasApps/soap_eciexplorercodeapp_d8bd3_CodeAppPackages/assets/mockData-CmON-kRc.js_ContentType_application/javascript</CodeAppPackageUri>
+    <CodeAppPackageUri>/CanvasApps/soap_eciexplorercodeapp_d8bd3_CodeAppPackages/assets/mockData-BnpstetB.js_ContentType_application/javascript</CodeAppPackageUri>
     <CodeAppPackageUri>/CanvasApps/soap_eciexplorercodeapp_d8bd3_CodeAppPackages/assets/ricoh_logo-DXh4XF2U.png_ContentType_image/png</CodeAppPackageUri>
     <CodeAppPackageUri>/CanvasApps/soap_eciexplorercodeapp_d8bd3_CodeAppPackages/assets/verkada_logo-CI-EpdKf.png_ContentType_image/png</CodeAppPackageUri>
     <CodeAppPackageUri>/CanvasApps/soap_eciexplorercodeapp_d8bd3_CodeAppPackages/assets/xerox_logo-DzQHKD1f.png_ContentType_image/png</CodeAppPackageUri>

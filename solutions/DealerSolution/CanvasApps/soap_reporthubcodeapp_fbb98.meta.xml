@@ -1,7 +1,7 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <CanvasApp xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
   <Name>soap_reporthubcodeapp_fbb98</Name>
-  <AppVersion>2026-12-02T03:18:30Z</AppVersion>
+  <AppVersion>2026-12-09T04:41:36Z</AppVersion>
   <Status>Ready</Status>
   <CreatedByClientVersion>0.0.0.0</CreatedByClientVersion>
   <MinClientVersion>0.0.0.0</MinClientVersion>
@@ -14,7 +14,7 @@
   <CommitMessage xsi:nil="true"></CommitMessage>
   <Publisher xsi:nil="true"></Publisher>
   <AuthorizationReferences>[]</AuthorizationReferences>
-  <ConnectionReferences>{}</ConnectionReferences>
+  <ConnectionReferences>{"2fd028aa-c479-4d93-8fb7-9b31e5a274e4":{"id":"/providers/Microsoft.PowerApps/apis/shared_office365","displayName":"Office 365 Outlook","iconUri":"https://static.powerapps.com/resource/ppcr/releases/v1.0.1831/1.0.1831.5113/office365/icon.png","dataSources":["office365"],"isOnPremiseConnection":false,"bypassConsent":false,"dataSets":{},"apiTier":"Standard"}}</ConnectionReferences>
   <DatabaseReferences>{"default.cds":{"databaseDetails":{"referenceType":"Environmental","environmentName":"default.cds","overrideValues":{"status":"NotSpecified","environmentVariableName":""}},"dataSources":{"reports":{"entitySetName":"soap_reports","logicalName":"soap_report"},"securityroles":{"entitySetName":"roles","logicalName":"role"},"appsettings":{"entitySetName":"soap_appsettingses","logicalName":"soap_appsettings"}}}}</DatabaseReferences>
   <AppComponents>[]</AppComponents>
   <AppComponentDependencies>[]</AppComponentDependencies>
@@ -28,11 +28,13 @@
   <IsCustomizable>1</IsCustomizable>
   <CodeAppPackageUris>
     <CodeAppPackageUri>/CanvasApps/soap_reporthubcodeapp_fbb98_CodeAppPackages/index.html_ContentType_text/html</CodeAppPackageUri>
+    <CodeAppPackageUri>/CanvasApps/soap_reporthubcodeapp_fbb98_CodeAppPackages/assets/Office365OutlookService-BV_v0jRQ.js_ContentType_application/javascript</CodeAppPackageUri>
     <CodeAppPackageUri>/CanvasApps/soap_reporthubcodeapp_fbb98_CodeAppPackages/assets/brother_logo-C3TZdmgl.png_ContentType_image/png</CodeAppPackageUri>
     <CodeAppPackageUri>/CanvasApps/soap_reporthubcodeapp_fbb98_CodeAppPackages/assets/canon_logo-MmvHaoku.png_ContentType_image/png</CodeAppPackageUri>
     <CodeAppPackageUri>/CanvasApps/soap_reporthubcodeapp_fbb98_CodeAppPackages/assets/hp_logo-zYF6RGOI.png_ContentType_image/png</CodeAppPackageUri>
-    <CodeAppPackageUri>/CanvasApps/soap_reporthubcodeapp_fbb98_CodeAppPackages/assets/index-Bni4wcT6.css_ContentType_text/css</CodeAppPackageUri>
-    <CodeAppPackageUri>/CanvasApps/soap_reporthubcodeapp_fbb98_CodeAppPackages/assets/index-Cq8v8-53.js_ContentType_application/javascript</CodeAppPackageUri>
+    <CodeAppPackageUri>/CanvasApps/soap_reporthubcodeapp_fbb98_CodeAppPackages/assets/index-D0yIv4nT.css_ContentType_text/css</CodeAppPackageUri>
+    <CodeAppPackageUri>/CanvasApps/soap_reporthubcodeapp_fbb98_CodeAppPackages/assets/index-kK_ehvBC.js_ContentType_application/javascript</CodeAppPackageUri>
+    <CodeAppPackageUri>/CanvasApps/soap_reporthubcodeapp_fbb98_CodeAppPackages/assets/index-wycg4Ln3.js_ContentType_application/javascript</CodeAppPackageUri>
     <CodeAppPackageUri>/CanvasApps/soap_reporthubcodeapp_fbb98_CodeAppPackages/assets/inter-latin-ext-wght-italic-0pjOp8NU.woff2_ContentType_font/woff2</CodeAppPackageUri>
     <CodeAppPackageUri>/CanvasApps/soap_reporthubcodeapp_fbb98_CodeAppPackages/assets/inter-latin-ext-wght-normal-DO1Apj_S.woff2_ContentType_font/woff2</CodeAppPackageUri>
     <CodeAppPackageUri>/CanvasApps/soap_reporthubcodeapp_fbb98_CodeAppPackages/assets/inter-latin-wght-italic-DpCbqKDY.woff2_ContentType_font/woff2</CodeAppPackageUri>

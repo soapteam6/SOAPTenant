@@ -65,7 +65,8 @@
         }
         function readQuoteId() {
           var direct = qs("quoteId") || qs("id");
-          if (direct) return direct;
+          // A Dynamics form passes id={GUID}, braced: the app wants the bare GUID.
+          if (direct) return direct.replace(/[{}]/g, "");
           // Model-driven apps pass custom values through "data", which may hold a
           // bare GUID or a query-string fragment of its own.
           var data = qs("data");

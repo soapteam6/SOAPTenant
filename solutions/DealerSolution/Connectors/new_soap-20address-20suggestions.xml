@@ -1,0 +1,13 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Connector xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <connectorid>eeefb42a-45db-f111-84ea-70a8a5b02d7a</connectorid>
+  <description>Address suggestions while a user types, and the picked address's full parts, from Azure Maps Search 2026-01-01 (Get Geocode Autocomplete and Get Geocoding). Each environment's connection holds that customer's Azure Maps key; the apps never see it. A draft for round 1 of address.html (2026-11-07): see README.md beside this file.</description>
+  <displayname>SOAP Address Suggestions</displayname>
+  <iconbrandcolor>#266DF0</iconbrandcolor>
+  <name>new_soap-20address-20suggestions</name>
+  <connectortype>1</connectortype>
+  <openapidefinition>/Connector/new_soap-20address-20suggestions_openapidefinition.json</openapidefinition>
+  <connectionparameters>/Connector/new_soap-20address-20suggestions_connectionparameters.json</connectionparameters>
+  <policytemplateinstances>/Connector/new_soap-20address-20suggestions_policytemplateinstances.json</policytemplateinstances>
+  <iconblob>/Connector/new_soap-20address-20suggestions_iconblob.Png</iconblob>
+</Connector>

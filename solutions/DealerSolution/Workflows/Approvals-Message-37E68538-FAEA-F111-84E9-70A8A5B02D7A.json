@@ -2720,6 +2720,28 @@
                 ]
               }
             },
+            "Stamp_processed": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_commondataserviceforapps",
+                  "operationId": "UpdateOnlyRecord",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                },
+                "parameters": {
+                  "entityName": "soap_approvalmessages",
+                  "recordId": "@variables('MessageId')",
+                  "item/soap_processedon": "@utcNow()",
+                  "item/soap_refusal": "@if(empty(outputs('Refusal')), null, take(outputs('Refusal'), 400))"
+                },
+                "authentication": "@parameters('$authentication')"
+              },
+              "runAfter": {
+                "Write": [
+                  "Succeeded"
+                ]
+              }
+            },
             "After": {
               "type": "Scope",
               "actions": {
@@ -2927,9 +2949,18 @@
                 },
                 "Notice_button": {
                   "type": "Compose",
-                  "inputs": "@if(outputs('Notice_to_assignee'), 'Open in Approvals', if(or(empty(outputs('Notice_url')), empty(outputs('Notice_noun'))), 'Open the request', concat('Open the ', outputs('Notice_noun'))))",
+                  "inputs": "@if(outputs('Notice_to_assignee'), 'Open Request', if(or(empty(outputs('Notice_url')), empty(outputs('Notice_noun'))), 'Open Request', concat('Open ', if(equals(outputs('Notice_noun'), 'order'), 'Order', if(equals(outputs('Notice_noun'), 'quote'), 'Quote', if(equals(outputs('Notice_noun'), 'deal'), 'Deal', if(equals(outputs('Notice_noun'), 'account'), 'Account', outputs('Notice_noun'))))))))",
                   "runAfter": {
                     "Notice_link": [
+                      "Succeeded"
+                    ]
+                  }
+                },
+                "Notice_note": {
+                  "type": "Compose",
+                  "inputs": "@if(or(outputs('Notice_to_assignee'), empty(outputs('Notice_url')), empty(outputs('Notice_noun'))), 'Answer on the request.', concat('Answer on the ', outputs('Notice_noun'), '.'))",
+                  "runAfter": {
+                    "Notice_button": [
                       "Succeeded"
                     ]
                   }
@@ -2957,7 +2988,7 @@
                             "parameters": {
                               "emailMessage/To": "@join(body('To'), ';')",
                               "emailMessage/Subject": "@{outputs('Notice_subject')}",
-                              "emailMessage/Body": "<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><meta name=\"color-scheme\" content=\"light\">\n<title>@{replace(replace(replace(replace(replace(replace(coalesce(coalesce(outputs('Get_request')?['body/soap_name'], 'A request'), ''), '&', '&amp;'), '<', '&lt;'), '>', '&gt;'), '\"', '&quot;'), '''', '&#39;'), decodeUriComponent('%0A'), '<br>')}</title></head>\n<body style=\"margin:0;padding:0;background:#f3f4f6;\" bgcolor=\"#f3f4f6\">\n<div style=\"display:none;max-height:0;overflow:hidden;mso-hide:all;font-size:1px;line-height:1px;color:#f3f4f6;\">@{replace(replace(replace(replace(replace(replace(coalesce(outputs('Notice_lead'), ''), '&', '&amp;'), '<', '&lt;'), '>', '&gt;'), '\"', '&quot;'), '''', '&#39;'), decodeUriComponent('%0A'), '<br>')}</div>\n<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" bgcolor=\"#f3f4f6\" style=\"background:#f3f4f6;\"><tr><td align=\"center\" style=\"padding:24px 12px;\">\n<!--[if mso]><table role=\"presentation\" width=\"600\" align=\"center\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\"><tr><td width=\"600\" style=\"width:600px;\"><![endif]-->\n<table role=\"presentation\" width=\"100%\" align=\"center\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"width:100%;max-width:600px;margin:0 auto;border:1px solid #e5e7eb;border-radius:6px;\" bgcolor=\"#ffffff\">\n<tr><td bgcolor=\"#ffffff\" style=\"background:#ffffff;padding:16px 24px;border-bottom:1px solid #e5e7eb;border-radius:6px 6px 0 0;\"><table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\"><tr><td width=\"20\" height=\"20\" align=\"center\" valign=\"middle\" bgcolor=\"#266df0\" style=\"width:20px;height:20px;background:#266df0;border-radius:4px;color:#ffffff;font-family:Inter,'Segoe UI',Helvetica,Arial,sans-serif;font-size:10px;font-weight:700;\">S</td><td width=\"8\" style=\"width:8px;\"></td><td style=\"font-family:Inter,'Segoe UI',Helvetica,Arial,sans-serif;font-size:13px;font-weight:600;color:#4b5563;\">SOAP Requests</td></tr></table></td></tr>\n<tr><td bgcolor=\"#ffffff\" style=\"background:#ffffff;padding:20px 24px 4px 24px;font-family:Inter,'Segoe UI',Helvetica,Arial,sans-serif;\">\n  <div style=\"font-size:18px;line-height:24px;font-weight:600;color:#111827;\">@{replace(replace(replace(replace(replace(replace(coalesce(coalesce(outputs('Get_request')?['body/soap_name'], 'A request'), ''), '&', '&amp;'), '<', '&lt;'), '>', '&gt;'), '\"', '&quot;'), '''', '&#39;'), decodeUriComponent('%0A'), '<br>')}</div>\n  <div style=\"font-size:14px;line-height:21px;color:#111827;padding-top:8px;\">@{replace(replace(replace(replace(replace(replace(coalesce(outputs('Notice_lead'), ''), '&', '&amp;'), '<', '&lt;'), '>', '&gt;'), '\"', '&quot;'), '''', '&#39;'), decodeUriComponent('%0A'), '<br>')}</div>\n</td></tr>\n@{if(empty(trim(coalesce(outputs('Body'), ''))), '', concat('<tr><td bgcolor=\"#ffffff\" style=\"background:#ffffff;padding:12px 24px 0 24px;\"><div style=\"border-left:3px solid #e5e7eb;padding:8px 12px;font-family:Inter,''Segoe UI'',Helvetica,Arial,sans-serif;font-size:14px;line-height:21px;color:#111827;\">', replace(replace(replace(replace(replace(replace(coalesce(outputs('Body'), ''), '&', '&amp;'), '<', '&lt;'), '>', '&gt;'), '\"', '&quot;'), '''', '&#39;'), decodeUriComponent('%0A'), '<br>'), '</div></td></tr>'))}\n<tr><td bgcolor=\"#ffffff\" style=\"background:#ffffff;padding:16px 24px 24px 24px;\"><table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\"><tr><td bgcolor=\"#266df0\" style=\"background:#266df0;border-radius:6px;\">\n  <a href=\"@{replace(replace(replace(replace(replace(replace(coalesce(outputs('Notice_link'), ''), '&', '&amp;'), '<', '&lt;'), '>', '&gt;'), '\"', '&quot;'), '''', '&#39;'), decodeUriComponent('%0A'), '<br>')}\" style=\"display:inline-block;padding:9px 18px;font-family:Inter,'Segoe UI',Helvetica,Arial,sans-serif;font-size:14px;font-weight:600;color:#ffffff;text-decoration:none;border-radius:6px;\">@{outputs('Notice_button')}</a>\n</td></tr></table>\n  <div style=\"padding-top:8px;font-family:Inter,'Segoe UI',Helvetica,Arial,sans-serif;font-size:12px;line-height:18px;color:#4b5563;\">Replies here aren&#39;t seen. Use @{outputs('Notice_button')} to answer.</div>\n</td></tr>\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td></tr></table>\n</body></html>",
+                              "emailMessage/Body": "<!doctype html>\n<html lang=\"en\" xmlns:v=\"urn:schemas-microsoft-com:vml\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n<meta name=\"color-scheme\" content=\"light\">\n<meta name=\"supported-color-schemes\" content=\"light\">\n<title>@{replace(replace(replace(replace(replace(replace(coalesce(coalesce(outputs('Get_request')?['body/soap_name'], 'A request'), ''), '&', '&amp;'), '<', '&lt;'), '>', '&gt;'), '\"', '&quot;'), '''', '&#39;'), decodeUriComponent('%0A'), '<br>')}</title>\n</head>\n<body style=\"margin:0;padding:0;background:#ffffff;\" bgcolor=\"#ffffff\">\n<div style=\"display:none;max-height:0;overflow:hidden;mso-hide:all;font-size:1px;line-height:1px;color:#ffffff;\">@{replace(replace(replace(replace(replace(replace(coalesce(outputs('Notice_lead'), ''), '&', '&amp;'), '<', '&lt;'), '>', '&gt;'), '\"', '&quot;'), '''', '&#39;'), decodeUriComponent('%0A'), '<br>')}&#8199;&#65279;&#847;&#8199;&#65279;&#847;</div>\n<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" bgcolor=\"#ffffff\" style=\"background:#ffffff;\"><tr><td align=\"center\" style=\"padding:0;\">\n<!--[if mso]><table role=\"presentation\" width=\"600\" align=\"center\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\"><tr><td width=\"600\" style=\"width:600px;\"><![endif]-->\n<table role=\"presentation\" width=\"100%\" align=\"center\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"width:100%;max-width:600px;margin:0 auto;\" bgcolor=\"#ffffff\">\n<tr><td bgcolor=\"#ffffff\" style=\"background:#ffffff;padding:24px 32px 20px 32px;border-bottom:1px solid #e0e0e0;\"><table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\"><tr><td valign=\"middle\"><table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\"><tr><td valign=\"middle\"><img src=\"https://soapemail.blob.core.windows.net/email/soap-mark-v1.png\" width=\"28\" height=\"26\" alt=\"\" style=\"display:block;border:0;outline:none;text-decoration:none;width:28px;height:26px;font-family:'Segoe UI','Segoe UI Web (West European)',-apple-system,BlinkMacSystemFont,Roboto,'Helvetica Neue',Arial,sans-serif;font-size:13px;font-weight:700;color:#266df0;\"></td><td width=\"8\" style=\"width:8px;\"></td><td valign=\"middle\" style=\"font-family:'Segoe UI','Segoe UI Web (West European)',-apple-system,BlinkMacSystemFont,Roboto,'Helvetica Neue',Arial,sans-serif;font-size:18px;line-height:26px;font-weight:600;color:#242424;letter-spacing:0.01em;\">SOAP</td></tr></table></td></tr></table></td></tr>\n<tr><td bgcolor=\"#ffffff\" style=\"background:#ffffff;padding:32px 32px 0 32px;\"><div style=\"font-family:'Segoe UI','Segoe UI Web (West European)',-apple-system,BlinkMacSystemFont,Roboto,'Helvetica Neue',Arial,sans-serif;font-size:12px;line-height:16px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:@{if(equals(if(startsWith(outputs('Notice_subject'), 'Can''t do'), 'red', if(or(startsWith(outputs('Notice_subject'), 'Marked complete'), startsWith(outputs('Notice_subject'), 'Stage complete')), 'green', if(startsWith(outputs('Notice_subject'), 'Nudge'), 'amber', 'brand'))), 'red'), '#b42318', if(equals(if(startsWith(outputs('Notice_subject'), 'Can''t do'), 'red', if(or(startsWith(outputs('Notice_subject'), 'Marked complete'), startsWith(outputs('Notice_subject'), 'Stage complete')), 'green', if(startsWith(outputs('Notice_subject'), 'Nudge'), 'amber', 'brand'))), 'amber'), '#a6480a', if(equals(if(startsWith(outputs('Notice_subject'), 'Can''t do'), 'red', if(or(startsWith(outputs('Notice_subject'), 'Marked complete'), startsWith(outputs('Notice_subject'), 'Stage complete')), 'green', if(startsWith(outputs('Notice_subject'), 'Nudge'), 'amber', 'brand'))), 'green'), '#067647', '#1f57c3')))};padding-bottom:6px;\">@{replace(replace(replace(replace(replace(replace(coalesce(first(split(outputs('Notice_subject'), ':')), ''), '&', '&amp;'), '<', '&lt;'), '>', '&gt;'), '\"', '&quot;'), '''', '&#39;'), decodeUriComponent('%0A'), '<br>')}</div>\n<div style=\"font-family:'Segoe UI','Segoe UI Web (West European)',-apple-system,BlinkMacSystemFont,Roboto,'Helvetica Neue',Arial,sans-serif;font-size:20px;line-height:28px;font-weight:600;color:#242424;\">@{replace(replace(replace(replace(replace(replace(coalesce(coalesce(outputs('Get_request')?['body/soap_name'], 'A request'), ''), '&', '&amp;'), '<', '&lt;'), '>', '&gt;'), '\"', '&quot;'), '''', '&#39;'), decodeUriComponent('%0A'), '<br>')}</div>\n<div style=\"font-family:'Segoe UI','Segoe UI Web (West European)',-apple-system,BlinkMacSystemFont,Roboto,'Helvetica Neue',Arial,sans-serif;font-size:14px;line-height:20px;color:#424242;padding-top:8px;\">@{replace(replace(replace(replace(replace(replace(coalesce(outputs('Notice_lead'), ''), '&', '&amp;'), '<', '&lt;'), '>', '&gt;'), '\"', '&quot;'), '''', '&#39;'), decodeUriComponent('%0A'), '<br>')}</div></td></tr>\n<tr><td bgcolor=\"#ffffff\" style=\"background:#ffffff;padding:2@{if(not(empty(trim(coalesce(outputs('Body'), '')))), concat('0px 32px 0 32px;\"><div style=\"font-family:''Segoe UI'',''Segoe UI Web (West European)'',-apple-system,BlinkMacSystemFont,Roboto,''Helvetica Neue'',Arial,sans-serif;font-size:12px;line-height:16px;font-weight:600;color:#616161;padding-bottom:10px;\">Message</div><table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\"><tr><td width=\"32\" valign=\"middle\" style=\"width:32px;\"><table role=\"presentation\" width=\"32\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"width:32px;border-collapse:separate;\"><tr><td width=\"32\" height=\"32\" align=\"center\" valign=\"middle\" bgcolor=\"#4550c4\" style=\"width:32px;height:32px;background:#4550c4;border-radius:16px;color:#ffffff;font-family:''Segoe UI'',''Segoe UI Web (West European)'',-apple-system,BlinkMacSystemFont,Roboto,''Helvetica Neue'',Arial,sans-serif;font-size:12px;font-weight:600;line-height:32px;mso-line-height-rule:exactly;text-align:center;\">Z</td></tr></table></td><td width=\"10\" style=\"width:10px;\"></td><td valign=\"middle\" style=\"font-family:''Segoe UI'',''Segoe UI Web (West European)'',-apple-system,BlinkMacSystemFont,Roboto,''Helvetica Neue'',Arial,sans-serif;font-size:13px;line-height:18px;\"><span style=\"font-weight:600;color:#242424;\">', replace(replace(replace(replace(replace(replace(coalesce(if(outputs('On_behalf'), concat(coalesce(outputs('Get_author')?['body/fullname'], 'Someone'), ' (for ', first(split(trim(coalesce(outputs('Get_requester')?['body/fullname'], 'the requester')), ' ')), ')'), coalesce(outputs('Get_author')?['body/fullname'], 'Someone')), ''), '&', '&amp;'), '<', '&lt;'), '>', '&gt;'), '\"', '&quot;'), '''', '&#39;'), decodeUriComponent('%0A'), '<br>'), '</span> <span style=\"color:#616161;font-size:12px;\">&nbsp;</span></td></tr></table>\n<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"margin-top:8px;\"><tr><td width=\"42\" style=\"width:42px;\"></td><td>\n  <table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" bgcolor=\"#f2f4f7\" style=\"border-radius:4px 14px 14px 14px;\"><tr><td style=\"background:#f2f4f7;border-radius:4px 14px 14px 14px;padding:12px 16px;font-family:''Segoe UI'',''Segoe UI Web (West European)'',-apple-system,BlinkMacSystemFont,Roboto,''Helvetica Neue'',Arial,sans-serif;font-size:14px;line-height:20px;color:#242424;\">', replace(replace(replace(replace(replace(replace(coalesce(outputs('Body'), ''), '&', '&amp;'), '<', '&lt;'), '>', '&gt;'), '\"', '&quot;'), '''', '&#39;'), decodeUriComponent('%0A'), '<br>'), '</td></tr></table>\n</td></tr></table></td></tr>\n<tr><td bgcolor=\"#ffffff\" style=\"background:#ffffff;padding:2'), '')}4px 32px 24px 32px;\"><div style=\"display:inline-block;vertical-align:middle;margin:0 16px 8px 0;\"><table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"border-collapse:collapse;\"><tr><td align=\"center\" valign=\"top\" bgcolor=\"#1f57c3\" style=\"background:#1f57c3;border:0;border-radius:2px;padding:0 5px;\"><!--[if mso]><v:roundrect xmlns:v=\"urn:schemas-microsoft-com:vml\" href=\"@{replace(replace(replace(replace(replace(replace(coalesce(outputs('Notice_link'), ''), '&', '&amp;'), '<', '&lt;'), '>', '&gt;'), '\"', '&quot;'), '''', '&#39;'), decodeUriComponent('%0A'), '<br>')}\" style=\"height:32px;v-text-anchor:middle;width:172px;\" arcsize=\"6%\" stroke=\"f\" fillcolor=\"#1f57c3\"><center style=\"color:#ffffff;font-family:'Segoe UI',Arial,sans-serif;font-size:14px;font-weight:500;\">@{outputs('Notice_button')} &gt;</center></v:roundrect><![endif]--><a href=\"@{replace(replace(replace(replace(replace(replace(coalesce(outputs('Notice_link'), ''), '&', '&amp;'), '<', '&lt;'), '>', '&gt;'), '\"', '&quot;'), '''', '&#39;'), decodeUriComponent('%0A'), '<br>')}\" style=\"display:inline-block;padding:6px 11px;font-family:'Segoe UI','Segoe UI Web (West European)',-apple-system,BlinkMacSystemFont,Roboto,'Helvetica Neue',Arial,sans-serif;font-size:14px;line-height:20px;font-weight:500;color:#ffffff;text-decoration:none;border-radius:2px;mso-hide:all;white-space:nowrap;\">@{outputs('Notice_button')} &gt;</a></td></tr></table></div><div style=\"font-family:'Segoe UI','Segoe UI Web (West European)',-apple-system,BlinkMacSystemFont,Roboto,'Helvetica Neue',Arial,sans-serif;font-size:12px;line-height:18px;color:#616161;padding-top:4px;\">@{outputs('Notice_note')}</div></td></tr>\n<tr><td bgcolor=\"#f5f5f5\" style=\"background:#f5f5f5;padding:18px 32px;border-top:1px solid #e0e0e0;\"><div style=\"font-family:'Segoe UI','Segoe UI Web (West European)',-apple-system,BlinkMacSystemFont,Roboto,'Helvetica Neue',Arial,sans-serif;font-size:12px;line-height:18px;color:#616161;padding-top:0px;\">This email was sent from an address that isn&#39;t monitored. Please don&#39;t reply.</div><div style=\"font-family:'Segoe UI','Segoe UI Web (West European)',-apple-system,BlinkMacSystemFont,Roboto,'Helvetica Neue',Arial,sans-serif;font-size:12px;line-height:18px;color:#616161;padding-top:6px;\">@{if(outputs('Notice_to_assignee'), 'You get this because you have this request.', 'You get this because you asked for this request.')}</div></td></tr>\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td></tr></table>\n</body>\n</html>",
                               "emailMessage/Importance": "Normal"
                             },
                             "authentication": "@parameters('$authentication')"
@@ -2988,32 +3019,49 @@
                             "body": [
                               {
                                 "type": "TextBlock",
-                                "text": "@{outputs('Notice_subject')}",
+                                "text": "@{toUpper(coalesce(first(split(outputs('Notice_subject'), ':')), ''))}",
+                                "wrap": true,
                                 "weight": "Bolder",
-                                "color": "Accent",
-                                "size": "Small"
+                                "size": "Small",
+                                "color": "@{if(equals(if(startsWith(outputs('Notice_subject'), 'Can''t do'), 'red', if(or(startsWith(outputs('Notice_subject'), 'Marked complete'), startsWith(outputs('Notice_subject'), 'Stage complete')), 'green', if(startsWith(outputs('Notice_subject'), 'Nudge'), 'amber', 'brand'))), 'red'), 'Attention', if(equals(if(startsWith(outputs('Notice_subject'), 'Can''t do'), 'red', if(or(startsWith(outputs('Notice_subject'), 'Marked complete'), startsWith(outputs('Notice_subject'), 'Stage complete')), 'green', if(startsWith(outputs('Notice_subject'), 'Nudge'), 'amber', 'brand'))), 'amber'), 'Warning', if(equals(if(startsWith(outputs('Notice_subject'), 'Can''t do'), 'red', if(or(startsWith(outputs('Notice_subject'), 'Marked complete'), startsWith(outputs('Notice_subject'), 'Stage complete')), 'green', if(startsWith(outputs('Notice_subject'), 'Nudge'), 'amber', 'brand'))), 'green'), 'Good', 'Accent')))}"
                               },
                               {
                                 "type": "TextBlock",
                                 "text": "@{coalesce(outputs('Get_request')?['body/soap_name'], 'A request')}",
+                                "wrap": true,
                                 "weight": "Bolder",
-                                "size": "Medium",
-                                "wrap": true
+                                "size": "Large",
+                                "spacing": "None"
                               },
                               {
                                 "type": "TextBlock",
                                 "text": "@{outputs('Notice_lead')}",
-                                "wrap": true
-                              },
-                              {
-                                "type": "TextBlock",
-                                "text": "@{outputs('Body')}",
                                 "wrap": true,
-                                "isSubtle": true
+                                "spacing": "Small"
+                              },
+                              {
+                                "type": "Container",
+                                "style": "emphasis",
+                                "spacing": "Medium",
+                                "items": [
+                                  {
+                                    "type": "TextBlock",
+                                    "text": "**@{if(outputs('On_behalf'), concat(coalesce(outputs('Get_author')?['body/fullname'], 'Someone'), ' (for ', first(split(trim(coalesce(outputs('Get_requester')?['body/fullname'], 'the requester')), ' ')), ')'), coalesce(outputs('Get_author')?['body/fullname'], 'Someone'))}**",
+                                    "wrap": true,
+                                    "size": "Small"
+                                  },
+                                  {
+                                    "type": "TextBlock",
+                                    "text": "@{outputs('Body')}",
+                                    "wrap": true,
+                                    "spacing": "Small"
+                                  }
+                                ],
+                                "isVisible": "@not(empty(trim(coalesce(outputs('Body'), ''))))"
                               },
                               {
                                 "type": "TextBlock",
-                                "text": "Replies here aren't seen. Use @{outputs('Notice_button')} to answer.",
+                                "text": "@{outputs('Notice_note')}",
                                 "wrap": true,
                                 "isSubtle": true,
                                 "size": "Small",
@@ -3024,7 +3072,8 @@
                               {
                                 "type": "Action.OpenUrl",
                                 "title": "@{outputs('Notice_button')}",
-                                "url": "@{outputs('Notice_link')}"
+                                "url": "@{outputs('Notice_link')}",
+                                "style": "positive"
                               }
                             ]
                           },
@@ -3086,7 +3135,7 @@
                     }
                   },
                   "runAfter": {
-                    "Notice_button": [
+                    "Notice_note": [
                       "Succeeded"
                     ]
                   }
@@ -3287,29 +3336,7 @@
                 }
               },
               "runAfter": {
-                "Write": [
-                  "Succeeded"
-                ]
-              }
-            },
-            "Stamp_processed": {
-              "type": "OpenApiConnection",
-              "inputs": {
-                "host": {
-                  "connectionName": "shared_commondataserviceforapps",
-                  "operationId": "UpdateOnlyRecord",
-                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
-                },
-                "parameters": {
-                  "entityName": "soap_approvalmessages",
-                  "recordId": "@variables('MessageId')",
-                  "item/soap_processedon": "@utcNow()",
-                  "item/soap_refusal": "@if(empty(outputs('Refusal')), null, take(outputs('Refusal'), 400))"
-                },
-                "authentication": "@parameters('$authentication')"
-              },
-              "runAfter": {
-                "After": [
+                "Stamp_processed": [
                   "Succeeded",
                   "Failed",
                   "TimedOut"
@@ -3336,6 +3363,7 @@
           "type": "Scope",
           "runAfter": {
             "Process": [
+              "Succeeded",
               "Failed",
               "TimedOut"
             ]
@@ -3352,7 +3380,7 @@
                 "parameters": {
                   "entityName": "soap_approvalmessages",
                   "recordId": "@variables('MessageId')",
-                  "$select": "soap_processedon"
+                  "$select": "soap_processedon,soap_side"
                 },
                 "authentication": "@parameters('$authentication')"
               },
@@ -3362,7 +3390,7 @@
               "type": "If",
               "expression": {
                 "equals": [
-                  "@empty(string(coalesce(outputs('Get_message_after')?['body/soap_processedon'], '')))",
+                  "@and(empty(string(coalesce(outputs('Get_message_after')?['body/soap_processedon'], ''))), not(equals(outputs('Get_message_after')?['body/soap_side'], 2)))",
                   true
                 ]
               },

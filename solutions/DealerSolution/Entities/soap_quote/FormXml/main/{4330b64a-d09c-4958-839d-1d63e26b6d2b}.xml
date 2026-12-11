@@ -755,7 +755,7 @@
           </NavBarArea>
         </NavBarAreas>
       </Navigation>
-      <DisplayConditions Order="0" FallbackForm="true">
+      <DisplayConditions Order="1" FallbackForm="true">
         <Everyone />
       </DisplayConditions>
       <formLibraries>

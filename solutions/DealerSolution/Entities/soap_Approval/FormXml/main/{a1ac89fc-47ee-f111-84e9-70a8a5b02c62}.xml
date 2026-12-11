@@ -1,0 +1,94 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<forms xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <systemform>
+    <formid>{a1ac89fc-47ee-f111-84e9-70a8a5b02c62}</formid>
+    <IntroducedVersion>1.0.0.76</IntroducedVersion>
+    <FormPresentation>0</FormPresentation>
+    <FormActivationState>1</FormActivationState>
+    <form shownavigationbar="false">
+      <tabs>
+        <tab name="tab_app" id="{3e155880-b70f-425b-9316-7f3e4a2bc14a}" IsUserDefined="1" showlabel="false" expanded="true" verticallayout="true">
+          <labels>
+            <label description="Approval" languagecode="1033" />
+          </labels>
+          <columns>
+            <column width="100%">
+              <sections>
+                <section name="section_app" id="{3d97cf72-bee0-41f2-b10e-d7cb9dbfe4c8}" IsUserDefined="1" showlabel="false" showbar="false" columns="1">
+                  <labels>
+                    <label description="Approval" languagecode="1033" />
+                  </labels>
+                  <rows>
+                    <row>
+                      <cell id="{45f719b6-1e38-4a92-be13-91b8be302862}" showlabel="false" colspan="1" rowspan="20" auto="true">
+                        <labels>
+                          <label description="Approvals" languagecode="1033" />
+                        </labels>
+                        <control id="WebResource_app" classid="{9FDF5F91-88B1-47f4-AD53-C11EFC01A01D}">
+                          <parameters>
+                            <Url>soap_approvals_html</Url>
+                            <PassParameters>true</PassParameters>
+                            <Security>false</Security>
+                            <Scrolling>no</Scrolling>
+                            <Border>false</Border>
+                            <ShowOnMobileClient>true</ShowOnMobileClient>
+                            <WebResourceId>{08e7b63b-8cd3-f111-a05b-70a8a5b02d7a}</WebResourceId>
+                          </parameters>
+                        </control>
+                      </cell>
+                    </row>
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                  </rows>
+                </section>
+              </sections>
+            </column>
+          </columns>
+        </tab>
+      </tabs>
+      <header id="{027b9e64-71c4-4d1a-ae4c-f37dc9af247d}" celllabelposition="Top" columns="111" labelwidth="115" celllabelalignment="Left">
+        <rows>
+          <row />
+        </rows>
+      </header>
+      <DisplayConditions Order="0" FallbackForm="false">
+        <Everyone />
+      </DisplayConditions>
+      <formLibraries>
+        <Library name="soap_record_to_app.js" libraryUniqueId="{fbc43d04-5817-4c76-a3e4-ab6711b990da}" />
+      </formLibraries>
+      <events>
+        <event name="onload" application="false" active="true">
+          <Handlers>
+            <Handler functionName="SoapRecordToApp.onLoad" libraryName="soap_record_to_app.js" handlerUniqueId="{ade84eb0-dde2-4e7a-8310-4a9a75a28acb}" enabled="true" parameters="'soap_approvals_html'" passExecutionContext="true" />
+          </Handlers>
+        </event>
+      </events>
+    </form>
+    <IsCustomizable>1</IsCustomizable>
+    <CanBeDeleted>1</CanBeDeleted>
+    <LocalizedNames>
+      <LocalizedName description="Approval (app)" languagecode="1033" />
+    </LocalizedNames>
+    <Descriptions>
+      <Description description="Approvals full page: the header search and every approval link open the app." languagecode="1033" />
+    </Descriptions>
+  </systemform>
+</forms>

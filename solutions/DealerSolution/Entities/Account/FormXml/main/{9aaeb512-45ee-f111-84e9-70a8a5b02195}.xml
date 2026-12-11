@@ -1,0 +1,94 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<forms xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <systemform>
+    <formid>{9aaeb512-45ee-f111-84e9-70a8a5b02195}</formid>
+    <IntroducedVersion>1.0.0.76</IntroducedVersion>
+    <FormPresentation>0</FormPresentation>
+    <FormActivationState>1</FormActivationState>
+    <form shownavigationbar="false">
+      <tabs>
+        <tab name="tab_app" id="{63cde45f-84d9-42f9-adfd-ff287a7c837d}" IsUserDefined="1" showlabel="false" expanded="true" verticallayout="true">
+          <labels>
+            <label description="Account" languagecode="1033" />
+          </labels>
+          <columns>
+            <column width="100%">
+              <sections>
+                <section name="section_app" id="{b406ce46-f403-4450-8847-ec1793cdcec5}" IsUserDefined="1" showlabel="false" showbar="false" columns="1">
+                  <labels>
+                    <label description="Account" languagecode="1033" />
+                  </labels>
+                  <rows>
+                    <row>
+                      <cell id="{433df84f-7d6c-455b-9ee5-b935cdb05e62}" showlabel="false" colspan="1" rowspan="20" auto="true">
+                        <labels>
+                          <label description="Account View" languagecode="1033" />
+                        </labels>
+                        <control id="WebResource_account_view" classid="{9FDF5F91-88B1-47f4-AD53-C11EFC01A01D}">
+                          <parameters>
+                            <Url>soap_account_view_html</Url>
+                            <PassParameters>true</PassParameters>
+                            <Security>false</Security>
+                            <Scrolling>no</Scrolling>
+                            <Border>false</Border>
+                            <ShowOnMobileClient>true</ShowOnMobileClient>
+                            <WebResourceId>{955c9908-b5dd-f111-84ea-70a8a5b02c62}</WebResourceId>
+                          </parameters>
+                        </control>
+                      </cell>
+                    </row>
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                  </rows>
+                </section>
+              </sections>
+            </column>
+          </columns>
+        </tab>
+      </tabs>
+      <header id="{88f0de72-8312-4826-b9c8-9dd9a10671c2}" celllabelposition="Top" columns="111" labelwidth="115" celllabelalignment="Left">
+        <rows>
+          <row />
+        </rows>
+      </header>
+      <DisplayConditions Order="0" FallbackForm="false">
+        <Everyone />
+      </DisplayConditions>
+      <formLibraries>
+        <Library name="soap_record_to_app.js" libraryUniqueId="{e4b5e808-1513-4878-a6e9-11b78273b70e}" />
+      </formLibraries>
+      <events>
+        <event name="onload" application="false" active="true">
+          <Handlers>
+            <Handler functionName="SoapRecordToApp.onLoad" libraryName="soap_record_to_app.js" handlerUniqueId="{4e0b1cf3-e26c-435a-aa6c-24bc34cf87ba}" enabled="true" parameters="'soap_account_view_html'" passExecutionContext="true" />
+          </Handlers>
+        </event>
+      </events>
+    </form>
+    <IsCustomizable>1</IsCustomizable>
+    <CanBeDeleted>1</CanBeDeleted>
+    <LocalizedNames>
+      <LocalizedName description="Account (app)" languagecode="1033" />
+    </LocalizedNames>
+    <Descriptions>
+      <Description description="Account View inside the account form, so the header search and every account link open the app." languagecode="1033" />
+    </Descriptions>
+  </systemform>
+</forms>

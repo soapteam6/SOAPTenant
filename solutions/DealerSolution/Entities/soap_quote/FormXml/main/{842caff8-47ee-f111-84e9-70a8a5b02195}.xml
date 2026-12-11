@@ -1,0 +1,94 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<forms xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <systemform>
+    <formid>{842caff8-47ee-f111-84e9-70a8a5b02195}</formid>
+    <IntroducedVersion>1.0.0.76</IntroducedVersion>
+    <FormPresentation>0</FormPresentation>
+    <FormActivationState>1</FormActivationState>
+    <form shownavigationbar="false">
+      <tabs>
+        <tab name="tab_app" id="{21c4e68d-6cec-4ad3-93ca-c90ecf7ba504}" IsUserDefined="1" showlabel="false" expanded="true" verticallayout="true">
+          <labels>
+            <label description="Quote" languagecode="1033" />
+          </labels>
+          <columns>
+            <column width="100%">
+              <sections>
+                <section name="section_app" id="{50c7ff7b-62cf-47f6-b15d-bab3d4d393af}" IsUserDefined="1" showlabel="false" showbar="false" columns="1">
+                  <labels>
+                    <label description="Quote" languagecode="1033" />
+                  </labels>
+                  <rows>
+                    <row>
+                      <cell id="{1525c837-6fea-4723-a63a-3ae6b993b153}" showlabel="false" colspan="1" rowspan="20" auto="true">
+                        <labels>
+                          <label description="Quote View" languagecode="1033" />
+                        </labels>
+                        <control id="WebResource_app" classid="{9FDF5F91-88B1-47f4-AD53-C11EFC01A01D}">
+                          <parameters>
+                            <Url>soap_quote_view_html</Url>
+                            <PassParameters>true</PassParameters>
+                            <Security>false</Security>
+                            <Scrolling>no</Scrolling>
+                            <Border>false</Border>
+                            <ShowOnMobileClient>true</ShowOnMobileClient>
+                            <WebResourceId>{9d5ad123-4682-f111-ab0e-000d3a30a3e5}</WebResourceId>
+                          </parameters>
+                        </control>
+                      </cell>
+                    </row>
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                  </rows>
+                </section>
+              </sections>
+            </column>
+          </columns>
+        </tab>
+      </tabs>
+      <header id="{fe8b968b-f670-43a4-83ba-b9fe01a87859}" celllabelposition="Top" columns="111" labelwidth="115" celllabelalignment="Left">
+        <rows>
+          <row />
+        </rows>
+      </header>
+      <DisplayConditions Order="0" FallbackForm="false">
+        <Everyone />
+      </DisplayConditions>
+      <formLibraries>
+        <Library name="soap_record_to_app.js" libraryUniqueId="{854e6e50-c11e-4895-9d1e-ec960c434c5d}" />
+      </formLibraries>
+      <events>
+        <event name="onload" application="false" active="true">
+          <Handlers>
+            <Handler functionName="SoapRecordToApp.onLoad" libraryName="soap_record_to_app.js" handlerUniqueId="{c4b2c46a-64fa-44e6-8c97-51a3dd89173a}" enabled="true" parameters="'soap_quote_view_html'" passExecutionContext="true" />
+          </Handlers>
+        </event>
+      </events>
+    </form>
+    <IsCustomizable>1</IsCustomizable>
+    <CanBeDeleted>1</CanBeDeleted>
+    <LocalizedNames>
+      <LocalizedName description="Quote (app)" languagecode="1033" />
+    </LocalizedNames>
+    <Descriptions>
+      <Description description="Quote View full page: the header search and every quote link open the app." languagecode="1033" />
+    </Descriptions>
+  </systemform>
+</forms>

@@ -1,0 +1,15 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<WebResource xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <WebResourceId>{3b81cf3b-7df4-f111-84eb-70a8a5b02c62}</WebResourceId>
+  <Name>soap_activity_manager_html</Name>
+  <DisplayName>Activities</DisplayName>
+  <Description>Activity Manager, the rep's work queue</Description>
+  <WebResourceType>1</WebResourceType>
+  <IntroducedVersion>1.0.0.82</IntroducedVersion>
+  <IsEnabledForMobileClient>0</IsEnabledForMobileClient>
+  <IsAvailableForMobileOffline>0</IsAvailableForMobileOffline>
+  <IsCustomizable>1</IsCustomizable>
+  <CanBeDeleted>1</CanBeDeleted>
+  <IsHidden>0</IsHidden>
+  <FileName>/WebResources/soap_activity_manager_html3B81CF3B-7DF4-F111-84EB-70A8A5B02C62</FileName>
+</WebResource>

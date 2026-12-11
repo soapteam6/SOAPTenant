@@ -49,7 +49,8 @@
       }
       function readOpportunityId() {
         var direct = qs("opportunityId") || qs("id");
-        if (direct) return direct;
+        // A Dynamics form passes id={GUID}, braced: the app wants the bare GUID.
+        if (direct) return direct.replace(/[{}]/g, "");
         var data = qs("data");
         if (!data) return null;
         var decoded = decodeURIComponent(data);

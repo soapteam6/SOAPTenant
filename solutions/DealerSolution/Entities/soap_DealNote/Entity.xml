@@ -1002,6 +1002,11 @@
                   <label description="Service plans" languagecode="1033" />
                 </labels>
               </option>
+              <option value="11" IsHidden="0">
+                <labels>
+                  <label description="Close date moved" languagecode="1033" />
+                </labels>
+              </option>
             </options>
           </optionset>
           <displaynames>

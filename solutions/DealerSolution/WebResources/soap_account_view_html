@@ -82,9 +82,12 @@
             return null;
           }
         }
+        // A Dynamics form that hosts this page (the account's "Account (app)" form, so
+        // the header search and every account link open here) passes the record as
+        // id={GUID}, braced; the app wants the bare GUID.
         function readAccountId() {
           var direct = qs("accountId") || qs("id");
-          if (direct) return direct;
+          if (direct) return direct.replace(/[{}]/g, "");
           var d = qs("data");
           if (!d) return null;
           d = decodeURIComponent(d);

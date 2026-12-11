@@ -5,6 +5,7 @@
   <EntityRelationship Name="adx_invitation_soap_fieldvisits" />
   <EntityRelationship Name="business_unit_soap_accessory" />
   <EntityRelationship Name="business_unit_soap_accountcompinfo" />
+  <EntityRelationship Name="business_unit_soap_activitysequence" />
   <EntityRelationship Name="business_unit_soap_approval" />
   <EntityRelationship Name="business_unit_soap_approvalact" />
   <EntityRelationship Name="business_unit_soap_approvalmessage" />
@@ -14,6 +15,7 @@
   <EntityRelationship Name="business_unit_soap_asset" />
   <EntityRelationship Name="business_unit_soap_associatedcontact" />
   <EntityRelationship Name="business_unit_soap_brand" />
+  <EntityRelationship Name="business_unit_soap_commentlike" />
   <EntityRelationship Name="business_unit_soap_competitor" />
   <EntityRelationship Name="business_unit_soap_contact" />
   <EntityRelationship Name="business_unit_soap_contactrole" />
@@ -27,6 +29,7 @@
   <EntityRelationship Name="business_unit_soap_discountpromotion" />
   <EntityRelationship Name="business_unit_soap_documenttemplate" />
   <EntityRelationship Name="business_unit_soap_documenttype" />
+  <EntityRelationship Name="business_unit_soap_emailtemplate" />
   <EntityRelationship Name="business_unit_soap_equipment" />
   <EntityRelationship Name="business_unit_soap_forecasttarget" />
   <EntityRelationship Name="business_unit_soap_gridview" />
@@ -71,6 +74,7 @@
   <EntityRelationship Name="business_unit_soap_productgrouptype" />
   <EntityRelationship Name="business_unit_soap_productline" />
   <EntityRelationship Name="business_unit_soap_productpropertytype" />
+  <EntityRelationship Name="business_unit_soap_queuesnooze" />
   <EntityRelationship Name="business_unit_soap_quote" />
   <EntityRelationship Name="business_unit_soap_quotedetail" />
   <EntityRelationship Name="business_unit_soap_quoteproductline" />
@@ -81,6 +85,7 @@
   <EntityRelationship Name="business_unit_soap_salesorderdetail" />
   <EntityRelationship Name="business_unit_soap_salesorderproductline" />
   <EntityRelationship Name="business_unit_soap_salesstage" />
+  <EntityRelationship Name="business_unit_soap_sequencerun" />
   <EntityRelationship Name="business_unit_soap_serviceagreement" />
   <EntityRelationship Name="business_unit_soap_servicecall" />
   <EntityRelationship Name="business_unit_soap_servicecontactmethod" />
@@ -91,6 +96,7 @@
   <EntityRelationship Name="business_unit_soap_specialbin" />
   <EntityRelationship Name="business_unit_soap_specialitem" />
   <EntityRelationship Name="business_unit_soap_territory" />
+  <EntityRelationship Name="business_unit_soap_userappstate" />
   <EntityRelationship Name="business_unit_soap_zipcode" />
   <EntityRelationship Name="contact_soap_fieldvisits" />
   <EntityRelationship Name="FileAttachment_soap_DealNoteAttachment_soap_File" />
@@ -101,6 +107,10 @@
   <EntityRelationship Name="lk_soap_accessory_modifiedby" />
   <EntityRelationship Name="lk_soap_accountcompinfo_createdby" />
   <EntityRelationship Name="lk_soap_accountcompinfo_modifiedby" />
+  <EntityRelationship Name="lk_soap_activityoutcome_createdby" />
+  <EntityRelationship Name="lk_soap_activityoutcome_modifiedby" />
+  <EntityRelationship Name="lk_soap_activitysequence_createdby" />
+  <EntityRelationship Name="lk_soap_activitysequence_modifiedby" />
   <EntityRelationship Name="lk_soap_approval_createdby" />
   <EntityRelationship Name="lk_soap_approval_modifiedby" />
   <EntityRelationship Name="lk_soap_approvalact_createdby" />
@@ -119,6 +129,8 @@
   <EntityRelationship Name="lk_soap_associatedcontact_modifiedby" />
   <EntityRelationship Name="lk_soap_brand_createdby" />
   <EntityRelationship Name="lk_soap_brand_modifiedby" />
+  <EntityRelationship Name="lk_soap_commentlike_createdby" />
+  <EntityRelationship Name="lk_soap_commentlike_modifiedby" />
   <EntityRelationship Name="lk_soap_competitor_createdby" />
   <EntityRelationship Name="lk_soap_competitor_modifiedby" />
   <EntityRelationship Name="lk_soap_contact_createdby" />
@@ -145,6 +157,8 @@
   <EntityRelationship Name="lk_soap_documenttemplate_modifiedby" />
   <EntityRelationship Name="lk_soap_documenttype_createdby" />
   <EntityRelationship Name="lk_soap_documenttype_modifiedby" />
+  <EntityRelationship Name="lk_soap_emailtemplate_createdby" />
+  <EntityRelationship Name="lk_soap_emailtemplate_modifiedby" />
   <EntityRelationship Name="lk_soap_equipment_createdby" />
   <EntityRelationship Name="lk_soap_equipment_modifiedby" />
   <EntityRelationship Name="lk_soap_fieldvisittype_createdby" />
@@ -237,6 +251,8 @@
   <EntityRelationship Name="lk_soap_productline_modifiedby" />
   <EntityRelationship Name="lk_soap_productpropertytype_createdby" />
   <EntityRelationship Name="lk_soap_productpropertytype_modifiedby" />
+  <EntityRelationship Name="lk_soap_queuesnooze_createdby" />
+  <EntityRelationship Name="lk_soap_queuesnooze_modifiedby" />
   <EntityRelationship Name="lk_soap_quote_createdby" />
   <EntityRelationship Name="lk_soap_quote_modifiedby" />
   <EntityRelationship Name="lk_soap_quotedetail_createdby" />
@@ -257,6 +273,12 @@
   <EntityRelationship Name="lk_soap_salesorderproductline_modifiedby" />
   <EntityRelationship Name="lk_soap_salesstage_createdby" />
   <EntityRelationship Name="lk_soap_salesstage_modifiedby" />
+  <EntityRelationship Name="lk_soap_salesteam_createdby" />
+  <EntityRelationship Name="lk_soap_salesteam_modifiedby" />
+  <EntityRelationship Name="lk_soap_salesteammember_createdby" />
+  <EntityRelationship Name="lk_soap_salesteammember_modifiedby" />
+  <EntityRelationship Name="lk_soap_sequencerun_createdby" />
+  <EntityRelationship Name="lk_soap_sequencerun_modifiedby" />
   <EntityRelationship Name="lk_soap_serviceagreement_createdby" />
   <EntityRelationship Name="lk_soap_serviceagreement_modifiedby" />
   <EntityRelationship Name="lk_soap_servicecall_createdby" />
@@ -289,6 +311,8 @@
   <EntityRelationship Name="lk_soap_specialitem_modifiedby" />
   <EntityRelationship Name="lk_soap_territory_createdby" />
   <EntityRelationship Name="lk_soap_territory_modifiedby" />
+  <EntityRelationship Name="lk_soap_userappstate_createdby" />
+  <EntityRelationship Name="lk_soap_userappstate_modifiedby" />
   <EntityRelationship Name="lk_soap_zipcode_createdby" />
   <EntityRelationship Name="lk_soap_zipcode_modifiedby" />
   <EntityRelationship Name="mspp_adplacement_soap_fieldvisits" />
@@ -297,8 +321,11 @@
   <EntityRelationship Name="mspp_redirect_soap_fieldvisits" />
   <EntityRelationship Name="mspp_shortcut_soap_fieldvisits" />
   <EntityRelationship Name="mspp_website_soap_fieldvisits" />
+  <EntityRelationship Name="organization_soap_activityoutcome" />
   <EntityRelationship Name="organization_soap_fieldvisittype" />
   <EntityRelationship Name="organization_soap_forecastsnapshot" />
+  <EntityRelationship Name="organization_soap_salesteam" />
+  <EntityRelationship Name="organization_soap_salesteammember" />
   <EntityRelationship Name="organization_soap_serviceclass" />
   <EntityRelationship Name="organization_soap_serviceclasstier" />
   <EntityRelationship Name="organization_soap_servicehardwaremap" />
@@ -307,6 +334,7 @@
   <EntityRelationship Name="organization_soap_servicetermfactor" />
   <EntityRelationship Name="owner_soap_accessory" />
   <EntityRelationship Name="owner_soap_accountcompinfo" />
+  <EntityRelationship Name="owner_soap_activitysequence" />
   <EntityRelationship Name="owner_soap_approval" />
   <EntityRelationship Name="owner_soap_approvalact" />
   <EntityRelationship Name="owner_soap_approvalmessage" />
@@ -316,6 +344,7 @@
   <EntityRelationship Name="owner_soap_asset" />
   <EntityRelationship Name="owner_soap_associatedcontact" />
   <EntityRelationship Name="owner_soap_brand" />
+  <EntityRelationship Name="owner_soap_commentlike" />
   <EntityRelationship Name="owner_soap_competitor" />
   <EntityRelationship Name="owner_soap_contact" />
   <EntityRelationship Name="owner_soap_contactrole" />
@@ -329,6 +358,7 @@
   <EntityRelationship Name="owner_soap_discountpromotion" />
   <EntityRelationship Name="owner_soap_documenttemplate" />
   <EntityRelationship Name="owner_soap_documenttype" />
+  <EntityRelationship Name="owner_soap_emailtemplate" />
   <EntityRelationship Name="owner_soap_equipment" />
   <EntityRelationship Name="owner_soap_forecasttarget" />
   <EntityRelationship Name="owner_soap_gridview" />
@@ -373,6 +403,7 @@
   <EntityRelationship Name="owner_soap_productgrouptype" />
   <EntityRelationship Name="owner_soap_productline" />
   <EntityRelationship Name="owner_soap_productpropertytype" />
+  <EntityRelationship Name="owner_soap_queuesnooze" />
   <EntityRelationship Name="owner_soap_quote" />
   <EntityRelationship Name="owner_soap_quotedetail" />
   <EntityRelationship Name="owner_soap_quoteproductline" />
@@ -383,6 +414,7 @@
   <EntityRelationship Name="owner_soap_salesorderdetail" />
   <EntityRelationship Name="owner_soap_salesorderproductline" />
   <EntityRelationship Name="owner_soap_salesstage" />
+  <EntityRelationship Name="owner_soap_sequencerun" />
   <EntityRelationship Name="owner_soap_serviceagreement" />
   <EntityRelationship Name="owner_soap_servicecall" />
   <EntityRelationship Name="owner_soap_servicecontactmethod" />
@@ -393,15 +425,23 @@
   <EntityRelationship Name="owner_soap_specialbin" />
   <EntityRelationship Name="owner_soap_specialitem" />
   <EntityRelationship Name="owner_soap_territory" />
+  <EntityRelationship Name="owner_soap_userappstate" />
   <EntityRelationship Name="owner_soap_zipcode" />
   <EntityRelationship Name="soap_account_eacustomerid_soap_customer" />
   <EntityRelationship Name="soap_account_migratedownerid_systemuser" />
   <EntityRelationship Name="soap_account_territoryid_soap_territory" />
   <EntityRelationship Name="soap_accountcompinfo_competitorid_soap_competitor" />
+  <EntityRelationship Name="soap_activitysequence_triggeroutcome" />
+  <EntityRelationship Name="soap_activitysequence_triggertype" />
+  <EntityRelationship Name="soap_appointment_activityoutcome" />
+  <EntityRelationship Name="soap_appointment_activitytype" />
+  <EntityRelationship Name="soap_appointment_sequencerun" />
   <EntityRelationship Name="soap_approval_completedby" />
   <EntityRelationship Name="soap_approvalact_approvalstepid" />
   <EntityRelationship Name="soap_approvalact_responderid" />
   <EntityRelationship Name="soap_approvalmessage_approvalid" />
+  <EntityRelationship Name="soap_approvalmessage_soap_approvalmessage_replyto" />
+  <EntityRelationship Name="soap_approvalmessage_soap_commentlike_message" />
   <EntityRelationship Name="soap_approvalread_approvalid" />
   <EntityRelationship Name="soap_approvalread_userid" />
   <EntityRelationship Name="soap_approvalstep_Approval_soap_approval" />
@@ -426,6 +466,8 @@
   <EntityRelationship Name="soap_dealnote_Quote_soap_quote" />
   <EntityRelationship Name="soap_dealnote_QuoteLine_soap_quotedetail" />
   <EntityRelationship Name="soap_dealnote_salesorder" />
+  <EntityRelationship Name="soap_dealnote_soap_commentlike_comment" />
+  <EntityRelationship Name="soap_dealnote_task_fromcomment" />
   <EntityRelationship Name="soap_dealnoteattachment_Note_soap_dealnote" />
   <EntityRelationship Name="soap_dealnoteattachment_Opportunity_soap_opportunity" />
   <EntityRelationship Name="soap_dealnoteattachment_Quote_soap_quote" />
@@ -434,10 +476,13 @@
   <EntityRelationship Name="soap_dealtagvalue_DealTag_soap_dealtag" />
   <EntityRelationship Name="soap_documenttemplate_DocumentType_soap_documenttype" />
   <EntityRelationship Name="soap_documenttemplate_worddraftstartedby" />
+  <EntityRelationship Name="soap_email_sequencerun" />
+  <EntityRelationship Name="soap_fieldvisit_activityoutcome" />
   <EntityRelationship Name="soap_fieldvisit_businessunit_owningbusinessunit" />
   <EntityRelationship Name="soap_fieldvisit_fieldvisittypeid" />
   <EntityRelationship Name="soap_fieldvisit_mailbox_sendermailboxid" />
   <EntityRelationship Name="soap_fieldvisit_owner_ownerid" />
+  <EntityRelationship Name="soap_fieldvisit_sequencerun" />
   <EntityRelationship Name="soap_fieldvisit_sla_slaid" />
   <EntityRelationship Name="soap_fieldvisit_sla_slainvokedid" />
   <EntityRelationship Name="soap_fieldvisit_systemuser_createdby" />
@@ -496,6 +541,9 @@
   <EntityRelationship Name="soap_ordertimeline_salesorderid" />
   <EntityRelationship Name="soap_overlay_systemuserid_systemuser" />
   <EntityRelationship Name="soap_overlay_territoryid_soap_territory" />
+  <EntityRelationship Name="soap_phonecall_activityoutcome" />
+  <EntityRelationship Name="soap_phonecall_activitytype" />
+  <EntityRelationship Name="soap_phonecall_sequencerun" />
   <EntityRelationship Name="soap_pricelistaccount_Account_account" />
   <EntityRelationship Name="soap_pricelistaccount_PriceList_soap_pricelist" />
   <EntityRelationship Name="soap_pricelistbrand_brand" />
@@ -520,6 +568,8 @@
   <EntityRelationship Name="soap_productextensionitem_productid_soap_product" />
   <EntityRelationship Name="soap_productline_productid_soap_product" />
   <EntityRelationship Name="soap_productline_PropertyType_soap_productpropertytype" />
+  <EntityRelationship Name="soap_queuesnooze_account" />
+  <EntityRelationship Name="soap_queuesnooze_deal" />
   <EntityRelationship Name="soap_quote_accountid_account" />
   <EntityRelationship Name="soap_quote_leaserateid_soap_leaserate" />
   <EntityRelationship Name="soap_quote_leasetypeid_soap_leasetype" />
@@ -540,6 +590,7 @@
   <EntityRelationship Name="soap_ratetier_LeasingCompany_soap_leasingcompany" />
   <EntityRelationship Name="soap_salesorder_cancelledby" />
   <EntityRelationship Name="soap_salesorder_cancelreasonid" />
+  <EntityRelationship Name="soap_salesorder_Competitor_soap_competitor" />
   <EntityRelationship Name="soap_salesorder_dealsourceid" />
   <EntityRelationship Name="soap_salesorder_dealtagsconfirmedby" />
   <EntityRelationship Name="soap_salesorder_holdreasonid" />
@@ -558,6 +609,15 @@
   <EntityRelationship Name="soap_salesorderproductline_quoteproductlineid" />
   <EntityRelationship Name="soap_salesorderproductline_salesorder" />
   <EntityRelationship Name="soap_salesstage_offeringid_soap_offering" />
+  <EntityRelationship Name="soap_salesteam_soap_leaderid_systemuser" />
+  <EntityRelationship Name="soap_salesteam_soap_parentteamid_soap_salesteam" />
+  <EntityRelationship Name="soap_salesteammember_soap_managerid_systemuser" />
+  <EntityRelationship Name="soap_salesteammember_soap_salesteamid_soap_salesteam" />
+  <EntityRelationship Name="soap_salesteammember_soap_userid_systemuser" />
+  <EntityRelationship Name="soap_sequencerun_account" />
+  <EntityRelationship Name="soap_sequencerun_contact" />
+  <EntityRelationship Name="soap_sequencerun_deal" />
+  <EntityRelationship Name="soap_sequencerun_sequence" />
   <EntityRelationship Name="soap_serviceclass_ownerproduct" />
   <EntityRelationship Name="soap_serviceclasstier_serviceclass" />
   <EntityRelationship Name="soap_servicecontactmethodlink_quoteid" />
@@ -612,9 +672,12 @@
   <EntityRelationship Name="soap_soap_servicecontract_soap_customer_soap_customerid" />
   <EntityRelationship Name="soap_specialitem_productid" />
   <EntityRelationship Name="soap_specialitem_specialbinid" />
+  <EntityRelationship Name="soap_task_activitytype" />
+  <EntityRelationship Name="soap_task_sequencerun" />
   <EntityRelationship Name="soap_zipcode_territoryid_soap_territory" />
   <EntityRelationship Name="team_soap_accessory" />
   <EntityRelationship Name="team_soap_accountcompinfo" />
+  <EntityRelationship Name="team_soap_activitysequence" />
   <EntityRelationship Name="team_soap_approval" />
   <EntityRelationship Name="team_soap_approvalact" />
   <EntityRelationship Name="team_soap_approvalmessage" />
@@ -624,6 +687,7 @@
   <EntityRelationship Name="team_soap_asset" />
   <EntityRelationship Name="team_soap_associatedcontact" />
   <EntityRelationship Name="team_soap_brand" />
+  <EntityRelationship Name="team_soap_commentlike" />
   <EntityRelationship Name="team_soap_competitor" />
   <EntityRelationship Name="team_soap_contact" />
   <EntityRelationship Name="team_soap_contactrole" />
@@ -637,6 +701,7 @@
   <EntityRelationship Name="team_soap_discountpromotion" />
   <EntityRelationship Name="team_soap_documenttemplate" />
   <EntityRelationship Name="team_soap_documenttype" />
+  <EntityRelationship Name="team_soap_emailtemplate" />
   <EntityRelationship Name="team_soap_equipment" />
   <EntityRelationship Name="team_soap_forecasttarget" />
   <EntityRelationship Name="team_soap_gridview" />
@@ -681,6 +746,7 @@
   <EntityRelationship Name="team_soap_productgrouptype" />
   <EntityRelationship Name="team_soap_productline" />
   <EntityRelationship Name="team_soap_productpropertytype" />
+  <EntityRelationship Name="team_soap_queuesnooze" />
   <EntityRelationship Name="team_soap_quote" />
   <EntityRelationship Name="team_soap_quotedetail" />
   <EntityRelationship Name="team_soap_quoteproductline" />
@@ -691,6 +757,7 @@
   <EntityRelationship Name="team_soap_salesorderdetail" />
   <EntityRelationship Name="team_soap_salesorderproductline" />
   <EntityRelationship Name="team_soap_salesstage" />
+  <EntityRelationship Name="team_soap_sequencerun" />
   <EntityRelationship Name="team_soap_serviceagreement" />
   <EntityRelationship Name="team_soap_servicecall" />
   <EntityRelationship Name="team_soap_servicecontactmethod" />
@@ -701,6 +768,7 @@
   <EntityRelationship Name="team_soap_specialbin" />
   <EntityRelationship Name="team_soap_specialitem" />
   <EntityRelationship Name="team_soap_territory" />
+  <EntityRelationship Name="team_soap_userappstate" />
   <EntityRelationship Name="team_soap_zipcode" />
   <EntityRelationship Name="TransactionCurrency_soap_accessory" />
   <EntityRelationship Name="TransactionCurrency_soap_accountcompinfo" />
@@ -731,6 +799,7 @@
   <EntityRelationship Name="TransactionCurrency_soap_specialitem" />
   <EntityRelationship Name="user_soap_accessory" />
   <EntityRelationship Name="user_soap_accountcompinfo" />
+  <EntityRelationship Name="user_soap_activitysequence" />
   <EntityRelationship Name="user_soap_approval" />
   <EntityRelationship Name="user_soap_approvalact" />
   <EntityRelationship Name="user_soap_approvalmessage" />
@@ -740,6 +809,7 @@
   <EntityRelationship Name="user_soap_asset" />
   <EntityRelationship Name="user_soap_associatedcontact" />
   <EntityRelationship Name="user_soap_brand" />
+  <EntityRelationship Name="user_soap_commentlike" />
   <EntityRelationship Name="user_soap_competitor" />
   <EntityRelationship Name="user_soap_contact" />
   <EntityRelationship Name="user_soap_contactrole" />
@@ -753,6 +823,7 @@
   <EntityRelationship Name="user_soap_discountpromotion" />
   <EntityRelationship Name="user_soap_documenttemplate" />
   <EntityRelationship Name="user_soap_documenttype" />
+  <EntityRelationship Name="user_soap_emailtemplate" />
   <EntityRelationship Name="user_soap_equipment" />
   <EntityRelationship Name="user_soap_forecasttarget" />
   <EntityRelationship Name="user_soap_gridview" />
@@ -797,6 +868,7 @@
   <EntityRelationship Name="user_soap_productgrouptype" />
   <EntityRelationship Name="user_soap_productline" />
   <EntityRelationship Name="user_soap_productpropertytype" />
+  <EntityRelationship Name="user_soap_queuesnooze" />
   <EntityRelationship Name="user_soap_quote" />
   <EntityRelationship Name="user_soap_quotedetail" />
   <EntityRelationship Name="user_soap_quoteproductline" />
@@ -807,6 +879,7 @@
   <EntityRelationship Name="user_soap_salesorderdetail" />
   <EntityRelationship Name="user_soap_salesorderproductline" />
   <EntityRelationship Name="user_soap_salesstage" />
+  <EntityRelationship Name="user_soap_sequencerun" />
   <EntityRelationship Name="user_soap_serviceagreement" />
   <EntityRelationship Name="user_soap_servicecall" />
   <EntityRelationship Name="user_soap_servicecontactmethod" />
@@ -817,5 +890,6 @@
   <EntityRelationship Name="user_soap_specialbin" />
   <EntityRelationship Name="user_soap_specialitem" />
   <EntityRelationship Name="user_soap_territory" />
+  <EntityRelationship Name="user_soap_userappstate" />
   <EntityRelationship Name="user_soap_zipcode" />
 </EntityRelationships>

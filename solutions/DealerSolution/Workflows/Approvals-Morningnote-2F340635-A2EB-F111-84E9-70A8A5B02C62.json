@@ -770,9 +770,9 @@
                         "from": "@sort(body('Is_late'), 'repName')",
                         "select": {
                           "type": "TextBlock",
+                          "text": "• @{concat(first(split(item()?['repName'], ' ')), ' · ', item()?['name'])}",
                           "wrap": true,
-                          "size": "Small",
-                          "text": "@{concat(first(split(item()?['repName'], ' ')), ' · ', item()?['name'])}"
+                          "spacing": "Small"
                         }
                       },
                       "runAfter": {}
@@ -783,9 +783,9 @@
                         "from": "@sort(body('Waits_on_you'), 'repName')",
                         "select": {
                           "type": "TextBlock",
+                          "text": "• @{concat(first(split(item()?['repName'], ' ')), ' · ', item()?['name'])}",
                           "wrap": true,
-                          "size": "Small",
-                          "text": "@{concat(first(split(item()?['repName'], ' ')), ' · ', item()?['name'])}"
+                          "spacing": "Small"
                         }
                       },
                       "runAfter": {
@@ -800,9 +800,9 @@
                         "from": "@sort(body('Over_a_day'), 'repName')",
                         "select": {
                           "type": "TextBlock",
+                          "text": "• @{concat(first(split(item()?['repName'], ' ')), ' · ', item()?['name'])}",
                           "wrap": true,
-                          "size": "Small",
-                          "text": "@{concat(first(split(item()?['repName'], ' ')), ' · ', item()?['name'])}"
+                          "spacing": "Small"
                         }
                       },
                       "runAfter": {
@@ -841,30 +841,42 @@
                         "body": [
                           {
                             "type": "TextBlock",
-                            "text": "@{if(equals(items('Each_recipient')?['about'], 'team'), 'Your team this morning', 'Requests this morning')}",
+                            "text": "MORNING NOTE",
+                            "wrap": true,
                             "weight": "Bolder",
-                            "size": "Medium",
-                            "wrap": true
+                            "size": "Small",
+                            "color": "Accent"
+                          },
+                          {
+                            "type": "TextBlock",
+                            "text": "@{if(equals(items('Each_recipient')?['about'], 'team'), 'Your team this morning', 'Requests this morning')}",
+                            "wrap": true,
+                            "weight": "Bolder",
+                            "size": "Large",
+                            "spacing": "None"
                           },
                           {
                             "type": "TextBlock",
                             "text": "@{outputs('Line')}",
-                            "isSubtle": true,
-                            "wrap": true
+                            "wrap": true,
+                            "spacing": "Small"
                           },
                           {
                             "type": "Container",
                             "isVisible": "@greater(length(body('Is_late')), 0)",
+                            "spacing": "Medium",
                             "items": [
                               {
                                 "type": "TextBlock",
                                 "text": "Late (@{length(body('Is_late'))})",
+                                "wrap": true,
                                 "weight": "Bolder",
-                                "size": "Small",
-                                "spacing": "Medium"
+                                "spacing": "None",
+                                "color": "Attention"
                               },
                               {
                                 "type": "Container",
+                                "spacing": "Small",
                                 "items": "@body('Late_rows')"
                               }
                             ]
@@ -872,16 +884,19 @@
                           {
                             "type": "Container",
                             "isVisible": "@greater(length(body('Waits_on_you')), 0)",
+                            "spacing": "Medium",
                             "items": [
                               {
                                 "type": "TextBlock",
                                 "text": "Waiting on you (@{length(body('Waits_on_you'))})",
+                                "wrap": true,
                                 "weight": "Bolder",
-                                "size": "Small",
-                                "spacing": "Medium"
+                                "spacing": "None",
+                                "color": "Warning"
                               },
                               {
                                 "type": "Container",
+                                "spacing": "Small",
                                 "items": "@body('Wait_rows')"
                               }
                             ]
@@ -889,16 +904,18 @@
                           {
                             "type": "Container",
                             "isVisible": "@greater(length(body('Over_a_day')), 0)",
+                            "spacing": "Medium",
                             "items": [
                               {
                                 "type": "TextBlock",
                                 "text": "Waiting over a day (@{length(body('Over_a_day'))})",
+                                "wrap": true,
                                 "weight": "Bolder",
-                                "size": "Small",
-                                "spacing": "Medium"
+                                "spacing": "None"
                               },
                               {
                                 "type": "Container",
+                                "spacing": "Small",
                                 "items": "@body('Day_rows')"
                               }
                             ]
@@ -908,7 +925,8 @@
                           {
                             "type": "Action.OpenUrl",
                             "title": "Open Approvals",
-                            "url": "@{outputs('Approvals_link')}"
+                            "url": "@{outputs('Approvals_link')}",
+                            "style": "positive"
                           }
                         ]
                       },
